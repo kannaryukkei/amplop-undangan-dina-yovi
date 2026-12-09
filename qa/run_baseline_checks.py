@@ -1,10 +1,12 @@
 from pathlib import Path
 import base64, json, subprocess
 from playwright.sync_api import sync_playwright
+import sys; sys.path.insert(0,str(Path(__file__).resolve().parent))
+from _browser import launch
 ROOT=Path(__file__).resolve().parents[1]; QA=ROOT/'qa'
 html=(ROOT/'dist'/'standalone.html').read_text(encoding='utf-8'); results={'baseline':'R5','tests':[],'viewports':[],'page_errors':[]}
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(headless=True,executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    browser=launch(pw)
     page=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
     page.on('pageerror',lambda error:results['page_errors'].append(str(error)))
     page.set_content(html,wait_until='load'); page.wait_for_function("window.envelopeDemo && window.envelopeDemo.engine && window.envelopeDemo.engine.state !== 'loading'")
