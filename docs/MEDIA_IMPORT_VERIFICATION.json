@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "bundle": "R5_REPOSITORY_MEDIA.zip",
+  "manifest_entries": 26,
+  "required_files_verified": 20,
+  "sha256": {
+    "assets/scene-static.webp": "646ea3ddcab94a29207a5477caa87d2349825057c45879398e830802d08efc81",
+    "assets/envelope-body-open.webp": "79c94d0fcf353827bcd1dbc9023ddc3b516e67898879048486f35e35157f78a2",
+    "assets/front-pocket.webp": "b4f78d081236122f8507cc558480b0564e578d2efe74e0c0c0c663a4342f05ce",
+    "assets/inner-mouth.webp": "f06730a92f39b6d8ca16a302a65d0841c9fa8ed76706db2562b4d0bdd414aca9",
+    "assets/foreground-plants.webp": "ad9044affba3e1d87f4b76f764562a42eddfdfd141014ba88a90a860560626b2",
+    "assets/flap-front.webp": "c2430cc488b12f13756db9575e3d94294f08d659e8962fa51d25af0be38a78a5",
+    "assets/flap-back.webp": "165bda02377fd73488db0f869b3e3a35b3b30b1bc3e89fd77f1077829b3a4479",
+    "assets/invitation-card-rect.webp": "e55edb1523a60c1e67e73e1fe392aaa08fc83339e4754a8c75bfb5fdf6a34d38",
+    "assets/dz-seal.webp": "d7e90f83b1d02363281713e71273de08a14b40038a9cc877d09f796f5b0ad431",
+    "reference/master.webp": "85d9542aae5d5b666a261b11f27515b1dc5f384556b76ee8b04909e05ec6b7ac",
+    "reference/01.webp": "97800a7cc1992a0092c3f424002b6d7b514ee81ea2ab710c52e7d1211f6ff98c",
+    "reference/02.webp": "f991505c7727af2fef4f68dcbccb47e6a9a2211c63486d90c49c58a0c35d36ff",
+    "reference/03.webp": "7c231e49f75a3e9aab233f7227f203ce71878ab851f773f7a411eacfcb1edf96",
+    "reference/04.webp": "37c2754291891c718a7f2cdde29a7783770ce502c72031655ecf9ecff26728e2",
+    "reference/05.webp": "81aa57fe61a0e5903de2cef4b2a263ea88c44ae4e1128f03be42d248c4a860d7",
+    "reference/06.webp": "3a4f884af82ae7c10d51c8415eb65bcf81f53f8d1a101f26362419c957f9dc15",
+    "reference/07.webp": "fb4156de8bd2d451075104f9832bf9c1693050b933d0764a2844af8bcf93082c",
+    "reference/08.webp": "712cd89cb446623381a4fbbe97244aeb50d9f5b2062c05e2cf776e63077dd7c1",
+    "reference/motion-inspiration.mp4": "596cf89e4287525f812a7f7a458d3c5097d3e922dc5c1c2b57e349f0029f1717",
+    "qa/R5-current-playback.mp4": "d2fde938928befafaaf91f7b1b33eac2f9e9bb227c88f11c6d5afa22526896b3"
+  }
+}

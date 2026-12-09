@@ -1,0 +1,287 @@
+[
+  {
+    "path": "assets/scene-static.webp",
+    "size": 192784,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "sha256": "646ea3ddcab94a29207a5477caa87d2349825057c45879398e830802d08efc81"
+  },
+  {
+    "path": "assets/envelope-body-open.webp",
+    "size": 65368,
+    "dimensions": [
+      783,
+      646
+    ],
+    "sha256": "79c94d0fcf353827bcd1dbc9023ddc3b516e67898879048486f35e35157f78a2"
+  },
+  {
+    "path": "assets/front-pocket.webp",
+    "size": 49130,
+    "dimensions": [
+      783,
+      608
+    ],
+    "sha256": "b4f78d081236122f8507cc558480b0564e578d2efe74e0c0c0c663a4342f05ce"
+  },
+  {
+    "path": "assets/inner-mouth.webp",
+    "size": 1740,
+    "dimensions": [
+      783,
+      350
+    ],
+    "sha256": "f06730a92f39b6d8ca16a302a65d0841c9fa8ed76706db2562b4d0bdd414aca9"
+  },
+  {
+    "path": "assets/foreground-plants.webp",
+    "size": 17176,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "sha256": "ad9044affba3e1d87f4b76f764562a42eddfdfd141014ba88a90a860560626b2"
+  },
+  {
+    "path": "assets/flap-front.webp",
+    "size": 30292,
+    "dimensions": [
+      772,
+      346
+    ],
+    "sha256": "c2430cc488b12f13756db9575e3d94294f08d659e8962fa51d25af0be38a78a5"
+  },
+  {
+    "path": "assets/flap-back.webp",
+    "size": 7704,
+    "dimensions": [
+      772,
+      370
+    ],
+    "sha256": "165bda02377fd73488db0f869b3e3a35b3b30b1bc3e89fd77f1077829b3a4479"
+  },
+  {
+    "path": "assets/invitation-card-rect.webp",
+    "size": 93738,
+    "dimensions": [
+      670,
+      598
+    ],
+    "sha256": "e55edb1523a60c1e67e73e1fe392aaa08fc83339e4754a8c75bfb5fdf6a34d38"
+  },
+  {
+    "path": "assets/dz-seal.webp",
+    "size": 6538,
+    "dimensions": [
+      156,
+      156
+    ],
+    "sha256": "d7e90f83b1d02363281713e71273de08a14b40038a9cc877d09f796f5b0ad431"
+  },
+  {
+    "path": "reference/master.webp",
+    "source": "New Envelope Dina/Master Reference.png",
+    "size": 119500,
+    "dimensions": [
+      941,
+      1671
+    ],
+    "source_sha256": "6c46a036611d16c7248ec6426b8c97901790b0eded441c9bdbb5816d5c78dd1b",
+    "stored_sha256": "85d9542aae5d5b666a261b11f27515b1dc5f384556b76ee8b04909e05ec6b7ac",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/01.webp",
+    "source": "New Envelope Dina/01.png",
+    "size": 92726,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "c19af4841e32dfaf19d781b39900293d17b1bcb4ada458b1ef9ad26efb90a226",
+    "stored_sha256": "97800a7cc1992a0092c3f424002b6d7b514ee81ea2ab710c52e7d1211f6ff98c",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/02.webp",
+    "source": "New Envelope Dina/02.png",
+    "size": 94560,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "38fad2737c2fdc44e2b058471890e230abea84f49afceaf384c4daef53d2385e",
+    "stored_sha256": "f991505c7727af2fef4f68dcbccb47e6a9a2211c63486d90c49c58a0c35d36ff",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/03.webp",
+    "source": "New Envelope Dina/03.png",
+    "size": 99354,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "a257f9c109166a6b56a58ed751e450d18932590f910428eb193001378a64a9b7",
+    "stored_sha256": "7c231e49f75a3e9aab233f7227f203ce71878ab851f773f7a411eacfcb1edf96",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/04.webp",
+    "source": "New Envelope Dina/04.png",
+    "size": 76706,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "7d93e852b08181ec8666f9270902df311147e5393a6062a364e05f45bdb2b233",
+    "stored_sha256": "37c2754291891c718a7f2cdde29a7783770ce502c72031655ecf9ecff26728e2",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/05.webp",
+    "source": "New Envelope Dina/05.png",
+    "size": 78278,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "0a47e76b5a3e82fbf0ab33ebda69566ee9858f3e8b4d5dacae83b53499cea453",
+    "stored_sha256": "81aa57fe61a0e5903de2cef4b2a263ea88c44ae4e1128f03be42d248c4a860d7",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/06.webp",
+    "source": "New Envelope Dina/06.png",
+    "size": 95854,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "8f010c9f76f025ad45a6629e195a82889d00eafa25fd49c1806295b197e877ea",
+    "stored_sha256": "3a4f884af82ae7c10d51c8415eb65bcf81f53f8d1a101f26362419c957f9dc15",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/07.webp",
+    "source": "New Envelope Dina/07.png",
+    "size": 115400,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "b351569f7c3b041a987f86d27cf47d8ba531acce890bb3db26ab4393e8608ee4",
+    "stored_sha256": "fb4156de8bd2d451075104f9832bf9c1693050b933d0764a2844af8bcf93082c",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/08.webp",
+    "source": "New Envelope Dina/08.png",
+    "size": 160546,
+    "dimensions": [
+      941,
+      1672
+    ],
+    "source_sha256": "a38bed74b6a2194a1e24175d0f748879eb16563a01b22fc315d2a2b7dd6a1284",
+    "stored_sha256": "712cd89cb446623381a4fbbe97244aeb50d9f5b2062c05e2cf776e63077dd7c1",
+    "format": "WebP q94 full pixel dimensions"
+  },
+  {
+    "path": "reference/motion-inspiration.mp4",
+    "source": "From Klickpin.com- 37 Garden Wedding Inspiration for Students-pin-id-1020206121857924251.mp4",
+    "size": 631309,
+    "video": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 360,
+          "height": 666,
+          "r_frame_rate": "18/1"
+        }
+      ],
+      "format": {
+        "duration": "25.000000",
+        "size": "631309"
+      }
+    },
+    "sha256": "596cf89e4287525f812a7f7a458d3c5097d3e922dc5c1c2b57e349f0029f1717"
+  },
+  {
+    "path": "qa/R5-current-playback.mp4",
+    "source": "Screen Recording 2026-12-09 061255.mp4",
+    "size": 86117,
+    "video": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 360,
+          "height": 616,
+          "r_frame_rate": "20/1"
+        }
+      ],
+      "format": {
+        "duration": "12.700000",
+        "size": "86117"
+      }
+    },
+    "sha256": "d2fde938928befafaaf91f7b1b33eac2f9e9bb227c88f11c6d5afa22526896b3"
+  },
+  {
+    "path": "qa/evidence/R5-00.0.webp",
+    "size": 27210,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "b30e5a35e8f1fe0fd4b85e185d0d1f7751490c2a91781dfb3732bed814bf09ec"
+  },
+  {
+    "path": "qa/evidence/R5-01.6.webp",
+    "size": 26510,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "096040f8cffd2b35e1b4946c568cebda5f4df4424b1c938ba52771e3a6967e4d"
+  },
+  {
+    "path": "qa/evidence/R5-02.2.webp",
+    "size": 28426,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "5f383b9a1d65ff130eeb1bb29ac862573bea2e736b23d72eb9edd88b88c331f3"
+  },
+  {
+    "path": "qa/evidence/R5-04.4.webp",
+    "size": 34284,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "0f102e5174bf1246af36af5dcf5623949af7ebe780116be255ff920de29b1d28"
+  },
+  {
+    "path": "qa/evidence/R5-06.4.webp",
+    "size": 34918,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "ced4a320b57b7e842f4f37199e082c37ae53ec14c9626e7da680514341e3bc55"
+  },
+  {
+    "path": "qa/evidence/R5-10.8.webp",
+    "size": 33232,
+    "dimensions": [
+      390,
+      844
+    ],
+    "sha256": "12db53ab94b09ec6eed7c87e0ef4721a0e8779e12d353440cacb0d6bde0d8c2a"
+  }
+]
