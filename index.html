@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1713" />
+  <meta name="description" content="A cinematic wedding invitation opening for Dina and Zulfan." />
+  <title>Dina &amp; Zulfan — Envelope Opening R5</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <main class="stage" id="stage" aria-label="Dina and Zulfan wedding invitation">
+    <canvas id="envelope-canvas" width="941" height="1672" aria-label="An interactive burgundy wedding envelope opens to reveal the invitation"></canvas>
+    <div class="controls" id="controls">
+      <button class="open-button" id="open-button" type="button" disabled>Buka Undangan</button>
+      <span class="control-hint" id="hint">Sentuh untuk membuka</span>
+    </div>
+    <button class="replay-button" id="replay-button" type="button" aria-label="Ulangi animasi">↻</button>
+    <div class="debug-panel" id="debug-panel" hidden>
+      <label>R5 DEBUG <input id="seek" type="range" min="0" max="10.8" step="0.01" value="0" /></label>
+      <output id="time">0.00s</output>
+      <button id="debug-play" type="button">Play</button>
+    </div>
+  </main>
+  <script src="src/engine.js"></script>
+  <script>
+    (() => {
+      const canvas = document.getElementById('envelope-canvas');
+      const stage = document.getElementById('stage');
+      const controls = document.getElementById('controls');
+      const openButton = document.getElementById('open-button');
+      const replayButton = document.getElementById('replay-button');
+      const hint = document.getElementById('hint');
+      const qs = new URLSearchParams(location.search);
+      const debug = qs.get('debug') === '1';
+      const debugPanel = document.getElementById('debug-panel');
+      const seek = document.getElementById('seek');
+      const time = document.getElementById('time');
+      if (debug) debugPanel.hidden = false;
+
+      const engine = window.DZEnvelopeEngine.create(canvas, {
+        assetBase: 'assets/',
+        onProgress(progress, seconds) {
+          if (debug) { seek.value = seconds.toFixed(2); time.textContent = `${seconds.toFixed(2)}s`; }
+        },
+        onStateChange(state) {
+          stage.dataset.state = state;
+          if (debug) document.documentElement.dataset.engineState = state;
+        },
+        onComplete() {
+          stage.classList.remove('is-playing');
+          stage.classList.add('is-complete');
+          controls.hidden = true;
+          replayButton.classList.add('visible');
+        }
+      });
+
+      function start() {
+        if (engine.state === 'playing') return;
+        controls.hidden = true;
+        replayButton.classList.remove('visible');
+        stage.classList.add('is-playing');
+        stage.classList.remove('is-complete');
+        engine.play();
+      }
+      function replay() {
+        controls.hidden = true;
+        replayButton.classList.remove('visible');
+        stage.classList.remove('is-complete');
+        stage.classList.add('is-playing');
+        engine.reset();
+        engine.play();
+      }
+
+      openButton.addEventListener('click', start);
+      replayButton.addEventListener('click', replay);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !openButton.disabled && engine.state !== 'playing') start();
+        if (event.key === 'Escape' && engine.state === 'playing') {
+          engine.skip();
+          stage.classList.remove('is-playing');
+          stage.classList.add('is-complete');
+          controls.hidden = true;
+          replayButton.classList.add('visible');
+        }
+      });
+
+      if (debug) {
+        seek.addEventListener('input', () => engine.seek(Number(seek.value)));
+        document.getElementById('debug-play').addEventListener('click', start);
+      }
+
+      engine.preload().then(() => {
+        openButton.disabled = false;
+        hint.textContent = 'Sentuh untuk membuka';
+        const t = Number(qs.get('t'));
+        if (qs.has('t') && Number.isFinite(t)) engine.seek(t);
+        if (qs.get('autoplay') === '1') start();
+      }).catch(error => {
+        console.error(error);
+        hint.textContent = 'Aset undangan gagal dimuat';
+      });
+
+      window.envelopeDemo = { engine, start, replay };
+    })();
+  </script>
+</body>
+</html>
