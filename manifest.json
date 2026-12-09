@@ -1,0 +1,25 @@
+{
+  "project": "Dina & Zulfan Envelope Experiment Lab",
+  "baseline": "R5",
+  "repository": "kannaryukkei/amplop-undangan-dina-yovi",
+  "scope": "isolated envelope experiment only; production repository is out of scope",
+  "design_space": [941, 1672],
+  "duration_seconds": 10.8,
+  "references": {
+    "master": "reference/master.webp",
+    "keyframes": ["reference/01.webp", "reference/02.webp", "reference/03.webp", "reference/04.webp", "reference/05.webp", "reference/06.webp", "reference/07.webp", "reference/08.webp"],
+    "motion": "reference/motion-inspiration.mp4"
+  },
+  "entrypoints": {
+    "demo": "index.html",
+    "engine": "src/engine.js",
+    "build": "build_standalone.py",
+    "qa": "qa/run_baseline_checks.py",
+    "setup": "setup_workspace.py"
+  },
+  "claude_entrypoint": "CLAUDE_START_HERE.md",
+  "asset_format": "WebP active layers; compact full-dimension reference previews; compressed MP4 review clips",
+  "reference_quality": "941x1672 WebP previews in repository; original full-resolution PNG master and keyframes should be attached directly to Claude",
+  "playback_preview": "qa/R5-baseline-playback.mp4",
+  "motion_reference": "reference/motion-inspiration.mp4"
+}
