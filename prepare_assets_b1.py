@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Milestone B1 asset generator. NEVER run prepare_assets_r5.py for B1 (it re-encodes the plate lossy).
+
+Rebuilds, from the approved references 01/02/04 only (no invented scene detail):
+  assets/scene-static.webp        clean plate: gain-matched 01+02 composite, smooth always-covered fill, clean table
+  assets/foreground-plants.webp   real foliage matte over the envelope footprint (pixels identical to the plate)
+  assets/envelope-body-open.webp  velvet only, true silhouette alpha, hole repaired, foliage replaced by velvet
+  assets/front-pocket.webp        velvet only, true silhouette alpha, foliage replaced by velvet
+flap-front / flap-back / inner-mouth / card / seal are not touched.
+Writes qa/b1-generator-report.json and debug images under qa/b1_debug/."""
+import json, sys
+from pathlib import Path
+import numpy as np, cv2
+from PIL import Image
+from scipy import ndimage as ndi
+import b1_geometry as G
+from b1_geometry import W, H, REF, load_rgb, quad_mask, silhouette_quad, foliage_matte
+
+ROOT = Path(__file__).resolve().parent; AS = ROOT / 'assets'; DBG = ROOT / 'qa' / 'b1_debug'; DBG.mkdir(parents=True, exist_ok=True)
+SEAL04 = dict(box=(380, 1300, 580, 1500))
+f32 = lambda a: a.astype(np.float32)
+def gblur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
+def soft(m, s): return np.clip(gblur(m.astype(np.float32), s), 0, 1)
+def dil(m, px): return cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*px+1, 2*px+1))) > 0
+def dil_down(m, px):
+    k = np.zeros((2*px+1, 3), np.uint8); k[px:, :] = 1
+    return cv2.dilate(m.astype(np.uint8), k, anchor=(1, 0)) > 0
+
+def push_pull(img, known):
+    """Smoothly fill unknown pixels from known ones (multi-resolution push-pull). img HxWxC float, known HxW float 0..1"""
+    img = f32(img); known = f32(known); C = [(img * known[..., None], known)]
+    while min(C[-1][1].shape) > 4:
+        c, w = C[-1]; C.append((cv2.pyrDown(c), cv2.pyrDown(w)))
+    c, w = C[-1]; f = c / np.maximum(w[..., None], 1e-6)
+    f = np.where(w[..., None] > 1e-6, f, f.reshape(-1, f.shape[-1]).mean(0))
+    for c, w in reversed(C[:-1]):
+        up = cv2.resize(f, (c.shape[1], c.shape[0]), interpolation=cv2.INTER_LINEAR)
+        a = np.clip(w * 4, 0, 1)[..., None]; val = c / np.maximum(w[..., None], 1e-6)
+        f = a * val + (1 - a) * up
+    return f
+
+def lowfreq_gain(src, ref, valid, sigma=45):
+    v = f32(valid)[..., None]; num = gblur(f32(ref) * v, sigma); den = gblur(f32(src) * v, sigma); wt = gblur(v[..., 0], sigma)[..., None]
+    g = (num + 1e-3) / (den + 1e-3); g = push_pull(g, np.clip(wt[..., 0] * 8, 0, 1))
+    return np.clip(g, 0.80, 1.30)
+
+def save_webp(arr, path, mode):
+    Image.fromarray(arr, mode).save(path, 'WEBP', lossless=True, method=6, exact=False)
+
+def main():
+    rep = {}
+    K01, K02, K04 = (load_rgb(REF / f'{k}.webp') for k in ('01', '02', '04'))
+    s01 = silhouette_quad(K01); s02 = silhouette_quad(K02)
+    # 04 body: left/right from 04's own fits, hinge y=812 at top, bottom = 02's bottom line (04's own edge sits ~15px higher; extended below)
+    s04 = silhouette_quad(K04, top=812.0, bot_cols=(600, 820))
+    ln = s04['lines']; b02 = s02['lines']['bottom']
+    quad04 = [G._intersect(ln['left'], (0.0, 812.0)), G._intersect(ln['right'], (0.0, 812.0)),
+              G._intersect(ln['right'], b02), G._intersect(ln['left'], b02)]
+    rep['quad01'] = [[round(x, 1), round(y, 1)] for x, y in s01['quad']]
+    rep['quad02'] = [[round(x, 1), round(y, 1)] for x, y in s02['quad']]
+    rep['quad04_body'] = [[round(x, 1), round(y, 1)] for x, y in quad04]
+    m02 = G.foliage_matte(K02); m04 = G.foliage_matte(K04)
+    rep['matte_px'] = dict(m02=int((m02 > .5).sum()), m04=int((m04 > .5).sum()))
+    np.save(DBG / 'matte02.npy', m02.astype(np.float16)); 
+
+    # ---------------- plate ----------------
+    S02 = quad_mask(s02['quad']) > .5; S01 = quad_mask(s01['quad']) > .5
+    A = dil(S02, 4) | dil_down(S02, 14); B = dil(S01, 4) | dil_down(S01, 14)
+    fol_any = dil(np.maximum(m02, m04) > .3, 6)
+    valid = ~(A | B | fol_any)
+    gain = lowfreq_gain(K01, K02, valid)
+    rep['gain_01_to_02_mean'] = [round(float(gain[..., i][valid].mean()), 3) for i in range(3)]
+    K01g = np.clip(f32(K01) * gain, 0, 255)
+    wA = soft(A, 3)[..., None]
+    src = (1 - wA) * f32(K02) + wA * K01g          # exposed-in-01 pixels replace what 02 covers
+    unknown = A & B                                 # covered in both keyframes: never visible in the settle sweep
+    u_hard = dil(unknown, 2)
+    fill = push_pull(src, 1.0 - f32(u_hard))
+    u = soft(u_hard, 3)[..., None]
+    plate = (1 - u) * src + u * fill
+    # keep foliage pixels from 02 exactly (static foliage in front of everything)
+    fm = np.clip(m02, 0, 1)[..., None]
+    plate = fm * f32(K02) + (1 - fm) * plate
+    plate_u8 = np.clip(np.round(plate), 0, 255).astype(np.uint8)
+    rep['plate'] = dict(unknown_px=int(unknown.sum()), a_px=int(A.sum()), b_px=int(B.sum()))
+    save_webp(plate_u8, AS / 'scene-static.webp', 'RGB')
+
+    # ---------------- plants overlay ----------------
+    region = np.zeros((H, W), np.float32); region[:1500, :] = 1.0; region = gblur(region, 2)
+    pa = np.clip(m02 * region, 0, 1)
+    plants = np.dstack([K02, np.round(pa * 255).astype(np.uint8)])
+    save_webp(plants, AS / 'foreground-plants.webp', 'RGBA')
+    rep['plants_opaque_pct'] = round(100 * float((pa > .5).mean()), 2)
+
+    # ---------------- cleaned 04 (seal gone, foliage -> velvet, hole filled) ----------------
+    K04f = f32(K04).copy()
+    x0, y0, x1, y1 = SEAL04['box']
+    gold = (K04[..., 0].astype(int) > 120) & (K04[..., 1].astype(int) > 80) & (K04[..., 2].astype(int) < 110) & ((K04[..., 0].astype(int) - K04[..., 2].astype(int)) > 60)
+    gm = np.zeros((H, W), bool); gm[y0:y1, x0:x1] = gold[y0:y1, x0:x1]
+    gm = ndi.binary_fill_holes(dil(gm, 3)); gm = dil(gm, 9)
+    ring = dil(gm, 18) & ~gm & ~dil(m04 > .3, 8)
+    g_loc = np.array([K04[..., i][ring].mean() / max(1, K02[..., i][ring].mean()) for i in range(3)])
+    patch = np.clip(f32(K02) * g_loc, 0, 255); sw = soft(gm, 5)[..., None]
+    K04f = (1 - sw) * K04f + sw * patch
+    rep['seal04_px'] = int(gm.sum())
+    SQ = quad_mask(quad04) > .5
+    fol4 = dil(m04 > .25, 5) & dil(SQ, 8)
+    known4 = ~fol4
+    fv = push_pull(K04f, f32(known4)); rng = np.random.default_rng(2026)
+    noise = rng.normal(0, 2.2, (H, W, 1)).astype(np.float32)
+    fw = soft(fol4, 1.2)[..., None]
+    K04f = (1 - fw) * K04f + fw * (fv + noise)
+    # hole band: baked card top edge at y~846. Replace with interior shade (dark mouth above -> pocket velvet below)
+    ya, yb = 836, 870; xa, xb = 96, 836
+    top = K04f[ya - 3:ya, xa:xb].mean(0); bot = K04f[yb:yb + 3, xa:xb].mean(0)
+    t = np.clip((np.arange(ya, yb) - ya) / (yb - ya), 0, 1); t = (t * t * (3 - 2 * t))[:, None, None]
+    band = top[None] * (1 - t) + bot[None] * t + rng.normal(0, 1.4, (yb - ya, xb - xa, 1)).astype(np.float32)
+    edge = np.ones(xb - xa, np.float32); e = 12; edge[:e] = np.linspace(0, 1, e); edge[-e:] = np.linspace(1, 0, e)
+    K04f[ya:yb, xa:xb] = (1 - edge[None, :, None]) * K04f[ya:yb, xa:xb] + edge[None, :, None] * band
+    K04c = np.clip(np.round(K04f), 0, 255).astype(np.uint8)
+    Image.fromarray(K04c).save(DBG / 'k04_clean.png')
+
+    # ---------------- envelope-body-open ----------------
+    bx, by, bw, bh = 75, 812, 783, 646
+    Sa = quad_mask(quad04)
+    # contact shadow below the silhouette bottom: black with alpha from 02 vs mirrored clean table
+    bot_line = b02; shadow = np.zeros((H, W), np.float32)
+    for x in range(bx, bx + bw):
+        yb0 = int(round(bot_line[0] * x + bot_line[1]))
+        for d in range(1, 13):
+            ym = min(H - 1, yb0 + 13 + (13 - d)); y = yb0 + d
+            l2 = K02[y, x].astype(np.float32).mean(); lr = max(8.0, K02[ym, x].astype(np.float32).mean())
+            shadow[y, x] = np.clip(1 - l2 / lr, 0, .85)
+    shadow = gblur(shadow, 2.0); shadow[Sa > .5] = 0
+    rep['shadow_alpha_max'] = round(float(shadow.max()), 3)
+    body_a = np.maximum(Sa, shadow)
+    body_rgb = np.where((Sa > .02)[..., None], K04c, 8).astype(np.uint8)
+    body = np.dstack([body_rgb, np.round(body_a * 255).astype(np.uint8)])[by:by + bh, bx:bx + bw]
+    save_webp(body, AS / 'envelope-body-open.webp', 'RGBA')
+
+    # ---------------- front-pocket ----------------
+    px, py, pw, ph = 75, 850, 783, 608
+    V = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(V, [np.round(np.array([(80, 850), (466, 1158), (852, 850), (900, 850), (900, 1500), (60, 1500)], float) * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
+    pa_ = (V.astype(np.float32) / 255) * Sa
+    pocket = np.dstack([body_rgb, np.round(pa_ * 255).astype(np.uint8)])[py:py + ph, px:px + pw]
+    save_webp(pocket, AS / 'front-pocket.webp', 'RGBA')
+
+    Image.fromarray(plate_u8).save(DBG / 'plate_preview.png')
+    (ROOT / 'qa' / 'b1-generator-report.json').write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+    for n in ('scene-static', 'foreground-plants', 'envelope-body-open', 'front-pocket'):
+        p = AS / f'{n}.webp'; im = Image.open(p); print(n, im.size, im.mode, p.stat().st_size)
+
+if __name__ == '__main__':
+    main()
