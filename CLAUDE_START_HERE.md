@@ -6,39 +6,40 @@ Act as a principal creative technologist, cinematic motion designer, visual-engi
 ## T — TASK
 Maximize the existing R5 envelope-opening experience **inside this repository only**. First import and persist all supplied R5 assets/references into this repository. Then audit, improve the visual fidelity and physical animation, rebuild internal layers/geometry where necessary, and maintain a working, reproducible standalone experience.
 
-Do NOT integrate into the production invitation website. This repository is an isolated experiment lab. The future production integration is a separate project and is explicitly outside the current task.
+Do NOT integrate into the production invitation website. This repository is an isolated experiment lab. Future production integration is a separate project and is explicitly outside the current task.
 
 ## C — INPUTS & SOURCE OF TRUTH
 
-You are given repository access to:
+Repository:
 https://github.com/kannaryukkei/amplop-undangan-dina-yovi
 
-Attach these four inputs to this Claude session:
-1. `DINA-ZULFAN-ENVELOPE-ENGINE-R5.zip` — complete current R5 source, active assets, QA, preview and documents.
+Attach these FOUR inputs to this Claude session:
+1. `DINA-ZULFAN-ENVELOPE-ENGINE-R5.zip` — complete current R5 source, active assets, QA stills/results and technical documentation.
 2. `New Envelope Dina.zip` — approved Master Reference + eight approved keyframes at original quality.
-3. The original Klickpin inspiration video — choreography/movement reference.
-4. The latest user-recorded R5 playback, if it is not already included in the R5 ZIP — actual current defects, not a design target.
+3. Original Klickpin inspiration video — choreography/movement reference.
+4. `Screen Recording 2026-12-09 061255.mp4` — latest actual R5 playback showing current defects.
 
 ### TASK 0 — IMPORT BEFORE IMPROVEMENT (MANDATORY)
-Binary media assets are not yet committed to this clean repository. Your first task is an asset-import checkpoint:
+Binary media assets are not yet committed to this clean repository. First create a persistent, reproducible baseline import:
 - Extract `DINA-ZULFAN-ENVELOPE-ENGINE-R5.zip` to a temporary location.
-- Copy the active runtime `assets/`, original R5 source/QA evidence as appropriate, and current playback into this repository.
+- Copy the active runtime `assets/` and useful R5 QA stills/results into this repository. Do NOT treat the old `R3-preview.mp4` inside that archive as current R5 playback.
 - Extract `Master Reference.png` and `01.png`–`08.png` from `New Envelope Dina.zip` into `reference/` at original resolution. Preserve filenames and do not re-render/recompress these approved source images.
 - Copy the original Klickpin video to `reference/motion-inspiration.mp4`.
-- Keep the repository's newer `README.md`, `CLAUDE_START_HERE.md`, `PROJECT_RULES.md`, `CONTINUATION.md`, and scope docs; do not overwrite them with stale R4/R5 handover files inside the old ZIP.
-- Generate `IMPORT_MANIFEST.md` with exact source filenames, destinations, sizes, dimensions/duration, and SHA-256 hashes.
+- Copy `Screen Recording 2026-12-09 061255.mp4` to `qa/R5-current-playback.mp4`. This is the actual current R5 playback to audit.
+- Keep this repository's newer `README.md`, `CLAUDE_START_HERE.md`, `PROJECT_RULES.md`, `CONTINUATION.md`, and experiment-boundary docs; do not overwrite them with stale files from the old R5 ZIP.
+- Generate `IMPORT_MANIFEST.md` with exact source filename, destination, dimensions/duration, file size and SHA-256 hash.
 - Run `python setup_workspace.py` and confirm it passes.
-- Commit and push this import as a small, independent checkpoint. Update `CONTINUATION.md`.
-Do not start major engine refactoring until Task 0 is complete and the assets are available from a fresh clone.
+- Commit and push the import as a small checkpoint before changing the engine.
+- Update `CONTINUATION.md` with the import commit SHA and any remaining issues.
+
+Do not start major engine refactoring until Task 0 is complete and a fresh clone can reconstruct the standalone baseline.
 
 ### SOURCE-OF-TRUTH HIERARCHY
 1. Master Reference: absolute authority for visual identity, composition, material, environment, palette, lighting and photographic quality.
 2. Eight approved keyframes: chronological pose/state targets.
 3. Klickpin video: physical choreography and motion principles only; do NOT copy its art direction.
-4. Latest R5 playback: evidence of current implementation defects.
+4. `qa/R5-current-playback.mp4`: actual implementation baseline and defects.
 5. R5 source: baseline to improve, not an accepted final design.
-
-The current repository intentionally contains source/docs first; Task 0 imports the media from the supplied attachments. Do not assume assets exist until verified.
 
 ## C — NON-NEGOTIABLE QUALITY RULES
 
@@ -57,7 +58,7 @@ The current repository intentionally contains source/docs first; Task 0 imports 
 13. Do not claim success from test counts alone. Inspect actual playback and compare it against approved references.
 
 ## EXECUTION MODEL — SMALL CHECKPOINTS, CONTINUOUS OWNERSHIP
-After Task 0, do not attempt one giant unreviewable rewrite. Work through independently verifiable milestones without asking for approval between ordinary engineering tasks:
+After Task 0, proceed through independently verifiable milestones without asking for approval between ordinary engineering tasks:
 
 A. Baseline audit: inspect source, active assets, actual playback and QA runner; document concrete visual/technical defects.
 B. Scene/asset integrity: clean plate, masks, object boundaries, crop, card geometry, pocket occlusion and seal extraction.
@@ -71,7 +72,7 @@ After each meaningful milestone:
 - create a dedicated working branch from `main` (or continue an existing active branch);
 - commit and push small, reviewable checkpoints to THIS experiment repository;
 - update `CONTINUATION.md` with branch/commit, completed work, remaining defects, exact test status and the single next action;
-- keep `main` as the stable R5 baseline until the milestone is ready for review.
+- keep `main` as the stable R5 baseline until a milestone is ready for review.
 
 If a session/usage limit approaches, leave a safe pushed checkpoint and precise continuation notes. A new Claude session must resume from the repository without relying on the prior conversation.
 
