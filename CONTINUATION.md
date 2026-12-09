@@ -1,7 +1,8 @@
 # Continuation State
 
 - Repository: `kannaryukkei/amplop-undangan-dina-yovi`
-- Current baseline: R5 source and documentation seeded on `main`.
+- Baseline: R5 source and engineering documentation are seeded on `main`.
 - Scope: isolated envelope experiment only. Production invitation project is strictly out of scope.
-- Immediate next task: Claude must execute Task 0 in `CLAUDE_START_HERE.md`: import the attached R5 ZIP, approved master/eight keyframes ZIP, and motion video into this repo, create `IMPORT_MANIFEST.md`, run `python setup_workspace.py`, and push the import checkpoint.
-- After import: inspect actual playback; improve R5 in small milestones and update this file after each checkpoint.
+- One-time media setup: upload `R5_REPOSITORY_MEDIA.zip` to the repository root on `main`. The **Import R5 media bundle** GitHub Action validates, extracts and commits all runtime assets/references/current playback, then removes the temporary ZIP.
+- After the Action passes, run `python setup_workspace.py`. Claude then needs only this repository URL and `CLAUDE_START_HERE.md`; no separate user attachments or manual import are required.
+- After setup, improve R5 in small milestones and update this file after each checkpoint.

@@ -1,0 +1,38 @@
+name: Import R5 media bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "R5_REPOSITORY_MEDIA.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r5-media-import
+  cancel-in-progress: false
+
+jobs:
+  import-media:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated experiment repo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Validate and extract media bundle
+        run: python scripts/import_r5_media.py
+      - name: Commit imported media
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets reference qa docs/IMPORT_MANIFEST.json docs/MEDIA_IMPORT_VERIFICATION.json R5_REPOSITORY_MEDIA.zip
+          if git diff --cached --quiet; then
+            echo "No media import changes."
+            exit 0
+          fi
+          git commit -m "chore: import R5 runtime assets and visual references"
+          git push origin main
