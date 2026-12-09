@@ -1,24 +1,16 @@
+"""Validate R5 binary inputs imported by Claude Task 0."""
 from pathlib import Path
-import base64
-import zipfile
-
-root = Path(__file__).resolve().parent
-payload = root / "artifacts" / "payload"
-archives = ["R5-runtime-assets", "R5-reference-pack", "R5-qa-evidence"]
-
-for stem in archives:
-    parts = sorted(payload.glob(f"{stem}.part*.b64"))
-    if not parts:
-        raise SystemExit(f"Missing media payload parts for {stem}")
-    encoded = "".join(p.read_text(encoding="ascii").strip() for p in parts)
-    data = base64.b64decode(encoded, validate=True)
-    archive = root / "artifacts" / f"{stem}.zip"
-    archive.write_bytes(data)
-    with zipfile.ZipFile(archive) as z:
-        bad = z.testzip()
-        if bad:
-            raise SystemExit(f"Corrupt {stem} entry: {bad}")
-        z.extractall(root)
-    print(f"Decoded and extracted {stem}.zip ({len(data):,} bytes)")
-
-print("R5 runtime assets, references, and QA evidence are ready.")
+root=Path(__file__).resolve().parent
+required=[
+ "assets/scene-static.webp","assets/foreground-plants.webp","assets/envelope-body-open.webp",
+ "assets/front-pocket.webp","assets/flap-front.webp","assets/flap-back.webp","assets/inner-mouth.webp",
+ "assets/invitation-card-rect.webp","assets/dz-seal.webp",
+ "reference/master.png",*[f"reference/{i:02d}.png" for i in range(1,9)],
+ "reference/motion-inspiration.mp4","qa/R5-preview.mp4"
+]
+missing=[p for p in required if not (root/p).is_file()]
+if missing:
+ print("Binary inputs not imported. Complete Task 0 in CLAUDE_START_HERE.md using the attached R5 package, New Envelope Dina ZIP and motion-reference video.")
+ print("\n".join(" - "+p for p in missing))
+ raise SystemExit(2)
+print("R5 binary inputs verified.")
