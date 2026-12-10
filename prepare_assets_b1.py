@@ -120,10 +120,21 @@ def main():
     patch = np.clip(f32(K02) * g_loc, 0, 255); sw = soft(gm, 5)[..., None]
     K04f = (1 - sw) * K04f + sw * patch
     rep['seal04_px'] = int(gm.sum())
+    # 04's velvet ends at y 1402..1409 (measured), 9..16 px above 02's bottom line, so the shared silhouette was filled with 04's
+    # contact shadow and table (dark steps around the seal patch). Take 02's real bottom velvet (creases included) instead,
+    # exposure-matched per column to the 04 velvet just above.
+    ys, xs = np.mgrid[0:H, 0:W]; bottom = b02[0] * xs + b02[1]
+    ref_rows = np.clip(np.round(bottom[0] - np.arange(24, 40)[:, None]), 0, H - 1).astype(int); cx = np.arange(W)
+    col_gain = np.clip((K04f[ref_rows, cx].sum(0) + 1) / (f32(K02)[ref_rows, cx].sum(0) + 1), 0.75, 1.25)   # clamp: outside the envelope the ratio runs away
+    col_gain = cv2.GaussianBlur(f32(col_gain)[None], (0, 0), 12, borderType=cv2.BORDER_REPLICATE)[0]
+    src_y = np.minimum(ys, np.floor(bottom).astype(int) - 2)          # never sample 02's own contact shadow
+    low_w = (np.clip((ys - (bottom - 24)) / 8.0, 0, 1) * (ys < bottom + 3))[..., None]
+    K04f = (1 - low_w) * K04f + low_w * np.clip(f32(K02)[np.clip(src_y, 0, H - 1), xs] * col_gain[None], 0, 255)
+    K04f = f32(K04f)
     SQ = quad_mask(quad04) > .5
     hsv4 = cv2.cvtColor(cv2.cvtColor(K04, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV); h4 = hsv4[..., 0].astype(int) * 2; s4 = hsv4[..., 1] / 255.0
     loose_leaf = (h4 >= 20) & (h4 <= 125) & (s4 > .14)                     # yellow/green leaf fringe that the matte edge can leave behind
-    base4 = m04 > .25
+    base4 = (m04 > .25) | ((m02 > .25) & (low_w[..., 0] > 0))     # the bottom strip carries 02 pixels, so 02's foliage too
     fol4 = (dil(base4, 3) | (dil(base4, 30) & loose_leaf)) & dil(SQ, 8)
     known4 = ndi.binary_erosion(SQ, iterations=3) & ~dil(fol4, 3)           # fill ONLY from velvet inside the silhouette (no wall, no leaf)
     fv = push_pull(K04f, f32(known4)); rng = np.random.default_rng(2026)

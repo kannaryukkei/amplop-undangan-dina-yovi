@@ -112,6 +112,14 @@ def main():
     q04 = np.array(gen['quad04_body']); Q = quad_mask(q04)[812:812 + body.shape[0], 75:75 + body.shape[1]] > .5; o = body[..., 3] >= 250
     xor = int((Q ^ o).sum()); rec('mask-body-matches-silhouette-quad', xor < 1500, xor_px=xor, quad_px=int(Q.sum()))
 
+    # the moving body must be velvet right down to its silhouette bottom (04 ends higher than 02: its shadow/table must not remain)
+    q = np.array(gen['quad04_body']); (x2, y2), (x3, y3) = q[2], q[3]
+    cols = np.arange(300, 840); yb = y3 + (y2 - y3) * (cols - x3) / (x2 - x3)
+    rows = np.round(yb[None] - np.arange(4, 12)[:, None]).astype(int)
+    px = body[rows - 812, cols - 75][..., :3].astype(int)[~m04[rows, cols]]
+    dark = float((px[:, 0] < 20).mean())
+    rec('body-bottom-edge-is-velvet', dark < 0.01, near_black_frac=round(dark, 4), px=int(len(px)))
+
     # ---- 4 real engine renders + reference comparison
     fr, errs = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
