@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200;
-const BOX=Object.freeze({body:{x:75,y:812,w:783,h:646},pocket:{x:75,y:850,w:783,h:608},card:{x:120,y:560,w:670,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
+const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:670,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
 const TIMELINE=Object.freeze({duration:10.8,objectSettle:[0,.78],sealPeel:[.92,1.48],sealFall:[1.48,2.72],flapOpen:[1.42,2.82],cardExtract:[1.92,6.38],fullReveal:[6.1,7.15],pushIn:[8.05,10.8]});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,segment=(t,a,b)=>clamp((t-a)/Math.max(.0001,b-a),0,1);
 const easeInOut=t=>{const x=clamp(t,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;},easeOut=t=>1-Math.pow(1-clamp(t,0,1),3),easeOutBack=t=>{const x=clamp(t,0,1),c1=1.05,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
