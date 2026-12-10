@@ -103,3 +103,29 @@ Remaining issues: see `CONTINUATION.md`.
 - Generated report `docs/B1_RESULTS.md` no longer lists the former ~7 px right-edge shortfall as an outstanding defect. It reports current max deviation 0.89 px, median -0.56 px, tolerance 3 px, and the old/current proof (old 6.65 px FAIL; current 0.89 px PASS).
 - Bot commit: `947f3e758f61ffc214aaba6febc2dae440473130`. The generated report and run-status file identify run 48570723835 as passed.
 - **Task 3 complete.** Automated right-edge status is reconciled. B1 remains NOT visually approved; visual verification is the next task.
+
+
+### B1 Task 4: visual verification of current renders (2026-12-10) — PARTIAL, NOT APPROVED
+Docs-only checkpoint. No source, assets, engine geometry, finalizer or generated reports were changed. B2 not started.
+
+**What was inspected, and how.** The Actions artifact `b1-evidence-48570723835` (ID 16416569965) could not be downloaded: the sandbox has no network and no Actions/artifact tool was available. Instead the committed copies in `qa/evidence/b1/` at remote HEAD `bb2192451f64e9427e1a1337da8b2d5dbe1beb55` were read through the GitHub contents API; their provenance relative to the artifact was not verified. Images opened and actually seen (displayed ~470 px wide, full frame only, no cropping or zoom possible): `qa/evidence/b1/frames/t_00.00.png`, `qa/evidence/b1/frames/t_00.90.png`, `reference/01.webp`, `reference/02.webp`. The measurements below are by-eye estimates from those downscaled frames, not pixel measurements.
+
+**Could not be inspected (blockers).**
+- `engine_t0.00.png` was refused by the tool (1,321,347 bytes, too large to display). The other large evidence images (`engine_t0.45.png`, `engine_t0.78.png`, `engine_t0.90.png`, `engine_plate_only.png`, `compare_02_t0.78_t0.00.png`, `diff_t0.78_vs_02_x4.png`) were not opened. `engine_t0.78.png` and `engine_t0.90.png` have the identical git blob SHA `80548788`, so the settled pose is the same file, but `engine_t0.78.png` itself was never viewed.
+- **t=1.9 and t=2.4 renders are not in the repository** (the `frames/` folder has only t=0.00 and t=0.90). References 03, 04 and 05 were not opened. The open-envelope/card-reveal moments therefore have NO visual verdict.
+- Detailed right-edge crops could not be produced (no way to crop remote images in this session).
+
+**Findings per moment.**
+- t=0 vs ref 01 — *correction required (probable, unconfirmed at full resolution).* Tilt direction and overall composition (plate, curtain, foliage, light) agree. But the render's right edge and bottom-right corner appear to stop roughly 14 px (at the 470 px view, about 25 px full-res) inside the corner of reference 01; the wax seal appears a few px up-left of 01. The 33-check suite only measures the settled right edge (t=0.78), so this is not covered by any automated test.
+- t=0.78 (viewed as `frames/t_00.90.png`) vs ref 02 — *visually acceptable at coarse scale.* Body outline, right edge (top right ~x 425, bottom right ~x 432 at the 470 px view, as in 02), top and bottom edges, seal position and the lower-left foliage match 02; no blur band, ghost rim, corner triangles or notches visible. *Owner review required* for the contact shadow (known greyer/softer than 02; not judgeable at this scale) and the faint upper-right wall trace (not visible at this scale, so neither confirmed nor cleared).
+- t=1.9 (flap opening) — **NOT INSPECTED** (no image available).
+- t=2.4 (open envelope/card reveal, refs 04/05) — **NOT INSPECTED** (no image available).
+
+**Classification.**
+- Visually acceptable (coarse, full-frame): settled envelope silhouette and seal vs 02.
+- Correction required (provisional): t=0 right edge / bottom-right corner (and slight seal offset) vs 01.
+- Owner review required: contact shadow; upper-right wall trace; interior shading; Bloom 1 lower-right matte; everything at t=1.9 and t=2.4.
+
+**Recommendation: CORRECTION REQUIRED (provisional, inspection incomplete). ACCEPT VISUALS is not supported by the evidence.** B1 remains **NOT VISUALLY APPROVED**; owner has not accepted anything.
+
+**Next task (4b):** obtain the exact artifact (or commit small, viewable full-res crops plus t=1.9 and t=2.4 frames) and finish the inspection; confirm or reject the t=0 right-edge shortfall with a full-resolution crop before any fix is scoped.

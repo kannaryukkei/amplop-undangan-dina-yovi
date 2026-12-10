@@ -12,15 +12,20 @@
 - This is automated regression evidence only. **B1 is not visually approved.** Current render crops still require visual inspection and owner acceptance.
 - Known remaining visual issues: contact shadow is greyer/softer than 02; faint keyframe-01 trace in upper-right wall; interior shading not accepted; Bloom 1 lower-right matte uncertain. Keep these separate from the upcoming visual verification task.
 
+### Task 4 — visual verification: PARTIAL / INCOMPLETE (2026-12-10)
+Full findings: `docs/B1_CHECKPOINT_LOG.md`, section "B1 Task 4". Summary:
+- **Blockers (exact):** (1) The Actions artifact `b1-evidence-48570723835` (ID 16416569965) could NOT be downloaded in this session: no network from the sandbox (`bash_tool` network disabled) and no Actions/artifact tool available. (2) The committed copies under `qa/evidence/b1/` at `bb2192451f64e9427e1a1337da8b2d5dbe1beb55` were used instead; their provenance relative to the artifact was not verified. (3) `engine_t0.00.png`, `engine_t0.45.png`, `engine_t0.78.png`, `engine_t0.90.png`, `compare_02_t0.78_t0.00.png`, `diff_t0.78_vs_02_x4.png`, `engine_plate_only.png` are 0.5-2.3 MB and the GitHub tool refused to display the one tried (`engine_t0.00.png`, too large); the others were not opened. (4) **No render frames for t=1.9 or t=2.4 exist in the repo** (`qa/evidence/b1/frames/` holds only `t_00.00.png` and `t_00.90.png`). (5) No pixel crops could be made, so the requested detailed right-edge crops were NOT produced.
+- **Actually viewed (displayed to me at ~470 px wide, full frames only):** `frames/t_00.00.png`, `frames/t_00.90.png`, `reference/01.webp`, `reference/02.webp`. NOT viewed: references 03/04/05, any t=1.9 or t=2.4 render, `engine_t0.78.png` itself (byte-identical to `engine_t0.90.png` by git blob SHA `80548788`, but never opened).
+- **Visually acceptable (coarse, full-frame only):** settled envelope (`t_00.90.png` vs 02): body outline, right edge, top edge, bottom edge, seal position and lower-left foliage line up with 02 at this scale; no visible blur band, halo, notch or triangle at corners.
+- **Correction required / probable:** t=0 (`t_00.00.png` vs 01): estimated by eye from the downscaled view, the right edge and bottom-right corner of the render sit roughly 14 px (at 470 px scale, about 25 px full-res) inside reference 01; the seal also appears a few px up-left of 01. The 0.89 px regression test covers only the settled pose, not the tilted t=0 pose. Needs confirmation with full-res crops before any fix.
+- **Owner review required:** contact shadow vs 02 (already known greyer/softer; not judgeable at this scale); faint upper-right wall trace; t=1.9 and t=2.4 (open envelope/card reveal, refs 04/05) are completely uninspected.
+- **Recommendation: CORRECTION REQUIRED (provisional; inspection incomplete). ACCEPT VISUALS is not supported.** B1 remains **NOT VISUALLY APPROVED**. No code, assets, engine geometry or generated reports were modified in Task 4 (docs only).
+
 ### Exact next task — ONE TASK ONLY
-**Task 4: visual verification of the current B1 render.**
-1. Read the live remote branch, this handover, and `docs/B1_RESULTS.md`.
-2. Inspect actual rendered evidence from the latest successful build (`qa/evidence/b1/` and/or its Actions artifact). Do not infer visual correctness from numerical tests.
-3. Inspect the agreed key moments: `t=0`, `t=0.78`, `t=1.9`, and `t=2.4`, especially the envelope right-edge crops against references 01–04.
-4. Record observed visual differences objectively. Separate PASS/FAIL/needs-owner-review; do not silently fix defects during this inspection task.
-5. If the required PNGs are unavailable in the repository, retrieve the exact artifact from run 48570723835. Do not substitute older images or regenerate assets unless necessary and authorized.
-6. Add the visual inspection findings and evidence references to `docs/B1_CHECKPOINT_LOG.md` and `CONTINUATION.md`.
-7. Commit and push the documentation/evidence checkpoint, verify remote SHA, then STOP.
+**Task 4b: complete visual verification with full-resolution evidence.**
+1. Obtain the exact artifact `b1-evidence-48570723835` (run 48570723835) in an environment with network/Actions access, or have the owner supply it. Alternatively add a read-only capture of t=1.9 and t=2.4 frames plus fixed-size crops (right edge at t=0 and t=0.78, contact shadow, flap, card) and commit them as small PNGs/JPEGs (<~1 MB each) so they can be viewed.
+2. Inspect t=0 vs ref 01 (right edge, bottom-right corner, seal), t=0.78 vs ref 02 (right edge, contact shadow), t=1.9 (flap opening), t=2.4 vs refs 04/05.
+3. Record findings; do not fix defects in the same task. Owner must explicitly accept before B1 is called approved.
 
 Do not edit `qa/b1_finalize.py` further, do not start B2, and do not claim B1 approval without actual visual review and owner acceptance.
 
