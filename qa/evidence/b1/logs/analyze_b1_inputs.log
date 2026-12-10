@@ -92,21 +92,21 @@
   },
   "assets/envelope-body-open.webp": {
    "size": [
-    783,
+    792,
     646
    ],
    "mode": "RGBA",
-   "bytes": 230236,
-   "sha256": "aaf6207ad85e75ca"
+   "bytes": 231666,
+   "sha256": "132717ff1ef9d138"
   },
   "assets/front-pocket.webp": {
    "size": [
-    783,
+    792,
     608
    ],
    "mode": "RGBA",
-   "bytes": 156802,
-   "sha256": "a36dfec1c700d671"
+   "bytes": 158404,
+   "sha256": "4efbf1fc1bfd1ee3"
   },
   "assets/flap-front.webp": {
    "size": [
@@ -261,11 +261,11 @@
    "interior_holes": []
   },
   "envelope-body-open": {
-   "opaque_pct": 92.8,
+   "opaque_pct": 92.0,
    "interior_holes": []
   },
   "front-pocket": {
-   "opaque_pct": 67.0,
+   "opaque_pct": 66.6,
    "interior_holes": []
   },
   "flap-front": {
