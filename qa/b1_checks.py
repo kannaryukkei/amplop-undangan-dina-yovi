@@ -53,11 +53,27 @@ def render_frames():
 def main():
     K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
     save(K03, 'reference03.png'); save(K07, 'reference07.png')
+    # Small visual crops allow a direct review of the coin isolation and landing pose.
+    for label, image in (('04', K04), ('05', K05), ('06', K06), ('07', K07)):
+        save(image[1280:1600, 350:600], f'seal_roi_reference{label}.png')
     gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
     plate = np.asarray(Image.open(AS / 'scene-static.webp')); plants = rgba('foreground-plants'); body = rgba('envelope-body-open'); pocket = rgba('front-pocket')
     card_asset = rgba('invitation-card-rect')
+    seal_coin = rgba('dz-seal-coin')
+    # Detached seal must be an isolated RGBA medallion, not a burgundy crop of its original flap.
+    coin_h, coin_w = seal_coin.shape[:2]
+    cy, cx = (coin_h - 1) / 2, (coin_w - 1) / 2
+    yy_coin, xx_coin = np.mgrid[0:coin_h, 0:coin_w]
+    rr_coin = np.hypot(xx_coin - cx, yy_coin - cy)
+    center_opaque = int(seal_coin[coin_h // 2, coin_w // 2, 3]) == 255
+    corners_clear = int(seal_coin[0, 0, 3]) == 0 and int(seal_coin[0, -1, 3]) == 0 and int(seal_coin[-1, 0, 3]) == 0 and int(seal_coin[-1, -1, 3]) == 0
+    inside_opaque = float((seal_coin[..., 3][rr_coin <= 54] > 250).mean()) if coin_h == 141 and coin_w == 141 else 0.0
+    rec('detached-seal-isolated-alpha', coin_h == 141 and coin_w == 141 and center_opaque and corners_clear and inside_opaque > .995,
+        size=[coin_w, coin_h], center_alpha=int(seal_coin[coin_h // 2, coin_w // 2, 3]),
+        corner_alpha_max=int(seal_coin[[0, 0, -1, -1], [0, -1, 0, -1], 3].max()),
+        inner_disc_opaque_ratio=round(inside_opaque, 4))
     # Card alpha must follow the actual paper outline from ref07, not its old opaque cream matte.
     card_crop = K07[560:1158, 120:790]
     r, g, b = card_crop[..., 0].astype(np.int16), card_crop[..., 1].astype(np.int16), card_crop[..., 2].astype(np.int16)
@@ -170,6 +186,8 @@ def main():
     # ---- 4 real engine renders + reference comparison
     fr, errs, poses = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
+    for key in ('t1.90', 't2.10', 't2.40', 't2.72', 't2.82'):
+        save(fr[key][1280:1600, 350:600], f'seal_roi_engine_{key[1:]}.png')
     # Match the exposed card strip at the centerline of ref05, not the old V-shaped reveal.
     def card_column_bounds(image, y0, y1, x=465):
         col = image[y0:y1, x].astype(np.int16)
@@ -321,6 +339,16 @@ def main():
         },
         'note': 'Diagnostic only; no motion thresholds are gating. Gold HSV segmentation is applied identically to references and engine renders.'
     }
+
+    landing_pixels = seal_motion_stats(fr['t2.40'], expected=(poses['t2.40']['x'], poses['t2.40']['y']), landing=True)
+    landing_aspect = landing_pixels['aspect'] if landing_pixels else 0.0
+    landing_pose = poses['t2.40']
+    rec('detached-seal-round-at-ref05', bool(landing_pixels) and
+        0.94 <= landing_aspect <= 1.08 and 125 <= landing_pixels['bbox'][2] <= 145 and
+        125 <= landing_pixels['bbox'][3] <= 145 and
+        abs(landing_pose['x'] - 465) <= 12 and abs(landing_pose['y'] - 1486) <= 16,
+        bbox=landing_pixels['bbox'] if landing_pixels else None,
+        aspect=landing_aspect, pose={'x':round(landing_pose['x'],2),'y':round(landing_pose['y'],2)})
 
     # exposure-match engine render to 02 (per-channel gain over the region outside envelope+foliage), then compare
     def matched(a, ref, valid):
