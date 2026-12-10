@@ -48,6 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # always build the CURRENT branch tip, not the triggering SHA: a queued run must include earlier bot commits (no rebase conflicts)
+          ref: b1/scene-static-reconstruction
           persist-credentials: true
           fetch-depth: 0
 
@@ -134,8 +136,9 @@ jobs:
       - name: Commit results to the B1 branch (only when everything passed)
         if: steps.qa.outcome == 'success'
         run: |
-          python qa/b1_finalize.py "$RUN_URL" "$GITHUB_SHA"
-          printf '{"status":"passed","run_url":"%s","source_sha":"%s"}\n' "$RUN_URL" "$GITHUB_SHA" > qa/b1-run-status.json
+          SRC="$(git rev-parse HEAD)"
+          python qa/b1_finalize.py "$RUN_URL" "$SRC"
+          printf '{"status":"passed","run_url":"%s","source_sha":"%s"}\n' "$RUN_URL" "$SRC" > qa/b1-run-status.json
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp \
@@ -149,7 +152,7 @@ jobs:
       - name: Record failure status (diagnostics only, no assets)
         if: steps.qa.outcome == 'failure'
         run: |
-          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$GITHUB_SHA" "$(tr '\n' ';' < qa/evidence/b1/logs/summary.txt)" > qa/b1-run-status.json
+          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$(git rev-parse HEAD)" "$(tr '\n' ';' < qa/evidence/b1/logs/summary.txt)" > qa/b1-run-status.json
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add qa/b1-run-status.json
