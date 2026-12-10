@@ -150,7 +150,7 @@ jobs:
           compare('t6.38_full', (0, 0, 941, 1672), 6.38, ['06'])
           compare('t6.38_card_region', (40, 350, 901, 1450), 6.38, ['06'])
           compare('t7.15_full', (0, 0, 941, 1672), 7.15, ['06', '07'])
-          compare('t7.15_card_region', (40, 350, 901, 1450), 7.15, ['06'])
+          compare('t7.15_card_region', (40, 350, 901, 1450), 7.15, ['07'])
 
           evidence = sorted(p for p in OUT.rglob('*') if p.is_file())
           manifest = {

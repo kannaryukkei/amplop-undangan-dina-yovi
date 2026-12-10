@@ -60,7 +60,7 @@ async preload(){const map=this.options.assetMap||{},files={scene:'scene-static.w
 resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}this.render(this.time);}
 _emitState(){this.options.onStateChange?.(this.state);}
 _notifyProgress(t){this.options.onProgress?.(clamp(t/TIMELINE.duration,0,1),t,TIMELINE.duration);}
-sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn));return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset:lerp(238,0,extraction),flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.4,push),camX:0,camY:lerp(0,-20,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2))),cardShadow:lerp(.12,.34,extraction)};}
+sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15)));return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.4,push),camX:0,camY:lerp(0,-20,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2))),cardShadow:lerp(.12,.34,extraction)};}
 _drawBackground(ctx,w,h){const img=this.assets.scene,cover=Math.max(w/W,h/H),cw=W*cover,ch=H*cover,ox=(w-cw)/2,oy=(h-ch)/2;ctx.save();ctx.filter='blur(24px) brightness(.68) saturate(.92)';ctx.drawImage(img,ox-28,oy-28,cw+56,ch+56);ctx.restore();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(20,14,10,.07)');g.addColorStop(.5,'rgba(20,14,10,0)');g.addColorStop(1,'rgba(20,14,10,.10)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
 _sceneTransform(ctx,w,h,s){const narrow=w/h<.54,scale=narrow?Math.max(w/W,h/H):Math.min(w/W,h/H),cw=W*scale,ch=H*scale,ox=narrow?(w-cw)*.43:(w-cw)/2,oy=(h-ch)/2;ctx.setTransform(scale,0,0,scale,ox,oy);ctx.translate(CX+s.camX,835+s.camY);ctx.scale(s.camScale,s.camScale);ctx.translate(-CX,-835);}
 _flapPoint(x,theta){const z=FLAP_DEPTH*Math.sin(theta),y=HINGE_Y+FLAP_DEPTH*Math.cos(theta),q=FLAP_FOCAL/(FLAP_FOCAL-z);return{x:CX+(x-CX)*q,y:HINGE_Y+(y-HINGE_Y)*q};}
@@ -69,6 +69,18 @@ _drawLip(ctx,theta){const k=Math.cos(theta);if(k<=0)return;ctx.drawImage(this.as
 _sealPose(t){const start={x:469,y:1149},land={x:465,y:1490};if(t<TIMELINE.sealPeel[0])return{x:start.x,y:start.y,rot:0,sx:1,sy:1,shadow:0,attached:true};if(t<TIMELINE.sealPeel[1]){const u=easeOut(segment(t,...TIMELINE.sealPeel));return{x:lerp(start.x,start.x-5,u),y:lerp(start.y,1080,u),rot:lerp(0,-.10,u),sx:1,sy:lerp(1,.92,u),shadow:.12,attached:false};}const u=easeInOut(segment(t,...TIMELINE.sealFall)),p={x:Math.pow(1-u,3)*464+3*Math.pow(1-u,2)*u*420+3*(1-u)*u*u*515+Math.pow(u,3)*land.x,y:Math.pow(1-u,3)*1080+3*Math.pow(1-u,2)*u*1080+3*(1-u)*u*u*1450+Math.pow(u,3)*land.y},bounce=t>2.72?Math.sin(segment(t,2.72,3.05)*Math.PI)*5:0;return{x:p.x,y:p.y-bounce,rot:lerp(-.10,.14,u),sx:1,sy:lerp(.92,.48,u),shadow:clamp(u,0,1),attached:false};}
 _drawSeal(ctx,t){const p=this._sealPose(t);ctx.save();ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';ctx.beginPath();ctx.ellipse(p.x+3,p.y+8,52,16,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(p.sx,p.sy);ctx.drawImage(this.assets.seal,-73,-73,146,146);ctx.restore();}
 _drawCard(ctx,s,t){if(t<TIMELINE.cardExtract[0])return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=easeOut(segment(t,TIMELINE.cardExtract[0],TIMELINE.cardExtract[1]));ctx.save();ctx.translate(x+b.w/2,y+b.h/2);ctx.rotate(s.cardTilt);ctx.scale(s.cardScale,lerp(.975,1,progress));ctx.translate(-b.w/2,-b.h/2);ctx.save();ctx.globalAlpha=s.cardShadow;ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.card,2,3,b.w,b.h);ctx.restore();ctx.drawImage(this.assets.card,0,0,b.w,b.h);ctx.restore();}
+_pocketLip(t){
+ let left=850,center=1158,right=850;
+ if(t<2.4){const u=easeInOut(segment(t,1.92,2.4));left=lerp(850,890,u);center=lerp(1158,890,u);right=lerp(850,890,u);}
+ else if(t<6.38){const u=easeInOut(segment(t,2.4,6.38));left=right=890;center=lerp(890,936,u);}
+ else{const u=easeInOut(segment(t,6.38,7.15));left=right=lerp(890,850,u);center=lerp(936,1158,u);}
+ return{left,center,right};
+}
+_drawPocket(ctx,t){
+ const lip=this._pocketLip(t);
+ ctx.save();ctx.beginPath();ctx.moveTo(80,lip.left);ctx.lineTo(466,lip.center);ctx.lineTo(852,lip.right);ctx.lineTo(900,850);ctx.lineTo(900,1500);ctx.lineTo(60,1500);ctx.closePath();ctx.clip();
+ ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);ctx.restore();
+}
 
 _drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){
  ctx.drawImage(this.assets.body,BOX.body.x,BOX.body.y,BOX.body.w,BOX.body.h);
@@ -76,7 +88,7 @@ _drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){
  const flapBehind=s.flap>=.52;
  if(flapBehind)this._drawFlap(ctx,s.flapAngle);
  ctx.save();ctx.beginPath();ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM);ctx.clip();this._drawCard(ctx,s,t);ctx.restore();
- ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);
+ this._drawPocket(ctx,t);
  if(!flapBehind){this._drawFlap(ctx,s.flapAngle);this._drawLip(ctx,s.flapAngle);}
  const sealPose=this._sealPose(t);if(drawAttachedSeal&&sealPose.attached)this._drawSeal(ctx,t);
 }

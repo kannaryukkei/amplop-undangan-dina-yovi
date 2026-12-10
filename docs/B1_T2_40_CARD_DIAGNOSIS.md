@@ -82,3 +82,14 @@ The implementation is therefore calibrated to:
 - final card offset remains 0 px.
 
 Two regression checks now guard the new geometry and the rendered exposure: `front-pocket-horizontal-mouth-matches-05` and `card-exposure-centerline-matches-05`. The latter compares the detected card bounds and pixel count in the actual engine render at t=2.40 against ref05. Captures at t=2.40, t=6.38 and t=7.15 are included for visual review.
+
+
+## Iteration 2 — preserve the card reveal through ref06/ref07 (2026-12-11)
+
+The first horizontal-only alpha mask passed the ref05 card-exposure regression but flattened the pocket opening permanently. Visual review against ref06/ref07 exposed the later-pose regression. The correction is now time-dependent:
+
+- The `front-pocket.webp` source texture carries the full envelope silhouette alpha. This preserves the velvet surface across the complete region without making the mouth geometry permanently transparent.
+- The engine clips the pocket using a staged mouth path: original V at the initial pose, horizontal at t=2.40 (ref05), shallow center dip at t=6.38 (ref06), and full V again at t=7.15 (ref07).
+- Card offset is staged separately: 238 px initially, 116 px at t=6.38, and 0 px at t=7.15. The final extracted card position is unchanged.
+
+Regression tests now compare centerline card bounds and visible area directly to ref05, ref06, and ref07. The visual-review comparison for t=7.15 must use ref07.
