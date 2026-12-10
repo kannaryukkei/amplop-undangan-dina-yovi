@@ -1,21 +1,21 @@
 # Continuation State
 
-## Handover — authoritative, 2026-12-10
+## Handover — authoritative, 2026-12-11
 - Repository: `kannaryukkei/amplop-undangan-dina-yovi`.
 - Active branch: `b1/scene-static-reconstruction` only. No PR, no merge. Do not touch `main`, `r5/milestone-a-baseline-audit`, or the production invitation repository.
-- Current milestone: B1 is in progress and **NOT VISUALLY APPROVED** overall. The t=0 initial-pose correction is implemented and visually/automatically verified; separate t=2.40 card-exposure mismatch and other visual review items remain. B2 has not started.
-- Latest branch HEAD before this handover update: `c27236c2a30366da77ad43d549aae11683287362` (Actions-generated evidence/report commit). Inspect live branch HEAD before any further changes.
+- Current milestone: B1 is in progress and **NOT VISUALLY APPROVED** overall. The t=0 initial-pose correction is implemented and visually/automatically verified. The t=2.40 card-exposure mismatch has now been diagnosed; its proposed asset/pose correction is pending separate owner authorization. Other visual review items remain. B2 has not started.
+- Task 7 began from branch HEAD `5fd82e4a06b55d6eeaca115ad674b57510e475e6`; diagnosis documentation commits follow. Inspect the live branch HEAD before any further changes.
 - Latest successful B1 project pipeline: [run 48593224149](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48593224149), attempt 2 **SUCCESS**, all 35/35 B1 checks passed. It built source `2d414edf7232e3afb809b5bca1f8da7cea22b961`; changes since the prior visual build were documentation only. Initial-pose implementation and regression-test commits remain `1670cc6`, `ce22759`, `c11697c`, `2f9f26e`.
 - Initial-pose implementation commits: `1670cc6` (perspective settle composite), `ce22759` (mesh seam overlap), `c11697c` (actual rendered contour calibration), `2f9f26e` (initial pose + seal regression tests). Latest source files are `src/engine.js` blob `b75245cc` and `qa/b1_checks.py` blob `48c6e9f1`.
 - New numeric guards: t=0 envelope quad vs ref01 max absolute corner-coordinate deviation **0.49 px**; seal center error **0.21 px**, gold area ratio **1.029**. The tests are `initial-envelope-pose-matches-01` and `initial-seal-matches-01`.
 - Visual review: latest artifact `b1-evidence-48593224149` (attempt 2), ID `16426768055` (13.45 MB; expires 2027-01-09). ZIP downloaded/extracted; inspected current `engine_t0.00.png`; the matching source visual artifact run `48590386516` was also opened at t=0.45 and t=0.78. Initial pose matches ref01 visually; mesh seams are absent; the pose returns smoothly to the settled pose at t=0.78. Plants/background remain stationary during settle per QA.
-- The earlier Task 4b finding at t=2.40 vs ref05 remains open: current render exposes more of the card than the reference and the card/front-pocket boundary relationship differs. Root cause has not been diagnosed. The shadow appearance/softness and upper-right wall/interior shading remain separate review items. t=1.90 still has no matched-keyframe verdict.
+- Task 7 has diagnosed the t=2.40 vs ref05 mismatch: the generated `front-pocket.webp` uses a V-shaped alpha boundary (y=850 at the sides to y=1158 at center), while ref05 shows a shallow horizontal card-retaining lip. The card pose is also approximately 45–55 px too low. Evidence, calculations, and the proposed minimum correction are in `docs/B1_T2_40_CARD_DIAGNOSIS.md`. The shadow appearance/softness and upper-right wall/interior shading remain separate review items. t=1.90 still has no matched-keyframe verdict.
 - Task 6 implementation scope stayed isolated to the initial closed pose (0–0.78s). It uses a homography-driven mesh for the closed envelope layers, interpolates back to the original settled pose, and maps the attached seal independently. The later flap/card/seal peel/fall timeline remains on the existing renderer. Mesh seam bleed removes triangle antialias hairlines.
 - No changes to production invitation repo, `main`, baseline branch, PRs, or merges. Nothing was merged.
 - Detailed implementation/evidence history is in `docs/B1_CHECKPOINT_LOG.md`; generated check details are in `docs/B1_RESULTS.md` and `qa/b1-results.json`.
 
 ## Exact next task
-**Separate diagnosis only: t=2.40 card-exposure/front-pocket mismatch vs reference 05.** Trace timeline, card transforms, draw order/clipping, and layer geometry; produce measured evidence and the smallest proposed fix. Do not combine it with the completed t=0 correction. Do not change source/assets until a separate owner authorization. Keep B2 out of scope.
+**Next action — pending owner authorization:** implement and visually validate the proposed ref05 front-pocket matte and initial card-pose correction in `docs/B1_T2_40_CARD_DIAGNOSIS.md`. Until separately authorized, do not change source/assets. Keep the t=0 settle correction isolated and keep B2 out of scope.
 <!-- B1-AUTO-BEGIN -->
 ## B1 status: IMPLEMENTED, all 35 B1 checks and the project pipeline PASS (auto-generated)
 - Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48593224149 (source `2d414edf7232e3afb809b5bca1f8da7cea22b961`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
