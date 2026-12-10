@@ -101,6 +101,7 @@ jobs:
         shell: bash
         run: |
           set +e
+          rm -rf qa/evidence/b1/logs   # logs are committed by earlier runs; start clean so summary.txt describes THIS run only
           mkdir -p qa/evidence/b1/logs
           fail=0
           step() { name="$1"; shift; echo "::group::$name"; "$@" 2>&1 | tee "qa/evidence/b1/logs/$name.log"; rc=${PIPESTATUS[0]}; echo "::endgroup::"; echo "$name rc=$rc" >> qa/evidence/b1/logs/summary.txt; [ "$rc" -eq 0 ] || fail=1; }
