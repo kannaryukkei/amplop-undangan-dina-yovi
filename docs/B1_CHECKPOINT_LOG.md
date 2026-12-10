@@ -156,3 +156,28 @@ This addendum supersedes the earlier Task 4 note above where it says the capture
 - Do not begin B2. The doubled crease steps remain B2/out of scope.
 - **Next single task: diagnosis only for the t=0 initial-pose mismatch.** Trace reference-01 registration, initial object transform/tilt, envelope silhouette boundaries and seal placement. Report the exact responsible parameters/layers and a proposed minimal fix, but do not edit source/assets until the owner authorizes the fix.
 - After that diagnosis is reviewed, separately diagnose the t=2.40 card-exposure/front-pocket mismatch. Do not combine both fixes into one task.
+
+
+### B1 Task 5: t=0 initial-pose diagnosis (2026-12-10) — DIAGNOSIS ONLY
+
+Scope was limited to explaining the t=0 mismatch. No source, asset, test, workflow or generated report was changed.
+
+**Source-level cause**
+- In `src/engine.js`, `sample(0)` sets `objectAngle = -3.6°`. `_stationeryTransform()` applies only a 2D rotation around `(CX=465, PIVOT_Y=1149)`. There is no initial-pose x/y translation, scale, or perspective/keystone transform for the stationery group. The rotation eases to zero by t=0.78.
+- The generated geometry report provides the source body quad (`quad04_body`): TL (81.9,812.0), TR (853.8,812.0), BR (864.8,1414.6), BL (88.5,1416.7); and the reference-01 target (`quad01`): TL (71.5,857.0), TR (830.7,793.6), BR (909.5,1386.7), BL (111.3,1453.2).
+- Applying the current -3.6° rotation about (465,1149) to `quad04_body` predicts TL (61.5,836.7), TR (831.9,788.3), BR (880.7,1389.0), BL (106.1,1439.8). Target-minus-current corner residuals are respectively (+10.0,+20.3), (-1.2,+5.3), (+28.8,-2.3), (+5.2,+13.4) px. This agrees with the visual finding: the lower-right boundary is materially too far inward, while the top-left is too high.
+- A best-fit similarity transform from `quad04_body` to `quad01` is approximately scale 1.002, canvas rotation -4.75° (about 1.15° more negative than current), and translation that moves the current pivot to approximately (476.4,1158.4), i.e. +11.4 px x and +9.4 px y. Even this best-fit rigid similarity has 7.0 px RMS coordinate residual and a 12.3 px maximum corner residual.
+- The reference target is not a translated/rotated copy of the source quad: its left and right edges have substantially different slopes (keystone), while the source body quad is close to a parallelogram. A single global 2D rotation—and likely a rotation-only tweak—cannot align all four corners. The initial envelope needs a perspective-capable quad transform or equivalent corner-aware deformation, interpolated back to the settled geometry by t=0.78. These fitted numbers are diagnostic estimates, not approved animation parameters.
+
+**Seal is a separate alignment check**
+- From the opened t=0 comparison crop, gold-pixel centroid estimates are approximately (488,1160) in ref01 and (469,1149) in the engine render: roughly +19 px right and +11 px down in the reference.
+- Mapping the engine seal anchor through the fitted body homography predicts about (479,1151), leaving an additional approximate +9 px x/+9 px y residual. Therefore do not assume the body transform alone will align the seal; verify its attachment anchor independently.
+- A gold-pixel threshold also suggests the reference seal may be around 4–5% larger in visible diameter. This is only a crop/JPEG threshold estimate and must be visually rechecked before changing scale.
+
+**Diagnosis**
+- Primary cause: the engine's t=0 pose model has insufficient degrees of freedom for ref01. It uses rotation-only where the measured reference silhouette exhibits keystone/perspective plus an overall offset.
+- Secondary issue: seal anchor (and possibly visible scale) requires independent verification after the body transform is solved.
+- Do not attempt to cure the whole mismatch by changing only `objectAngle`; this may align one edge while worsening another.
+- Task 5 is **complete as diagnosis only**. No code or asset fix has been attempted. B1 remains **NOT VISUALLY APPROVED**.
+
+**Next action:** owner review/authorization for a narrowly scoped t=0 pose correction. If authorized, implement only the initial body/pocket group perspective transform and independently align the attached seal; preserve the t=0.78 settled pose and all later timeline behavior. Add a regression comparison against ref01 and inspect the same t=0 crops. Keep the t=2.40 card-exposure mismatch and all B2 work separate.
