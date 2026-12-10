@@ -55,7 +55,7 @@
   "playback": {
     "file": "qa/R5-baseline-playback.mp4",
     "capture": "Canvas captureStream + MediaRecorder",
-    "bytes": 1343371
+    "bytes": 1373197
   },
   "invariants": {
     "card": [
