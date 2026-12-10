@@ -140,9 +140,9 @@
     670,
     598
    ],
-   "mode": "RGB",
-   "bytes": 93738,
-   "sha256": "e55edb1523a60c1e"
+   "mode": "RGBA",
+   "bytes": 298042,
+   "sha256": "cb9f8bf4c1ed3df6"
   },
   "assets/dz-seal.webp": {
    "size": [
@@ -281,7 +281,7 @@
    "interior_holes": []
   },
   "invitation-card-rect": {
-   "opaque_pct": 100.0,
+   "opaque_pct": 78.4,
    "interior_holes": []
   },
   "dz-seal": {
