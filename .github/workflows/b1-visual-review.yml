@@ -55,7 +55,7 @@ jobs:
 
           OUT = ROOT / '_visual_review'
           SIZE = (941, 1672)
-          TIMES = (0.0, 0.78, 1.9, 2.4)
+          TIMES = (0.0, 0.78, 1.9, 2.4, 6.38, 7.15)
           LIMIT = 1_000_000
           for d in ('frames', 'compare'):
               (OUT / d).mkdir(parents=True, exist_ok=True)
@@ -146,6 +146,11 @@ jobs:
           # t=2.4 card and envelope reveal vs references 04 and 05
           compare('t2.40_full', (0, 0, 941, 1672), 2.4, ['04', '05'])
           compare('t2.40_card_and_envelope', (40, 350, 901, 1450), 2.4, ['04', '05'])
+          # Check that the new horizontal pocket mask does not compromise the later card extraction/full reveal.
+          compare('t6.38_full', (0, 0, 941, 1672), 6.38, ['06'])
+          compare('t6.38_card_region', (40, 350, 901, 1450), 6.38, ['06'])
+          compare('t7.15_full', (0, 0, 941, 1672), 7.15, ['06', '07'])
+          compare('t7.15_card_region', (40, 350, 901, 1450), 7.15, ['06'])
 
           evidence = sorted(p for p in OUT.rglob('*') if p.is_file())
           manifest = {
