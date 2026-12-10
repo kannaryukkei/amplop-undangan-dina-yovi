@@ -14,6 +14,7 @@ assets={
  'flapBack':('flap-back.webp','image/webp'),
  'card':('invitation-card-rect.webp','image/webp'),
  'seal':('dz-seal.webp','image/webp'),
+ 'sealCoin':('dz-seal-coin.webp','image/webp'),
  'lip':('top-lip.webp','image/webp'),
 }
 entries=[]

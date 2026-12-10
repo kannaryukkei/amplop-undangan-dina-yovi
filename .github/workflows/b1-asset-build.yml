@@ -45,6 +45,8 @@ jobs:
     env:
       BRANCH: b1/scene-static-reconstruction
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # one new directory per run: earlier evidence (including qa/evidence/b1) is never deleted or overwritten
+      EVIDENCE_DIR: qa/evidence/b1-runs/${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +54,10 @@ jobs:
           ref: b1/scene-static-reconstruction
           persist-credentials: true
           fetch-depth: 0
+
+      # The checkout contains OLD runs' reports. This marker, made before anything can fail, tells them apart from this run's.
+      - name: Start this run's evidence directory
+        run: mkdir -p "$EVIDENCE_DIR" && touch "$RUNNER_TEMP/run-start"
 
       - uses: actions/setup-python@v5
         with:
@@ -101,20 +107,18 @@ jobs:
         shell: bash
         run: |
           set +e
-          rm -rf qa/evidence/b1/logs   # logs are committed by earlier runs; start clean so summary.txt describes THIS run only
-          mkdir -p qa/evidence/b1/logs
+          mkdir -p "$EVIDENCE_DIR/logs"
           fail=0
-          step() { name="$1"; shift; echo "::group::$name"; "$@" 2>&1 | tee "qa/evidence/b1/logs/$name.log"; rc=${PIPESTATUS[0]}; echo "::endgroup::"; echo "$name rc=$rc" >> qa/evidence/b1/logs/summary.txt; [ "$rc" -eq 0 ] || fail=1; }
+          step() { name="$1"; shift; echo "::group::$name"; "$@" 2>&1 | tee "$EVIDENCE_DIR/logs/$name.log"; rc=${PIPESTATUS[0]}; echo "::endgroup::"; echo "$name rc=$rc" >> "$EVIDENCE_DIR/logs/summary.txt"; [ "$rc" -eq 0 ] || fail=1; }
           step setup_workspace     python setup_workspace.py
           step analyze_b1_inputs   python qa/analyze_b1_inputs.py
           step check_flap_geometry python qa/check_flap_geometry.py
-          step capture_frames      python qa/capture_frames.py qa/evidence/b1/frames 0,0.9
+          step capture_frames      python qa/capture_frames.py "$EVIDENCE_DIR/frames" 0,0.9
           step build_standalone    python build_standalone.py
-          step run_baseline_checks python qa/run_baseline_checks.py
-          step b1_checks           python qa/b1_checks.py qa/evidence/b1
-          cp qa/baseline-results.json qa/evidence/b1/baseline-results.json 2>/dev/null
-          # run_baseline_checks overwrites Milestone A evidence; restore it
-          git checkout -- qa/R5-baseline-playback.mp4 qa/baseline-results.json
+          step run_baseline_checks python qa/run_baseline_checks.py "$EVIDENCE_DIR"
+          step b1_checks           python qa/b1_checks.py "$EVIDENCE_DIR"
+          # copy the top-level reports only if THIS run wrote them
+          for f in qa/b1-results.json qa/b1-generator-report.json; do [ "$f" -nt "$RUNNER_TEMP/run-start" ] && cp "$f" "$EVIDENCE_DIR/"; done
           exit $fail
 
       - name: Upload evidence and diagnostics
@@ -123,9 +127,7 @@ jobs:
         with:
           name: b1-evidence-${{ github.run_id }}
           path: |
-            qa/evidence/b1/
-            qa/b1-results.json
-            qa/b1-generator-report.json
+            ${{ env.EVIDENCE_DIR }}/
             qa/b1_debug/
             assets/scene-static.webp
             assets/foreground-plants.webp
@@ -147,7 +149,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp assets/invitation-card-rect.webp assets/top-lip.webp assets/dz-seal-coin.webp \
-                  qa/b1-results.json qa/b1-generator-report.json qa/b1-run-status.json qa/evidence/b1 docs/B1_RESULTS.md CONTINUATION.md
+                  qa/b1-results.json qa/b1-generator-report.json qa/b1-run-status.json "$EVIDENCE_DIR" docs/B1_RESULTS.md CONTINUATION.md
           git commit -m "build(b1): regenerated assets + QA evidence from Actions run ${GITHUB_RUN_ID} [skip ci]"
           git fetch origin "$BRANCH"
           git rebase "origin/$BRANCH"
@@ -157,7 +159,7 @@ jobs:
       - name: Record failure status (diagnostics only, no assets)
         if: steps.qa.outcome == 'failure'
         run: |
-          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$(git rev-parse HEAD)" "$(tr '\n' ';' < qa/evidence/b1/logs/summary.txt)" > qa/b1-run-status.json
+          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$(git rev-parse HEAD)" "$(tr '\n' ';' < "$EVIDENCE_DIR/logs/summary.txt")" > qa/b1-run-status.json
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add qa/b1-run-status.json

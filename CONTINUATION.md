@@ -54,3 +54,5 @@ Unblock write + browser (see B1 status), then implement `prepare_assets_b1.py` p
 clean seal-landing patch), rebuild `foreground-plants.webp` from a real foliage matte, strip foliage from body/pocket/flap-front,
 repair the body alpha hole and edge notches. Validate with `qa/capture_frames.py` at t=0 and 0.9 and a plate-only render
 compared to `reference/02.webp` outside the envelope silhouette with the calibrated tolerance.
+
+Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
