@@ -168,6 +168,27 @@
    "p95_px": 2.0
   },
   {
+   "name": "settled-right-edge-matches-02",
+   "result": "PASS",
+   "bands": 10,
+   "max_abs_px": 0.89,
+   "median_px": -0.56,
+   "tol_px": 3.0,
+   "control_shift7_max_abs_px": 7.93,
+   "deltas": [
+    -0.89,
+    -0.88,
+    -0.74,
+    -0.54,
+    -0.59,
+    -0.57,
+    -0.33,
+    -0.28,
+    -0.15,
+    0.22
+   ]
+  },
+  {
    "name": "foliage-static-during-settle",
    "result": "PASS",
    "mean_abs_luma": 0.0,

@@ -26,6 +26,7 @@ PASS  plate-only-edge-corr-vs-02 {'edge_corr': 1.0}
 PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.03}
 PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 6.0, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
 PASS  settled-top-edge-matches-02 {'median_px': 1.0, 'p95_px': 2.0}
+PASS  settled-right-edge-matches-02 {'bands': 10, 'max_abs_px': 0.89, 'median_px': -0.56, 'tol_px': 3.0, 'control_shift7_max_abs_px': 7.93, 'deltas': [-0.89, -0.88, -0.74, -0.54, -0.59, -0.57, -0.33, -0.28, -0.15, 0.22]}
 PASS  foliage-static-during-settle {'mean_abs_luma': 0.0, 'px': 66354}
 PASS  background-static-during-settle {'mean_abs_luma': 0.0}
 PASS  card-tail-hidden-below-envelope {'pale_px_by_t': {'2.0': 30, '2.2': 30, '2.4': 30, '2.6': 30}, 'baseline_old_assets': 31}
