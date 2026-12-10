@@ -3,22 +3,26 @@
 ## Handover (2026-12-10 — read this first)
 - Milestone: **B1 in progress; NOT visually approved.** B2 has not started.
 - Branch: `b1/scene-static-reconstruction`. Baseline `r5/milestone-a-baseline-audit` @ `eafd04e` and `main` @ `adc7039` are out of scope and must remain unchanged. No PR or merge.
-- Latest branch source commit: `f9a2042e8c0a5556598b0704cdd5eea6e3b4e211` (temporary read-only old/current verification workflow). Latest generated B1 build remains bot commit `6901ca603f60436ac08d44b48fc75496f840320e`, from Actions run [48561816581](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48561816581).
+- Latest generated B1 build: bot commit `947f3e758f61ffc214aaba6febc2dae440473130`, from Actions run [48570723835](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48570723835), which built source `9a9db911b6cee457d7dcb40db68f39ca77f079a9`. Latest source commit before that bot build was `9a9db911b6cee457d7dcb40db68f39ca77f079a9` (Task 3 finalizer correction). Documentation-only handover updates may follow; always inspect live branch HEAD before coding.
 - B1-13 is complete. Doubled crease steps remain classified as **B2**.
 - B1-14 geometry changes: `80f3016` (generator/body silhouette/crops) and `62937c1` (engine body/pocket boxes). Body/pocket crops and engine boxes are 792 px wide.
-- **Right-edge regression test is implemented** in `qa/b1_checks.py` by `feace52`. B1 build run [48561816581](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48561816581) passed all 33 checks; `settled-right-edge-matches-02` measured 10 bands, max absolute deviation 0.89 px, with a 7 px positive control measured at 7.93 px.
+- **Right-edge regression test is implemented** in `qa/b1_checks.py` by `feace52`. Current B1 build run [48570723835](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48570723835) passed all 33 checks; `settled-right-edge-matches-02` measured 10 bands, max absolute deviation 0.89 px, median -0.56 px, tolerance 3 px, with a 7 px positive control measured at 7.93 px.
 - **Old/current proof is complete:** temporary read-only workflow commit `f9a2042`, Actions run [48567585265](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48567585265), succeeded. It rebuilt both snapshots on separate runners and used the identical regression test SHA-256 `bc5eadcf6db0`. Old geometry `eefc2f4`: check **FAIL**, max absolute deviation 6.65 px, median -4.45 px. Current geometry `6901ca6`: **PASS**, max absolute deviation 0.89 px, median -0.56 px. Current full suite 33/33 PASS. Comparison summary: old FAIL/current PASS; acceptance MET.
-- This is automated regression evidence only. **B1 is not visually approved.** The new current render crops have not yet been visually signed off.
-- `qa/b1_finalize.py` and generated `docs/B1_RESULTS.md` still contain the obsolete statement that the right edge stops about 7 px short. Correct the finalizer in the next bounded task, then let CI regenerate the report. Do not edit the generated report manually.
-- Known remaining visual issues: contact shadow is greyer/softer than 02; faint keyframe-01 trace in upper-right wall; interior shading not accepted; Bloom 1 lower-right matte uncertain. Keep these separate from the current task.
- 
+- **Task 3 is complete.** Commit `9a9db91` updates `qa/b1_finalize.py`: removes the obsolete right-edge defect line, requires the live regression test to exist and PASS before finalizing, and writes an explicit right-edge evidence section. CI run [48570723835](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48570723835) succeeded; generated `docs/B1_RESULTS.md` now reflects the current measurement and does not list the old shortfall as an active defect.
+- This is automated regression evidence only. **B1 is not visually approved.** Current render crops still require visual inspection and owner acceptance.
+- Known remaining visual issues: contact shadow is greyer/softer than 02; faint keyframe-01 trace in upper-right wall; interior shading not accepted; Bloom 1 lower-right matte uncertain. Keep these separate from the upcoming visual verification task.
+
 ### Exact next task — ONE TASK ONLY
-**Task 3: correct stale right-edge status in `qa/b1_finalize.py`.**
-1. Read the live remote branch and this handover first.
-2. Replace the obsolete “Right edge stops ~7 px inside 02” remaining-defect line with a factually accurate status reflecting the passing regression test. Do not claim visual approval.
-3. Ensure the finalizer remains valid and the generated `docs/B1_RESULTS.md` reports the new check accurately.
-4. Commit and push only the finalizer change; use the normal B1 workflow and verify the generated report, CI, remote SHA, and handover.
-5. STOP. Do not perform visual review or start B2 in this task.
+**Task 4: visual verification of the current B1 render.**
+1. Read the live remote branch, this handover, and `docs/B1_RESULTS.md`.
+2. Inspect actual rendered evidence from the latest successful build (`qa/evidence/b1/` and/or its Actions artifact). Do not infer visual correctness from numerical tests.
+3. Inspect the agreed key moments: `t=0`, `t=0.78`, `t=1.9`, and `t=2.4`, especially the envelope right-edge crops against references 01–04.
+4. Record observed visual differences objectively. Separate PASS/FAIL/needs-owner-review; do not silently fix defects during this inspection task.
+5. If the required PNGs are unavailable in the repository, retrieve the exact artifact from run 48570723835. Do not substitute older images or regenerate assets unless necessary and authorized.
+6. Add the visual inspection findings and evidence references to `docs/B1_CHECKPOINT_LOG.md` and `CONTINUATION.md`.
+7. Commit and push the documentation/evidence checkpoint, verify remote SHA, then STOP.
+
+Do not edit `qa/b1_finalize.py` further, do not start B2, and do not claim B1 approval without actual visual review and owner acceptance.
 
 
 ---
