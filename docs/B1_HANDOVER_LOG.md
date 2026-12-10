@@ -15,9 +15,16 @@ Known state (local Chromium, not CI)
   Do not judge motion smoothness (Phase 2) from it without checking `captured_frames` in the report.
 - assets/dz-seal-coin.webp is not committed; run prepare_assets_b1.py before serving the page.
 - qa/b1-results.json, qa/b1-run-status.json and docs/B1_RESULTS.md still describe run 48625651182 (source 044f6e2).
-- Run 48639848500 failed; its logs and artifact were not inspected.
+- Run 48639848500 (source 511aeae) failed. Reported by the operator: ChatGPT independently inspected its logs and evidence and
+  found the missing `sealCoin` dependency and Ref06's 17 px mismatch; Ref03 and Ref05 passed. Claude did not inspect that
+  artifact itself; its local reproduction gave the same findings.
 
-Next (do not start without operator approval)
-1. Phase 4: failure-status commit must survive a dirty tree (commit from a clean worktree of the branch tip) and must not
-   leave an old all-pass qa/b1-results.json looking current. Push without [skip ci]; expect red on Ref06 only.
-2. Phase 1 seal Ref02->Ref03 + Ref02 gate. Phase 2 release velocity. Phase 3 Ref06. No tolerance changes.
+## Phase 4 (CI failure status)
+- qa/ci_publish.py publishes status from a clean worktree of the branch tip (no rebase, no force, retries a rejected push).
+- Failure commits hold status, current or "not_produced" b1-results.json, text logs and a FAILED banner; no images or assets.
+- Any failed job step is recorded, not only QA. Not covered: a cancelled or timed-out job records nothing.
+- Local tests: python qa/test_ci_publish.py
+- The result of the first real CI run is in qa/b1-run-status.json.
+
+## Next (do not start without operator approval)
+Phase 1 seal Ref02->Ref03 + Ref02 gate. Phase 2 release velocity. Phase 3 Ref06. No tolerance changes.

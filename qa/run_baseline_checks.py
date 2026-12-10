@@ -11,7 +11,7 @@ for stale in (RESULTS,webm,mp4): stale.unlink(missing_ok=True)
 def git_head():
     try: return subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
     except (OSError,subprocess.CalledProcessError): return None
-results={'milestone':'B1','runner':'qa/run_baseline_checks.py','source_sha':git_head(),'run_url':os.environ.get('RUN_URL','local'),'standalone_sha256':None,'tests':[],'viewports':[],'page_errors':[],'console_errors':[]}
+results={'milestone':'B1','runner':'qa/run_baseline_checks.py','source_sha':os.environ.get('SOURCE_SHA') or git_head(),'run_url':os.environ.get('RUN_URL','local'),'standalone_sha256':None,'tests':[],'viewports':[],'page_errors':[],'console_errors':[]}
 def watch(pg):
     pg.on('pageerror',lambda error:results['page_errors'].append(str(error)))
     pg.on('console',lambda m:results['console_errors'].append(m.text) if m.type=='error' else None)

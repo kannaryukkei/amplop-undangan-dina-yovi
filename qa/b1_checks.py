@@ -2,7 +2,7 @@
 """B1-specific checks. Real engine renders (Playwright/Chromium, exact 941x1672) + asset-level tests.
 Usage: python qa/b1_checks.py [OUT_DIR]   (default qa/evidence/b1). Writes OUT_DIR/*.png and qa/b1-results.json.
 Exit code 1 when any check FAILs. Arithmetic here is supporting evidence only; the rendered PNGs must be inspected by eye."""
-import base64, json, sys
+import base64, datetime, json, os, subprocess, sys
 from pathlib import Path
 import numpy as np, cv2
 from PIL import Image
@@ -473,7 +473,10 @@ def main():
         b.close()
     srv3.shutdown(); rec('inner-mouth-inside-silhouette', max(stray.values()) == 0, stray_px_by_t=stray)
 
-    out = dict(milestone='B1', all_pass=all(r['result'] == 'PASS' for r in results), tests=results, diagnostics=diagnostics)
+    # provenance: lets qa/ci_publish.py tell this run's report from one committed by an earlier run
+    sha = os.environ.get('SOURCE_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    out = dict(milestone='B1', source_sha=sha, run_url=os.environ.get('RUN_URL', 'local'), generated_at=stamp, all_pass=all(r['result'] == 'PASS' for r in results), tests=results, diagnostics=diagnostics)
     (ROOT / 'qa' / 'b1-results.json').write_text(json.dumps(out, indent=1)); print('ALL PASS' if out['all_pass'] else 'SOME FAIL')
     sys.exit(0 if out['all_pass'] else 1)
 

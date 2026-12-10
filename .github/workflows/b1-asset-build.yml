@@ -47,6 +47,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       # one new directory per run: earlier evidence (including qa/evidence/b1) is never deleted or overwritten
       EVIDENCE_DIR: qa/evidence/b1-runs/${{ github.run_id }}-${{ github.run_attempt }}
+      ARTIFACT_NAME: b1-evidence-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,21 +58,27 @@ jobs:
 
       # The checkout contains OLD runs' reports. This marker, made before anything can fail, tells them apart from this run's.
       - name: Start this run's evidence directory
-        run: mkdir -p "$EVIDENCE_DIR" && touch "$RUNNER_TEMP/run-start"
+        run: |
+          mkdir -p "$EVIDENCE_DIR" && touch "$RUNNER_TEMP/run-start"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
+        id: setup_python
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-b1.txt
 
       - name: System packages (FFmpeg)
+        id: ffmpeg
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           ffmpeg -version | head -1
 
       - name: Python dependencies
+        id: python_deps
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-b1.txt
@@ -83,9 +90,11 @@ jobs:
           PY
 
       - name: Install Chromium and its system dependencies
+        id: chromium_install
         run: python -m playwright install --with-deps chromium
 
       - name: Verify Chromium launches
+        id: chromium_verify
         run: |
           python - <<'PY'
           from playwright.sync_api import sync_playwright
@@ -99,6 +108,7 @@ jobs:
           PY
 
       - name: Rebuild B1 assets
+        id: prepare_assets_b1
         run: python prepare_assets_b1.py
 
       - name: Project pipeline and B1 checks
@@ -122,10 +132,11 @@ jobs:
           exit $fail
 
       - name: Upload evidence and diagnostics
+        id: upload_evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-evidence-${{ github.run_id }}
+          name: ${{ env.ARTIFACT_NAME }}
           path: |
             ${{ env.EVIDENCE_DIR }}/
             qa/b1_debug/
@@ -140,33 +151,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      # Both publish steps commit from a clean throwaway worktree of the branch tip (qa/ci_publish.py): no rebase, no force.
       - name: Commit results to the B1 branch (only when everything passed)
+        id: publish_results
         if: steps.qa.outcome == 'success'
         run: |
-          SRC="$(git rev-parse HEAD)"
-          python qa/b1_finalize.py "$RUN_URL" "$SRC"
-          printf '{"status":"passed","run_url":"%s","source_sha":"%s"}\n' "$RUN_URL" "$SRC" > qa/b1-run-status.json
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp assets/invitation-card-rect.webp assets/top-lip.webp assets/dz-seal-coin.webp \
-                  qa/b1-results.json qa/b1-generator-report.json qa/b1-run-status.json "$EVIDENCE_DIR" docs/B1_RESULTS.md CONTINUATION.md
-          git commit -m "build(b1): regenerated assets + QA evidence from Actions run ${GITHUB_RUN_ID} [skip ci]"
-          git fetch origin "$BRANCH"
-          git rebase "origin/$BRANCH"
-          git push origin "HEAD:$BRANCH"
-          echo "Pushed $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          python qa/b1_finalize.py "$RUN_URL" "$SOURCE_SHA"
+          python qa/ci_publish.py success
 
+      # Runs for a QA failure AND for a failure of any earlier or later step. The job always ends non-zero here.
       - name: Record failure status (diagnostics only, no assets)
-        if: steps.qa.outcome == 'failure'
+        if: failure() || steps.qa.outcome == 'failure'
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
         run: |
-          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$(git rev-parse HEAD)" "$(tr '\n' ';' < "$EVIDENCE_DIR/logs/summary.txt")" > qa/b1-run-status.json
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add qa/b1-run-status.json
-          [ -f qa/b1-results.json ] && git add qa/b1-results.json
-          git commit -m "ci(b1): failure status for Actions run ${GITHUB_RUN_ID} (no assets committed) [skip ci]"
-          git fetch origin "$BRANCH"
-          git rebase "origin/$BRANCH"
-          git push origin "HEAD:$BRANCH"
+          python3 qa/ci_publish.py failure || echo "::error::the failure status could not be published to the branch"
           echo "B1 validation FAILED; B1 is not complete. See $RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1
