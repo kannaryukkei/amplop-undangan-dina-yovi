@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Milestone B1 asset generator. NEVER run prepare_assets_r5.py for B1 (it re-encodes the plate lossy).
 
-Rebuilds, from the approved references 01/02/04 only (no invented scene detail):
+Rebuilds from the approved references 01/02/04/07 (no invented scene detail):
   assets/scene-static.webp        clean plate: gain-matched 01+02 composite, smooth always-covered fill, clean table
   assets/foreground-plants.webp   real foliage matte over the envelope footprint (pixels identical to the plate)
   assets/envelope-body-open.webp  velvet only, true silhouette alpha, hole repaired, foliage replaced by velvet
   assets/front-pocket.webp        velvet only, true silhouette alpha, foliage replaced by velvet
   assets/top-lip.webp             02's velvet rim above the hinge (closed pose)
-flap-front / flap-back / inner-mouth / card / seal are not touched.
+flap-front / flap-back / inner-mouth / seal are untouched; the card is extracted from ref07 with a true paper alpha silhouette.
 Writes qa/b1-generator-report.json and debug images under qa/b1_debug/."""
 import json, sys
 from pathlib import Path
@@ -48,9 +48,46 @@ def lowfreq_gain(src, ref, valid, sigma=45):
 def save_webp(arr, path, mode):
     Image.fromarray(arr, mode).save(path, 'WEBP', lossless=True, method=6, exact=False)
 
+def rebuild_card_from_ref07(K07, rep):
+    """Rebuild the card from the approved final keyframe, with alpha at its true paper silhouette.
+
+    The previous invitation-card-rect asset carried opaque flat-cream pixels in the lower corners.
+    They were rendered as two pale wedges beside the exposed card. Ref07 gives the intended paper
+    boundary in the final pose; preserve its actual texture and discard everything outside that edge.
+    """
+    x0, y0, x1, y1 = 120, 560, 790, 1158
+    crop = K07[y0:y1, x0:x1].copy()
+    h, w = crop.shape[:2]
+    if (w, h) != (670, 598):
+        raise ValueError(f"Unexpected ref07 card crop size: {(w, h)}")
+    r, g, b = crop[..., 0].astype(np.int16), crop[..., 1].astype(np.int16), crop[..., 2].astype(np.int16)
+    paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+    edge = np.full(w, np.nan, np.float32)
+    for x in range(w):
+        ys = np.flatnonzero(paper[:, x])
+        if len(ys):
+            edge[x] = float(ys[-1])
+    valid = np.isfinite(edge)
+    if int(valid.sum()) < int(w * 0.98):
+        raise ValueError(f"Ref07 paper contour incomplete: {int(valid.sum())}/{w} columns")
+    edge = np.interp(np.arange(w), np.flatnonzero(valid), edge[valid]).astype(np.float32)
+    edge = ndi.median_filter(edge, size=7)
+    rows = np.arange(h, dtype=np.float32)[:, None]
+    alpha = np.clip(edge[None, :] + 0.5 - rows, 0, 1)
+    rgba = np.dstack([crop, np.round(alpha * 255).astype(np.uint8)])
+    save_webp(rgba, AS / 'invitation-card-rect.webp', 'RGBA')
+    Image.fromarray(rgba, 'RGBA').save(DBG / 'card_mask_preview.png')
+    rep['card_from_ref07'] = {
+        'crop': [x0, y0, x1, y1], 'size': [w, h],
+        'opaque_px': int((alpha > .5).sum()),
+        'edge_samples': {str(x): round(float(edge[x]), 1)
+                         for x in (0, 5, 20, 100, 220, 300, 335, 380, 420, 500, 580, 650, 669)}
+    }
+
 def main():
     rep = {}
-    K01, K02, K04 = (load_rgb(REF / f'{k}.webp') for k in ('01', '02', '04'))
+    K01, K02, K04, K07 = (load_rgb(REF / f'{k}.webp') for k in ('01', '02', '04', '07'))
+    rebuild_card_from_ref07(K07, rep)
     s01 = silhouette_quad(K01); s02 = silhouette_quad(K02)
     # 04 body: left/right from 04's own fits, hinge y=812 at top, bottom = 02's bottom line (04's own edge sits ~15px higher; extended below)
     s04 = silhouette_quad(K04, top=812.0, bot_cols=(600, 820))

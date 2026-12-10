@@ -53,9 +53,32 @@ def main():
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
     plate = np.asarray(Image.open(AS / 'scene-static.webp')); plants = rgba('foreground-plants'); body = rgba('envelope-body-open'); pocket = rgba('front-pocket')
-    # Keep one lossless source-card diagnostic in the artifact (not committed to the B1 evidence tree).
+    card_asset = rgba('invitation-card-rect')
+    # Card alpha must follow the actual paper outline from ref07, not its old opaque cream matte.
+    card_crop = K07[560:1158, 120:790]
+    r, g, b = card_crop[..., 0].astype(np.int16), card_crop[..., 1].astype(np.int16), card_crop[..., 2].astype(np.int16)
+    paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+    expected_edge = np.full(card_crop.shape[1], np.nan, np.float32)
+    for x in range(card_crop.shape[1]):
+        ys = np.flatnonzero(paper[:, x])
+        if len(ys): expected_edge[x] = float(ys[-1])
+    valid = np.isfinite(expected_edge)
+    if int(valid.sum()) >= int(card_crop.shape[1] * 0.98):
+        expected_edge = np.interp(np.arange(len(expected_edge)), np.flatnonzero(valid), expected_edge[valid]).astype(np.float32)
+        expected_edge = ndi.median_filter(expected_edge, size=7)
+        actual_edge = np.array([np.flatnonzero(card_asset[:, x, 3] > 127)[-1]
+                                if np.any(card_asset[:, x, 3] > 127) else -1
+                                for x in range(card_asset.shape[1])], dtype=np.float32)
+        edge_error = np.abs(actual_edge - expected_edge)
+        alpha_match = card_asset.shape[:2] == (598, 670) and float(edge_error.max()) <= 2.0
+        max_edge_error = round(float(edge_error.max()), 2)
+    else:
+        alpha_match = False; max_edge_error = None
+    rec('card-alpha-matches-ref07-silhouette', alpha_match,
+        size=list(card_asset.shape[:2]), max_edge_error_px=max_edge_error,
+        opaque_px=int((card_asset[..., 3] > 127).sum()))
     (ROOT / 'qa' / 'b1_debug').mkdir(parents=True, exist_ok=True)
-    Image.fromarray(rgba('invitation-card-rect')).save(ROOT / 'qa' / 'b1_debug' / 'invitation-card-source.png')
+    Image.fromarray(card_asset, 'RGBA').save(ROOT / 'qa' / 'b1_debug' / 'invitation-card-source.png')
 
     # ---- 1 plate: transparency + envelope-pixel contamination + seams
     pim = Image.open(AS / 'scene-static.webp'); rec('plate-opaque-rgb', pim.mode == 'RGB' and pim.size == (W, H), mode=pim.mode, size=list(pim.size))
