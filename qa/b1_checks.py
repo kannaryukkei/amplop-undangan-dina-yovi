@@ -146,6 +146,30 @@ def main():
         return np.where(v.any(0), v.argmax(0), 45) + 785
     de = np.abs(top_edge(fr['t0.78']) - top_edge(K02))
     rec('settled-top-edge-matches-02', np.median(de) <= 2 and np.percentile(de, 95) <= 4, median_px=float(np.median(de)), p95_px=float(np.percentile(de, 95)))
+    # right edge: per-band half-max crossing of the red channel (velvet plateau -> background), sub-pixel, so it is independent of exposure
+    # and of any fixed colour rule (the render is darker than 02 near the lower right, which broke the old velvet-rule measurement).
+    # Bands with weak velvet/background contrast (<20 levels in 02, rows < ~950 where the wall shadow lies behind the edge) are skipped.
+    def right_edge_x(a, y0, y1, x_lo=800, x_hi=905):
+        p_ = np.convolve(a[y0:y1, :, 0].astype(np.float64).mean(0), np.ones(3) / 3, 'same'); seg = p_[x_lo:x_hi]
+        hi, lo = np.median(p_[x_lo:x_lo + 20]), np.median(p_[x_hi - 15:x_hi])
+        if hi - lo < 20: return None
+        below = np.where(seg < (hi + lo) / 2)[0]
+        if not len(below) or below[0] == 0: return None
+        i = below[0]; return float(x_lo + i - 1 + (seg[i - 1] - (hi + lo) / 2) / (seg[i - 1] - seg[i]))
+    def edge_deltas(a):
+        d = []
+        for y0 in range(950, 1390, 40):
+            ref_x, got_x = right_edge_x(K02, y0, y0 + 40), right_edge_x(a, y0, y0 + 40)
+            if ref_x is not None and got_x is not None: d.append(got_x - ref_x)
+        return np.array(d)
+    re_d = edge_deltas(fr['t0.78'])
+    ctrl = fr['t0.78'].copy(); ctrl[:, 800:934] = fr['t0.78'][:, 807:941]      # positive control: same render with the right edge pulled 7 px left
+    ctrl_d = edge_deltas(ctrl)
+    RE_TOL = 3.0   # measured current max |delta| 0.89 px over 10 bands; ~3x that, 4 px short of the 7 px regression; measurement noise is ~0.1 px
+    rec('settled-right-edge-matches-02', len(re_d) >= 8 and float(np.abs(re_d).max()) <= RE_TOL and len(ctrl_d) >= 8 and float(np.abs(ctrl_d).max()) > RE_TOL,
+        bands=len(re_d), max_abs_px=round(float(np.abs(re_d).max()), 2) if len(re_d) else None, median_px=round(float(np.median(re_d)), 2) if len(re_d) else None,
+        tol_px=RE_TOL, control_shift7_max_abs_px=round(float(np.abs(ctrl_d).max()), 2) if len(ctrl_d) else None, deltas=[round(float(x), 2) for x in re_d])
+
     # foliage must not move during the settle; background must not drift
     st = ndi.binary_erosion(m02, iterations=3) & (plants[..., 3] > 250)
     dg = np.abs(luma(fr['t0.00']) - luma(fr['t0.78']))[st]; rec('foliage-static-during-settle', dg.mean() < 0.5, mean_abs_luma=round(float(dg.mean()), 3), px=int(st.sum()))
