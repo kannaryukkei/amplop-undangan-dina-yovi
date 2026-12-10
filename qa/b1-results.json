@@ -159,6 +159,17 @@
    "name": "background-static-during-settle",
    "result": "PASS",
    "mean_abs_luma": 0.0
+  },
+  {
+   "name": "card-tail-hidden-below-envelope",
+   "result": "PASS",
+   "pale_px_by_t": {
+    "2.0": 30,
+    "2.2": 30,
+    "2.4": 30,
+    "2.6": 30
+   },
+   "baseline_old_assets": 31
   }
  ]
 }

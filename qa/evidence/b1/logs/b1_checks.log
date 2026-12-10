@@ -25,4 +25,5 @@ PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.12}
 PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 6.19, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
 PASS  foliage-static-during-settle {'mean_abs_luma': 0.0, 'px': 66354}
 PASS  background-static-during-settle {'mean_abs_luma': 0.0}
+PASS  card-tail-hidden-below-envelope {'pale_px_by_t': {'2.0': 30, '2.2': 30, '2.4': 30, '2.6': 30}, 'baseline_old_assets': 31}
 ALL PASS
