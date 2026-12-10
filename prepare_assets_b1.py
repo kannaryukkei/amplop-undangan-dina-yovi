@@ -106,7 +106,7 @@ def rebuild_detached_seal(rep):
         raise ValueError(f"Unexpected DZ seal source dimensions: {(w, h)}")
     yy, xx = np.mgrid[0:h, 0:w]
     cx, cy = (w - 1) / 2, (h - 1) / 2
-    radius = min(w, h) * 0.422
+    radius = min(w, h) * 0.412
     # One-pixel antialiased edge. The radius follows the outer gold medallion rim,
     # excluding the burgundy envelope texture baked into the square source.
     alpha = np.clip(radius + 0.5 - np.hypot(xx - cx, yy - cy), 0, 1)
