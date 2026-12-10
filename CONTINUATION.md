@@ -1,28 +1,21 @@
 # Continuation State
 
-## Handover (2026-12-10 — authoritative; read this first)
+## Handover — authoritative, 2026-12-10
 - Repository: `kannaryukkei/amplop-undangan-dina-yovi`.
 - Active branch: `b1/scene-static-reconstruction` only. No PR, no merge. Do not touch `main`, `r5/milestone-a-baseline-audit`, or the production invitation repository.
-- Current milestone: **B1 in progress; NOT VISUALLY APPROVED.** B2 has not started.
-- Latest known branch HEAD before this documentation checkpoint: `c42bb5f5f9b8a22c681f571841eddb58f5116e90` (temporary read-only visual evidence workflow). This checkpoint changes documentation only; inspect live HEAD before any further work.
-- Latest successful B1 build pipeline: run [48584552181](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48584552181), **SUCCESS**; build job and project pipeline passed, all 33 B1 checks passed. It built source `b43a9a514981eb17805341308b7286b0aec1d2ba` (code/assets unchanged from the prior build). The later Task 5 commits are documentation-only; no source or assets changed after that run.
-- Right-edge regression check `settled-right-edge-matches-02` is implemented (commit `feace52`). Old/current proof [run 48567585265](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48567585265): old geometry FAIL (max absolute deviation 6.65 px, median -4.45 px), current geometry PASS (max 0.89 px, median -0.56 px), same test SHA; current suite 33/33 PASS. The 7 px positive control measured 7.93 px.
-- Task 3 finalizer correction is complete (source commit `9a9db91`); run [48570723835](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48570723835) succeeded and generated report `docs/B1_RESULTS.md`. Automated checks do not confer visual approval.
-- **Task 4b visual capture and inspection is complete.** Workflow run [48581181071](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48581181071) succeeded. Artifact `b1-visual-review-48581181071`, ID `16423130536` (10.9 MB; expires 2027-01-09), contains real-engine 941×1672 frames at t=0.00, 0.78, 1.90, 2.40 and comparison crops. The ZIP was downloaded, extracted and all listed frames/crops were opened for visual inspection.
-- **Visual findings:** (1) t=0 vs ref 01: initial pose/tilt and right/bottom-right boundary are visibly misregistered; seal slightly displaced — CORRECTION REQUIRED. (2) t=0.78 vs ref 02: main envelope silhouette/right edge broadly align; contact-shadow appearance/softness remains unresolved. (3) t=1.90: frame/crop inspected, but ref03 is not established as time-matched; no verdict. (4) t=2.40 vs ref05: current render exposes substantially more card, and card/front-pocket boundary relation differs; visible mismatch, root cause not diagnosed. Upper-right wall trace/interior shading remain un-cleared.
-- Disposition: **CORRECTION REQUIRED; B1 NOT VISUALLY APPROVED.** Do not state ACCEPT VISUALS. Owner acceptance has not been given. Doubled crease steps stay in B2.
-- No source/assets/engine changes were made during Task 4b. The earlier Task 4 partial note below in the checkpoint log is superseded by the later Task 4b addendum for artifact availability and visual findings.
+- Current milestone: B1 is in progress and **NOT VISUALLY APPROVED** overall. The t=0 initial-pose correction is implemented and visually/automatically verified; separate t=2.40 card-exposure mismatch and other visual review items remain. B2 has not started.
+- Latest branch HEAD before this handover update: `2336ee774e5bf23ffd04a42d3e9e1094bd8f8cc5` (Actions-generated evidence/report commit). Inspect live branch HEAD before any further changes.
+- Latest successful B1 project pipeline: [run 48590386516](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590386516), **SUCCESS**, all 35/35 B1 checks passed. It built source `b16c6e8e0e3ec17d51ca6b0833bddfa17bbfaefb`, which includes the pose correction and its new regression tests. Both queued/serial runs 48590374750 and 48590386516 passed.
+- Initial-pose implementation commits: `1670cc6` (perspective settle composite), `ce22759` (mesh seam overlap), `c11697c` (actual rendered contour calibration), `2f9f26e` (initial pose + seal regression tests). Latest source files are `src/engine.js` blob `b75245cc` and `qa/b1_checks.py` blob `48c6e9f1`.
+- New numeric guards: t=0 envelope quad vs ref01 max absolute corner-coordinate deviation **0.49 px**; seal center error **0.21 px**, gold area ratio **1.029**. The tests are `initial-envelope-pose-matches-01` and `initial-seal-matches-01`.
+- Visual review: latest artifact `b1-evidence-48590386516`, ID `16424553870` (13.45 MB; expires 2027-01-09). ZIP downloaded/extracted; inspected full real-engine frames `engine_t0.00.png`, `engine_t0.45.png`, and `engine_t0.78.png`. Initial pose matches ref01 visually; mesh seams are absent; the pose returns smoothly to the settled pose at t=0.78. Plants/background remain stationary during settle per QA.
+- The earlier Task 4b finding at t=2.40 vs ref05 remains open: current render exposes more of the card than the reference and the card/front-pocket boundary relationship differs. Root cause has not been diagnosed. The shadow appearance/softness and upper-right wall/interior shading remain separate review items. t=1.90 still has no matched-keyframe verdict.
+- Task 6 implementation scope stayed isolated to the initial closed pose (0–0.78s). It uses a homography-driven mesh for the closed envelope layers, interpolates back to the original settled pose, and maps the attached seal independently. The later flap/card/seal peel/fall timeline remains on the existing renderer. Mesh seam bleed removes triangle antialias hairlines.
+- No changes to production invitation repo, `main`, baseline branch, PRs, or merges. Nothing was merged.
+- Detailed implementation/evidence history is in `docs/B1_CHECKPOINT_LOG.md`; generated check details are in `docs/B1_RESULTS.md` and `qa/b1-results.json`.
 
-## Exact next task — OWNER REVIEW REQUIRED
-**Task 5 diagnosis is complete; no source changes were made.** Read the new Task 5 section in `docs/B1_CHECKPOINT_LOG.md`.
-
-Recommended narrowly scoped implementation, pending owner authorization:
-- Replace the t=0 rotation-only pose with a perspective-capable transform that maps the body/pocket silhouette toward ref01 and interpolates smoothly to the existing settled geometry at t=0.78.
-- Calibrate the seal anchor independently; do not assume it is fixed by the body warp.
-- Preserve the existing settled pose, seal peel/fall timing, flap opening, card extraction, and all later timeline states.
-- Add a t=0 comparison/regression check and visually inspect the same reference-01 crops.
-
-**Do not implement this correction until the owner explicitly authorizes source/asset changes.** Once authorized, keep it isolated to the initial-pose task. The t=2.40 card-exposure/front-pocket mismatch is a separate later task; B2 remains out of scope.
+## Exact next task
+**Separate diagnosis only: t=2.40 card-exposure/front-pocket mismatch vs reference 05.** Trace timeline, card transforms, draw order/clipping, and layer geometry; produce measured evidence and the smallest proposed fix. Do not combine it with the completed t=0 correction. Do not change source/assets until a separate owner authorization. Keep B2 out of scope.
 <!-- B1-AUTO-BEGIN -->
 ## B1 status: IMPLEMENTED, all 35 B1 checks and the project pipeline PASS (auto-generated)
 - Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590386516 (source `b16c6e8e0e3ec17d51ca6b0833bddfa17bbfaefb`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
