@@ -188,6 +188,15 @@
     "2.6": 30
    },
    "baseline_old_assets": 31
+  },
+  {
+   "name": "inner-mouth-inside-silhouette",
+   "result": "PASS",
+   "stray_px_by_t": {
+    "0.78": 0,
+    "1.9": 0,
+    "2.4": 0
+   }
   }
  ]
 }
