@@ -46,7 +46,7 @@ def render_frames():
     srv.shutdown(); return frames, errs
 
 def main():
-    K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp')
+    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp')
     gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
@@ -123,6 +123,38 @@ def main():
     # ---- 4 real engine renders + reference comparison
     fr, errs = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
+
+    # Initial closed pose must register to ref01, not merely look plausible by eye.
+    q_ref01 = np.asarray(gen['quad01'], dtype=np.float32)
+    q_t0 = np.asarray(G.silhouette_quad(fr['t0.00'])['quad'], dtype=np.float32)
+    corner_delta = q_t0 - q_ref01
+    max_corner_px = float(np.abs(corner_delta).max())
+    rec('initial-envelope-pose-matches-01', max_corner_px <= 3.5,
+        max_abs_corner_coordinate_px=round(max_corner_px, 2),
+        corner_deltas=[[round(float(v), 2) for v in row] for row in corner_delta])
+
+    def gold_seal_stats(image):
+        roi = image[1070:1240, 380:570]
+        hsv = cv2.cvtColor(roi, cv2.COLOR_RGB2HSV)
+        gold = (hsv[..., 0] >= 5) & (hsv[..., 0] <= 30) & (hsv[..., 1] > 70) & (hsv[..., 2] > 60)
+        labels, count = ndi.label(gold)
+        if count == 0: return None
+        sizes = ndi.sum(gold, labels, range(1, count + 1))
+        component = labels == (1 + int(np.argmax(sizes)))
+        yy, xx = np.where(component)
+        return dict(area=int(component.sum()), center=[float(xx.mean() + 380), float(yy.mean() + 1070)])
+
+    ref_seal = gold_seal_stats(K01); got_seal = gold_seal_stats(fr['t0.00'])
+    if ref_seal and got_seal:
+        seal_delta = [got_seal['center'][i] - ref_seal['center'][i] for i in (0, 1)]
+        seal_area_ratio = got_seal['area'] / max(1, ref_seal['area'])
+        seal_center_error = float(np.linalg.norm(seal_delta))
+        rec('initial-seal-matches-01', seal_center_error <= 3.5 and 0.88 <= seal_area_ratio <= 1.12,
+            center_delta_px=[round(x, 2) for x in seal_delta],
+            center_error_px=round(seal_center_error, 2),
+            gold_area_ratio=round(float(seal_area_ratio), 3))
+    else:
+        rec('initial-seal-matches-01', False, ref_stats=ref_seal, render_stats=got_seal)
     # exposure-match engine render to 02 (per-channel gain over the region outside envelope+foliage), then compare
     def matched(a, ref, valid):
         gains = [float(ref[..., i][valid].mean() / max(1, a[..., i][valid].mean())) for i in range(3)]
