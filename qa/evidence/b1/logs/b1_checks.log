@@ -4,13 +4,14 @@ PASS  plate-no-seal {'seal_disc_detail_plate': 0.351, 'seal_disc_detail_02': 22.
 PASS  plate-no-rect-seam {'border_vs_neighbour_laplacian': 0.471}
 PASS  plate-wall-above-envelope-matches-02 {'mean_abs_luma': 0.43, 'p99': 8.0}
 PASS  moving-envelope-body-open-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 474158}
-PASS  moving-front-pocket-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 321281}
+PASS  moving-front-pocket-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 409005}
 PASS  moving-envelope-body-open-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
 PASS  moving-front-pocket-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
 PASS  plants-identical-to-plate-where-opaque {'opaque_px': 68550, 'mismatches': 0}
 PASS  plants-only-foliage {'non_foliage_alpha_px': 0}
 PASS  body-no-interior-alpha-hole {'hole_px': 0}
 PASS  pocket-no-interior-alpha-hole {'hole_px': 0}
+PASS  front-pocket-horizontal-mouth-matches-05 {'samples': 70, 'median_y': 890.0, 'p95_abs_error_px': 0.0}
 PASS  mask-envelope-body-open-no-islands {'islands': 0}
 PASS  mask-envelope-body-open-convex-no-notch {'notch_px': 0}
 PASS  mask-front-pocket-no-islands {'islands': 0}
@@ -21,12 +22,13 @@ PASS  mask-flap-back-convex-no-notch {'notch_px': 0}
 PASS  mask-body-matches-silhouette-quad {'xor_px': 1380, 'quad_px': 469337}
 PASS  body-bottom-edge-is-velvet {'near_black_frac': 0.0, 'px': 4320}
 PASS  engine-no-page-errors {'errors': []}
-PASS  initial-envelope-pose-matches-01 {'max_abs_corner_coordinate_px': 0.49, 'corner_deltas': [[0.05, 0.09], [0.13, -0.01], [-0.31, -0.34], [-0.49, 0.35]]}
+PASS  card-exposure-centerline-matches-05 {'ref_bounds_y_count': [802, 887, 73], 'engine_bounds_y_count': [802, 889, 82], 'start_error_px': 0, 'end_error_px': 2, 'pixel_count_ratio': 1.123}
+PASS  initial-envelope-pose-matches-01 {'max_abs_corner_coordinate_px': 0.79, 'corner_deltas': [[0.17, 0.08], [0.05, 0.0], [-0.24, -0.34], [-0.79, 0.37]]}
 PASS  initial-seal-matches-01 {'center_delta_px': [0.21, 0.04], 'center_error_px': 0.21, 'gold_area_ratio': 1.029}
 PASS  plate-only-vs-02-outside-envelope {'mean_abs_luma': 0.03, 'p99': 0.0, 'gains': [1.0, 1.0, 1.0]}
 PASS  plate-only-edge-corr-vs-02 {'edge_corr': 1.0}
 PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.03}
-PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 6.0, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
+PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 5.98, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
 PASS  settled-top-edge-matches-02 {'median_px': 1.0, 'p95_px': 2.0}
 PASS  settled-right-edge-matches-02 {'bands': 10, 'max_abs_px': 0.89, 'median_px': -0.56, 'tol_px': 3.0, 'control_shift7_max_abs_px': 7.93, 'deltas': [-0.89, -0.88, -0.74, -0.54, -0.59, -0.57, -0.33, -0.28, -0.15, 0.22]}
 PASS  foliage-static-during-settle {'mean_abs_luma': 0.0, 'px': 66354}

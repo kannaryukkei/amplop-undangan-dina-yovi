@@ -47,7 +47,7 @@
    "name": "moving-front-pocket-no-leaf-pixels",
    "result": "PASS",
    "leaf_hue_px": 0,
-   "opaque_px": 321281
+   "opaque_px": 409005
   },
   {
    "name": "moving-envelope-body-open-foliage-replaced",
@@ -81,6 +81,13 @@
    "name": "pocket-no-interior-alpha-hole",
    "result": "PASS",
    "hole_px": 0
+  },
+  {
+   "name": "front-pocket-horizontal-mouth-matches-05",
+   "result": "PASS",
+   "samples": 70,
+   "median_y": 890.0,
+   "p95_abs_error_px": 0.0
   },
   {
    "name": "mask-envelope-body-open-no-islands",
@@ -135,25 +142,42 @@
    "errors": []
   },
   {
+   "name": "card-exposure-centerline-matches-05",
+   "result": "PASS",
+   "ref_bounds_y_count": [
+    802,
+    887,
+    73
+   ],
+   "engine_bounds_y_count": [
+    802,
+    889,
+    82
+   ],
+   "start_error_px": 0,
+   "end_error_px": 2,
+   "pixel_count_ratio": 1.123
+  },
+  {
    "name": "initial-envelope-pose-matches-01",
    "result": "PASS",
-   "max_abs_corner_coordinate_px": 0.49,
+   "max_abs_corner_coordinate_px": 0.79,
    "corner_deltas": [
     [
+     0.17,
+     0.08
+    ],
+    [
      0.05,
-     0.09
+     0.0
     ],
     [
-     0.13,
-     -0.01
-    ],
-    [
-     -0.31,
+     -0.24,
      -0.34
     ],
     [
-     -0.49,
-     0.35
+     -0.79,
+     0.37
     ]
    ]
   },
@@ -191,7 +215,7 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 6.0,
+   "mean_abs_luma": 5.98,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
   },
   {

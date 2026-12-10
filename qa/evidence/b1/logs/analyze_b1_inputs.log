@@ -105,8 +105,8 @@
     608
    ],
    "mode": "RGBA",
-   "bytes": 158404,
-   "sha256": "4efbf1fc1bfd1ee3"
+   "bytes": 195216,
+   "sha256": "4ac3ebf00a7e1e79"
   },
   "assets/flap-front.webp": {
    "size": [
@@ -265,7 +265,7 @@
    "interior_holes": []
   },
   "front-pocket": {
-   "opaque_pct": 66.6,
+   "opaque_pct": 84.8,
    "interior_holes": []
   },
   "flap-front": {
