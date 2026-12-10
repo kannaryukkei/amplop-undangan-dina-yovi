@@ -10,7 +10,16 @@
 - First fix: `affine()` bug made the flap invisible; fixed and guarded by `qa/check_flap_geometry.py`.
 - Portable QA tooling: `qa/_browser.py`, `qa/capture_frames.py` (deterministic real-engine frame capture).
 
-## B1 status: PREPARED, NOT IMPLEMENTED (no asset changed)
+<!-- B1-AUTO-BEGIN -->
+## B1 status: IMPLEMENTED, all 27 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48478461343 (source `05a791d9136dec8969cfe98a9a259dcf641dd4a9`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+- Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
+- Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
+- Remaining defects: see `docs/B1_RESULTS.md`.
+- Nothing merged. Open PR targets `r5/milestone-a-baseline-audit`; never merge automatically.
+<!-- B1-AUTO-END -->
+
+## B1 history (superseded by the block above)
 - Done: capability check, asset inventory, layer-ownership analysis, reconstruction spec, reproducible audit script.
   See `docs/B1_CAPABILITY_AND_SPEC.md` and `python qa/analyze_b1_inputs.py`.
 - Blocked: the authoring environment can read and process the binaries but cannot (a) commit binary WebP files to the repo

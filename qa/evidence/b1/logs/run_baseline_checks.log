@@ -1,0 +1,80 @@
+{
+  "baseline": "R5",
+  "tests": [
+    {
+      "name": "full-playback",
+      "result": "PASS",
+      "state": "complete"
+    },
+    {
+      "name": "rectangular-card",
+      "result": "PASS"
+    },
+    {
+      "name": "continuous-card-extraction",
+      "result": "PASS"
+    },
+    {
+      "name": "object-only-settle",
+      "result": "PASS"
+    },
+    {
+      "name": "reduced-motion",
+      "result": "PASS",
+      "state": "complete"
+    }
+  ],
+  "viewports": [
+    {
+      "size": "320x640",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "390x844",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "430x932",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "768x1365",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "1440x900",
+      "result": "PASS",
+      "overflow": false
+    }
+  ],
+  "page_errors": [],
+  "playback": {
+    "file": "qa/R5-baseline-playback.mp4",
+    "capture": "Canvas captureStream + MediaRecorder",
+    "bytes": 1479744
+  },
+  "invariants": {
+    "card": [
+      670,
+      598
+    ],
+    "extraction": [
+      280,
+      97.99615079650988,
+      0
+    ],
+    "camera": [
+      1,
+      1
+    ],
+    "objectAngle": [
+      -0.06283185307179587,
+      0
+    ]
+  },
+  "all_pass": true
+}

@@ -1,0 +1,164 @@
+{
+ "milestone": "B1",
+ "all_pass": true,
+ "tests": [
+  {
+   "name": "plate-opaque-rgb",
+   "result": "PASS",
+   "mode": "RGB",
+   "size": [
+    941,
+    1672
+   ]
+  },
+  {
+   "name": "plate-no-envelope-pixels",
+   "result": "PASS",
+   "velvet_px": 2103,
+   "footprint_px": 480591,
+   "frac": 0.0044
+  },
+  {
+   "name": "plate-no-seal",
+   "result": "PASS",
+   "seal_disc_detail_plate": 0.356,
+   "seal_disc_detail_02": 22.355,
+   "chroma_plate": 72.1,
+   "chroma_02": 100.4
+  },
+  {
+   "name": "plate-no-rect-seam",
+   "result": "PASS",
+   "border_vs_neighbour_laplacian": 0.238
+  },
+  {
+   "name": "moving-envelope-body-open-no-leaf-pixels",
+   "result": "PASS",
+   "leaf_hue_px": 1,
+   "opaque_px": 472600
+  },
+  {
+   "name": "moving-front-pocket-no-leaf-pixels",
+   "result": "PASS",
+   "leaf_hue_px": 0,
+   "opaque_px": 319668
+  },
+  {
+   "name": "moving-envelope-body-open-foliage-replaced",
+   "result": "PASS",
+   "overlap_px": 15848,
+   "still_keyframe_pixels": 521
+  },
+  {
+   "name": "moving-front-pocket-foliage-replaced",
+   "result": "PASS",
+   "overlap_px": 15848,
+   "still_keyframe_pixels": 521
+  },
+  {
+   "name": "plants-identical-to-plate-where-opaque",
+   "result": "PASS",
+   "opaque_px": 68550,
+   "mismatches": 0
+  },
+  {
+   "name": "plants-only-foliage",
+   "result": "PASS",
+   "non_foliage_alpha_px": 0
+  },
+  {
+   "name": "body-no-interior-alpha-hole",
+   "result": "PASS",
+   "hole_px": 0
+  },
+  {
+   "name": "pocket-no-interior-alpha-hole",
+   "result": "PASS",
+   "hole_px": 0
+  },
+  {
+   "name": "mask-envelope-body-open-no-islands",
+   "result": "PASS",
+   "islands": 0
+  },
+  {
+   "name": "mask-envelope-body-open-convex-no-notch",
+   "result": "PASS",
+   "notch_px": 0
+  },
+  {
+   "name": "mask-front-pocket-no-islands",
+   "result": "PASS",
+   "islands": 0
+  },
+  {
+   "name": "mask-flap-front-no-islands",
+   "result": "PASS",
+   "islands": 0
+  },
+  {
+   "name": "mask-flap-front-convex-no-notch",
+   "result": "PASS",
+   "notch_px": 0
+  },
+  {
+   "name": "mask-flap-back-no-islands",
+   "result": "PASS",
+   "islands": 0
+  },
+  {
+   "name": "mask-flap-back-convex-no-notch",
+   "result": "PASS",
+   "notch_px": 0
+  },
+  {
+   "name": "mask-body-matches-silhouette-quad",
+   "result": "PASS",
+   "xor_px": 964,
+   "quad_px": 467828
+  },
+  {
+   "name": "engine-no-page-errors",
+   "result": "PASS",
+   "errors": []
+  },
+  {
+   "name": "plate-only-vs-02-outside-envelope",
+   "result": "PASS",
+   "mean_abs_luma": 0.12,
+   "p99": 1.9,
+   "gains": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "name": "plate-only-edge-corr-vs-02",
+   "result": "PASS",
+   "edge_corr": 1.0
+  },
+  {
+   "name": "settled-frame-vs-02-outside",
+   "result": "PASS",
+   "mean_abs_luma": 0.12
+  },
+  {
+   "name": "settled-frame-vs-02-envelope-interior",
+   "result": "PASS",
+   "mean_abs_luma": 6.19,
+   "note": "keyframe-to-keyframe baseline is 5.7..13.2"
+  },
+  {
+   "name": "foliage-static-during-settle",
+   "result": "PASS",
+   "mean_abs_luma": 0.0,
+   "px": 66354
+  },
+  {
+   "name": "background-static-during-settle",
+   "result": "PASS",
+   "mean_abs_luma": 0.0
+  }
+ ]
+}

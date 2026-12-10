@@ -1,0 +1,292 @@
+{
+ "inventory": {
+  "reference/01.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 92726,
+   "sha256": "97800a7cc1992a00"
+  },
+  "reference/02.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 94560,
+   "sha256": "f991505c7727af2f"
+  },
+  "reference/03.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 99354,
+   "sha256": "7c231e49f75a3e9a"
+  },
+  "reference/04.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 76706,
+   "sha256": "37c2754291891c71"
+  },
+  "reference/05.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 78278,
+   "sha256": "81aa57fe61a0e590"
+  },
+  "reference/06.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 95854,
+   "sha256": "3a4f884af82ae7c1"
+  },
+  "reference/07.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 115400,
+   "sha256": "fb4156de8bd2d451"
+  },
+  "reference/master.webp": {
+   "size": [
+    941,
+    1671
+   ],
+   "mode": "RGB",
+   "bytes": 119500,
+   "sha256": "85d9542aae5d5b66"
+  },
+  "assets/scene-static.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGB",
+   "bytes": 737736,
+   "sha256": "ffb6b1fc77399f2f"
+  },
+  "assets/foreground-plants.webp": {
+   "size": [
+    941,
+    1672
+   ],
+   "mode": "RGBA",
+   "bytes": 68016,
+   "sha256": "76975ca98c0ca322"
+  },
+  "assets/envelope-body-open.webp": {
+   "size": [
+    783,
+    646
+   ],
+   "mode": "RGBA",
+   "bytes": 231178,
+   "sha256": "a985ea4e3b7e3323"
+  },
+  "assets/front-pocket.webp": {
+   "size": [
+    783,
+    608
+   ],
+   "mode": "RGBA",
+   "bytes": 157902,
+   "sha256": "818b482300bc73dc"
+  },
+  "assets/flap-front.webp": {
+   "size": [
+    772,
+    346
+   ],
+   "mode": "RGBA",
+   "bytes": 30292,
+   "sha256": "c2430cc488b12f13"
+  },
+  "assets/flap-back.webp": {
+   "size": [
+    772,
+    370
+   ],
+   "mode": "RGBA",
+   "bytes": 7704,
+   "sha256": "165bda02377fd734"
+  },
+  "assets/inner-mouth.webp": {
+   "size": [
+    783,
+    350
+   ],
+   "mode": "RGBA",
+   "bytes": 1740,
+   "sha256": "f06730a92f39b6d8"
+  },
+  "assets/invitation-card-rect.webp": {
+   "size": [
+    670,
+    598
+   ],
+   "mode": "RGB",
+   "bytes": 93738,
+   "sha256": "e55edb1523a60c1e"
+  },
+  "assets/dz-seal.webp": {
+   "size": [
+    156,
+    156
+   ],
+   "mode": "RGBA",
+   "bytes": 6538,
+   "sha256": "d7e90f83b1d02363"
+  }
+ },
+ "keyframes": {
+  "01": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.043,
+    1.04,
+    0.986
+   ],
+   "edge_corr_vs_02": 0.616,
+   "mean_abs_diff_vs_02": 5.7
+  },
+  "02": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "edge_corr_vs_02": 1.0,
+   "mean_abs_diff_vs_02": 0.0
+  },
+  "03": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.083,
+    1.088,
+    1.06
+   ],
+   "edge_corr_vs_02": 0.804,
+   "mean_abs_diff_vs_02": 9.5
+  },
+  "04": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.107,
+    1.096,
+    1.045
+   ],
+   "edge_corr_vs_02": 0.561,
+   "mean_abs_diff_vs_02": 10.5
+  },
+  "05": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.105,
+    1.097,
+    1.077
+   ],
+   "edge_corr_vs_02": 0.637,
+   "mean_abs_diff_vs_02": 10.6
+  },
+  "06": {
+   "shift_vs_02": [
+    0,
+    0
+   ],
+   "gain_to_match_02": [
+    1.159,
+    1.145,
+    1.097
+   ],
+   "edge_corr_vs_02": 0.64,
+   "mean_abs_diff_vs_02": 13.2
+  },
+  "07": {
+   "shift_vs_02": [
+    -1,
+    0
+   ],
+   "gain_to_match_02": [
+    1.13,
+    1.137,
+    1.112
+   ],
+   "edge_corr_vs_02": 0.614,
+   "mean_abs_diff_vs_02": 12.9
+  }
+ },
+ "scene_vs_02": {
+  "edge_corr": 1.0,
+  "mean_abs_diff": 0.0
+ },
+ "alpha": {
+  "scene-static": {
+   "opaque_pct": 100.0,
+   "interior_holes": []
+  },
+  "foreground-plants": {
+   "opaque_pct": 4.5,
+   "interior_holes": []
+  },
+  "envelope-body-open": {
+   "opaque_pct": 92.8,
+   "interior_holes": []
+  },
+  "front-pocket": {
+   "opaque_pct": 67.0,
+   "interior_holes": []
+  },
+  "flap-front": {
+   "opaque_pct": 48.4,
+   "interior_holes": []
+  },
+  "flap-back": {
+   "opaque_pct": 50.0,
+   "interior_holes": []
+  },
+  "inner-mouth": {
+   "opaque_pct": 50.1,
+   "interior_holes": []
+  },
+  "invitation-card-rect": {
+   "opaque_pct": 100.0,
+   "interior_holes": []
+  },
+  "dz-seal": {
+   "opaque_pct": 68.9,
+   "interior_holes": []
+  }
+ }
+}
