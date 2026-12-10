@@ -21,6 +21,8 @@ PASS  mask-flap-back-convex-no-notch {'notch_px': 0}
 PASS  mask-body-matches-silhouette-quad {'xor_px': 1380, 'quad_px': 469337}
 PASS  body-bottom-edge-is-velvet {'near_black_frac': 0.0, 'px': 4320}
 PASS  engine-no-page-errors {'errors': []}
+PASS  initial-envelope-pose-matches-01 {'max_abs_corner_coordinate_px': 0.49, 'corner_deltas': [[0.05, 0.09], [0.13, -0.01], [-0.31, -0.34], [-0.49, 0.35]]}
+PASS  initial-seal-matches-01 {'center_delta_px': [0.21, 0.04], 'center_error_px': 0.21, 'gold_area_ratio': 1.029}
 PASS  plate-only-vs-02-outside-envelope {'mean_abs_luma': 0.03, 'p99': 0.0, 'gains': [1.0, 1.0, 1.0]}
 PASS  plate-only-edge-corr-vs-02 {'edge_corr': 1.0}
 PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.03}

@@ -24,8 +24,8 @@ Recommended narrowly scoped implementation, pending owner authorization:
 
 **Do not implement this correction until the owner explicitly authorizes source/asset changes.** Once authorized, keep it isolated to the initial-pose task. The t=2.40 card-exposure/front-pocket mismatch is a separate later task; B2 remains out of scope.
 <!-- B1-AUTO-BEGIN -->
-## B1 status: IMPLEMENTED, all 33 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48588861247 (source `ce227597df5f37b1ff2233425a92de3cefa90aac`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+## B1 status: IMPLEMENTED, all 35 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590374750 (source `2f9f26e045cd67f26566b81ac231fdda499ecdf9`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
 - Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
 - Remaining defects: see `docs/B1_RESULTS.md`.

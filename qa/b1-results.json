@@ -135,6 +135,39 @@
    "errors": []
   },
   {
+   "name": "initial-envelope-pose-matches-01",
+   "result": "PASS",
+   "max_abs_corner_coordinate_px": 0.49,
+   "corner_deltas": [
+    [
+     0.05,
+     0.09
+    ],
+    [
+     0.13,
+     -0.01
+    ],
+    [
+     -0.31,
+     -0.34
+    ],
+    [
+     -0.49,
+     0.35
+    ]
+   ]
+  },
+  {
+   "name": "initial-seal-matches-01",
+   "result": "PASS",
+   "center_delta_px": [
+    0.21,
+    0.04
+   ],
+   "center_error_px": 0.21,
+   "gold_area_ratio": 1.029
+  },
+  {
    "name": "plate-only-vs-02-outside-envelope",
    "result": "PASS",
    "mean_abs_luma": 0.03,
