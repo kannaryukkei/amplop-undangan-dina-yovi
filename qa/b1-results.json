@@ -158,8 +158,14 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 6.16,
+   "mean_abs_luma": 6.0,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
+  },
+  {
+   "name": "settled-top-edge-matches-02",
+   "result": "PASS",
+   "median_px": 1.0,
+   "p95_px": 2.0
   },
   {
    "name": "foliage-static-during-settle",

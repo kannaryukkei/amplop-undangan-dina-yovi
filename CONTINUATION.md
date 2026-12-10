@@ -11,8 +11,8 @@
 - Portable QA tooling: `qa/_browser.py`, `qa/capture_frames.py` (deterministic real-engine frame capture).
 
 <!-- B1-AUTO-BEGIN -->
-## B1 status: IMPLEMENTED, all 30 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48547423948 (source `2d72200a24535be60cfcf664e67237300192f61f`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+## B1 status: IMPLEMENTED, all 31 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48547918362 (source `dec43e9b3c542633697d3e5d8a27b9ebb19da2bb`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
 - Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
 - Remaining defects: see `docs/B1_RESULTS.md`.
