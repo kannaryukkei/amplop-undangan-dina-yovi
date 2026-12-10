@@ -53,6 +53,9 @@ def main():
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
     plate = np.asarray(Image.open(AS / 'scene-static.webp')); plants = rgba('foreground-plants'); body = rgba('envelope-body-open'); pocket = rgba('front-pocket')
+    # Keep one lossless source-card diagnostic in the artifact (not committed to the B1 evidence tree).
+    (ROOT / 'qa' / 'b1_debug').mkdir(parents=True, exist_ok=True)
+    Image.fromarray(rgba('invitation-card-rect')).save(ROOT / 'qa' / 'b1_debug' / 'invitation-card-source.png')
 
     # ---- 1 plate: transparency + envelope-pixel contamination + seams
     pim = Image.open(AS / 'scene-static.webp'); rec('plate-opaque-rgb', pim.mode == 'RGB' and pim.size == (W, H), mode=pim.mode, size=list(pim.size))
