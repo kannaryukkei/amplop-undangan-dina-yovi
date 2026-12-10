@@ -317,5 +317,331 @@
     "2.4": 0
    }
   }
- ]
+ ],
+ "diagnostics": {
+  "ref07_card_side_profile": {
+   "140": {
+    "ref": [
+     760,
+     888,
+     129
+    ],
+    "engine": [
+     760,
+     897,
+     138
+    ],
+    "bottom_delta_px": 9,
+    "pixel_count_ratio": 1.07
+   },
+   "160": {
+    "ref": [
+     760,
+     906,
+     147
+    ],
+    "engine": [
+     760,
+     913,
+     154
+    ],
+    "bottom_delta_px": 7,
+    "pixel_count_ratio": 1.048
+   },
+   "180": {
+    "ref": [
+     760,
+     923,
+     164
+    ],
+    "engine": [
+     760,
+     929,
+     170
+    ],
+    "bottom_delta_px": 6,
+    "pixel_count_ratio": 1.037
+   },
+   "200": {
+    "ref": [
+     760,
+     940,
+     181
+    ],
+    "engine": [
+     760,
+     945,
+     186
+    ],
+    "bottom_delta_px": 5,
+    "pixel_count_ratio": 1.028
+   },
+   "220": {
+    "ref": [
+     760,
+     957,
+     198
+    ],
+    "engine": [
+     760,
+     961,
+     202
+    ],
+    "bottom_delta_px": 4,
+    "pixel_count_ratio": 1.02
+   },
+   "240": {
+    "ref": [
+     760,
+     974,
+     215
+    ],
+    "engine": [
+     760,
+     977,
+     218
+    ],
+    "bottom_delta_px": 3,
+    "pixel_count_ratio": 1.014
+   },
+   "260": {
+    "ref": [
+     760,
+     991,
+     229
+    ],
+    "engine": [
+     760,
+     993,
+     231
+    ],
+    "bottom_delta_px": 2,
+    "pixel_count_ratio": 1.009
+   },
+   "280": {
+    "ref": [
+     760,
+     1008,
+     233
+    ],
+    "engine": [
+     760,
+     1009,
+     234
+    ],
+    "bottom_delta_px": 1,
+    "pixel_count_ratio": 1.004
+   },
+   "300": {
+    "ref": [
+     763,
+     1025,
+     250
+    ],
+    "engine": [
+     763,
+     1025,
+     250
+    ],
+    "bottom_delta_px": 0,
+    "pixel_count_ratio": 1.0
+   },
+   "320": {
+    "ref": [
+     760,
+     1042,
+     272
+    ],
+    "engine": [
+     760,
+     1041,
+     271
+    ],
+    "bottom_delta_px": -1,
+    "pixel_count_ratio": 0.996
+   },
+   "340": {
+    "ref": [
+     767,
+     1059,
+     286
+    ],
+    "engine": [
+     767,
+     1057,
+     284
+    ],
+    "bottom_delta_px": -2,
+    "pixel_count_ratio": 0.993
+   },
+   "360": {
+    "ref": [
+     760,
+     1076,
+     303
+    ],
+    "engine": [
+     760,
+     1073,
+     300
+    ],
+    "bottom_delta_px": -3,
+    "pixel_count_ratio": 0.99
+   },
+   "380": {
+    "ref": [
+     760,
+     1094,
+     327
+    ],
+    "engine": [
+     760,
+     1089,
+     322
+    ],
+    "bottom_delta_px": -5,
+    "pixel_count_ratio": 0.985
+   },
+   "400": {
+    "ref": [
+     760,
+     1111,
+     334
+    ],
+    "engine": [
+     760,
+     1105,
+     328
+    ],
+    "bottom_delta_px": -6,
+    "pixel_count_ratio": 0.982
+   },
+   "420": {
+    "ref": [
+     760,
+     1129,
+     333
+    ],
+    "engine": [
+     760,
+     1120,
+     324
+    ],
+    "bottom_delta_px": -9,
+    "pixel_count_ratio": 0.973
+   },
+   "500": {
+    "ref": [
+     760,
+     1155,
+     384
+    ],
+    "engine": [
+     760,
+     1129,
+     358
+    ],
+    "bottom_delta_px": -26,
+    "pixel_count_ratio": 0.932
+   },
+   "540": {
+    "ref": [
+     763,
+     1123,
+     346
+    ],
+    "engine": [
+     763,
+     1097,
+     319
+    ],
+    "bottom_delta_px": -26,
+    "pixel_count_ratio": 0.922
+   },
+   "580": {
+    "ref": [
+     763,
+     1086,
+     296
+    ],
+    "engine": [
+     763,
+     1066,
+     275
+    ],
+    "bottom_delta_px": -20,
+    "pixel_count_ratio": 0.929
+   },
+   "620": {
+    "ref": [
+     775,
+     1049,
+     267
+    ],
+    "engine": [
+     775,
+     1034,
+     242
+    ],
+    "bottom_delta_px": -15,
+    "pixel_count_ratio": 0.906
+   },
+   "660": {
+    "ref": [
+     760,
+     1012,
+     244
+    ],
+    "engine": [
+     760,
+     1002,
+     235
+    ],
+    "bottom_delta_px": -10,
+    "pixel_count_ratio": 0.963
+   },
+   "700": {
+    "ref": [
+     760,
+     975,
+     216
+    ],
+    "engine": [
+     760,
+     970,
+     211
+    ],
+    "bottom_delta_px": -5,
+    "pixel_count_ratio": 0.977
+   },
+   "740": {
+    "ref": [
+     760,
+     939,
+     180
+    ],
+    "engine": [
+     760,
+     938,
+     179
+    ],
+    "bottom_delta_px": -1,
+    "pixel_count_ratio": 0.994
+   },
+   "780": {
+    "ref": [
+     760,
+     902,
+     141
+    ],
+    "engine": [
+     760,
+     906,
+     145
+    ],
+    "bottom_delta_px": 4,
+    "pixel_count_ratio": 1.028
+   }
+  }
+ }
 }
