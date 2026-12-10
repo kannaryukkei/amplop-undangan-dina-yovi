@@ -61,7 +61,7 @@ def main():
     rep['quad04_body'] = [[round(x, 1), round(y, 1)] for x, y in quad04]
     m02 = G.foliage_matte(K02); m04 = G.foliage_matte(K04)
     rep['matte_px'] = dict(m02=int((m02 > .5).sum()), m04=int((m04 > .5).sum()))
-    np.save(DBG / 'matte02.npy', m02.astype(np.float16)); 
+    np.save(DBG / 'matte02.npy', m02.astype(np.float16))
 
     # ---------------- plate ----------------
     S02 = quad_mask(s02['quad']) > .5; S01 = quad_mask(s01['quad']) > .5
@@ -78,8 +78,16 @@ def main():
     fill = push_pull(src, 1.0 - f32(u_hard))
     u = soft(u_hard, 3)[..., None]
     plate = (1 - u) * src + u * fill
+    # top lip: the 14px between the 02 envelope top and the engine hinge (y=812) is visible at t=0. A smooth fill reads as a blur band
+    # against the sharp wall above, so continue the wall by reflecting the rows above the envelope top into the fill zone.
+    mt, ct = s02['lines']['top']; ZH = 36
+    ys, xs = np.mgrid[0:H, 0:W]; y0 = mt * xs + ct - 5
+    dz = ys - y0; zone = unknown & (dz >= 0) & (dz < ZH)
+    ysrc = np.clip(np.round(2 * y0 - ys), 0, H - 1).astype(int)
+    refl = plate[ysrc, xs]; wz = (1 - np.clip(dz / ZH, 0, 1)); wz = (wz * wz * (3 - 2 * wz))[..., None] * zone[..., None]
+    plate = plate * (1 - wz) + refl * wz
     # keep foliage pixels from 02 exactly (static foliage in front of everything)
-    fm = np.clip(m02, 0, 1)[..., None]
+    fm = np.clip((m02 - 0.02) / 0.93, 0, 1)[..., None]   # fully static foliage pixels where the overlay is opaque
     plate = fm * f32(K02) + (1 - fm) * plate
     plate_u8 = np.clip(np.round(plate), 0, 255).astype(np.uint8)
     rep['plate'] = dict(unknown_px=int(unknown.sum()), a_px=int(A.sum()), b_px=int(B.sum()))
@@ -94,9 +102,9 @@ def main():
 
     # ---------------- cleaned 04 (seal gone, foliage -> velvet, hole filled) ----------------
     K04f = f32(K04).copy()
-    x0, y0, x1, y1 = SEAL04['box']
+    x0, y0_, x1, y1 = SEAL04['box']
     gold = (K04[..., 0].astype(int) > 120) & (K04[..., 1].astype(int) > 80) & (K04[..., 2].astype(int) < 110) & ((K04[..., 0].astype(int) - K04[..., 2].astype(int)) > 60)
-    gm = np.zeros((H, W), bool); gm[y0:y1, x0:x1] = gold[y0:y1, x0:x1]
+    gm = np.zeros((H, W), bool); gm[y0_:y1, x0:x1] = gold[y0_:y1, x0:x1]
     gm = ndi.binary_fill_holes(dil(gm, 3)); gm = dil(gm, 9)
     ring = dil(gm, 18) & ~gm & ~dil(m04 > .3, 8)
     g_loc = np.array([K04[..., i][ring].mean() / max(1, K02[..., i][ring].mean()) for i in range(3)])
@@ -104,12 +112,19 @@ def main():
     K04f = (1 - sw) * K04f + sw * patch
     rep['seal04_px'] = int(gm.sum())
     SQ = quad_mask(quad04) > .5
-    fol4 = dil(m04 > .25, 5) & dil(SQ, 8)
-    known4 = ~fol4
+    hsv4 = cv2.cvtColor(cv2.cvtColor(K04, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV); h4 = hsv4[..., 0].astype(int) * 2; s4 = hsv4[..., 1] / 255.0
+    loose_leaf = (h4 >= 20) & (h4 <= 125) & (s4 > .14)                     # yellow/green leaf fringe that the matte edge can leave behind
+    base4 = m04 > .25
+    fol4 = (dil(base4, 3) | (dil(base4, 30) & loose_leaf)) & dil(SQ, 8)
+    known4 = ndi.binary_erosion(SQ, iterations=3) & ~dil(fol4, 3)           # fill ONLY from velvet inside the silhouette (no wall, no leaf)
     fv = push_pull(K04f, f32(known4)); rng = np.random.default_rng(2026)
-    noise = rng.normal(0, 2.2, (H, W, 1)).astype(np.float32)
-    fw = soft(fol4, 1.2)[..., None]
-    K04f = (1 - fw) * K04f + fw * (fv + noise)
+    # real velvet grain: high-pass of a clean velvet patch, tiled, scaled by local brightness
+    pt = K04f[1230:1380, 560:800]; hp = pt - gblur(pt, 2.6); hp = hp - hp.mean((0, 1), keepdims=True)
+    tile = np.tile(hp, (H // hp.shape[0] + 2, W // hp.shape[1] + 2, 1))
+    tile = np.roll(tile, (int(rng.integers(0, 150)), int(rng.integers(0, 240))), (0, 1))[:H, :W]
+    lum = fv.mean(-1) / max(1.0, float(pt.mean())); grain = tile * np.clip(lum, .12, 1.3)[..., None]
+    fw = soft(fol4, 1.5)[..., None]
+    K04f = (1 - fw) * K04f + fw * (fv + grain)
     # hole band: baked card top edge at y~846. Replace with interior shade (dark mouth above -> pocket velvet below)
     ya, yb = 836, 870; xa, xb = 96, 836
     top = K04f[ya - 3:ya, xa:xb].mean(0); bot = K04f[yb:yb + 3, xa:xb].mean(0)
