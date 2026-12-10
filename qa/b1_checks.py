@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""B1-specific checks. Real engine renders (Playwright/Chromium, exact 941x1672) + asset-level tests.
+Usage: python qa/b1_checks.py [OUT_DIR]   (default qa/evidence/b1). Writes OUT_DIR/*.png and qa/b1-results.json.
+Exit code 1 when any check FAILs. Arithmetic here is supporting evidence only; the rendered PNGs must be inspected by eye."""
+import base64, json, sys
+from pathlib import Path
+import numpy as np, cv2
+from PIL import Image
+from scipy import ndimage as ndi
+ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'qa'))
+import b1_geometry as G
+from b1_geometry import W, H, REF, load_rgb, velvet_mask, quad_mask
+from _browser import launch, serve
+from playwright.sync_api import sync_playwright
+
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'qa' / 'evidence' / 'b1'; OUT.mkdir(parents=True, exist_ok=True)
+AS = ROOT / 'assets'; results = []
+def rec(name, ok, **kw): results.append(dict(name=name, result='PASS' if ok else 'FAIL', **kw)); print(('PASS ' if ok else 'FAIL '), name, kw)
+def rgba(n): return np.asarray(Image.open(AS / f'{n}.webp').convert('RGBA'))
+def luma(a): return a[..., :3].astype(np.float32) @ np.array([.299, .587, .114], np.float32)
+def edges(g): return np.abs(np.diff(g, axis=1))[:-1] + np.abs(np.diff(g, axis=0))[:, :-1]
+def save(a, name): Image.fromarray(np.asarray(a).astype(np.uint8)).save(OUT / name)
+
+PAGE_JS = """async (t) => {
+  if (!window.__e) {
+    const c = document.createElement('canvas'); c.id = 'b1c'; c.style.cssText = 'position:fixed;left:0;top:0;width:941px;height:1672px';
+    document.body.appendChild(c); window.__e = new window.DZEnvelopeEngine(c, {assetBase: 'assets/'}); await window.__e.preload();
+  }
+  if (t === 'plate_only') {
+    const e = window.__e, blank = document.createElement('canvas'); blank.width = blank.height = 2;
+    const keep = {...e.assets}; for (const k of ['body','innerMouth','pocket','flapFront','flapBack','card','seal']) e.assets[k] = blank;
+    e.render(0.78); const url = e.canvas.toDataURL('image/png'); e.assets = keep; return url;
+  }
+  window.__e.render(t); return window.__e.canvas.toDataURL('image/png');
+}"""
+
+def render_frames():
+    srv, base = serve(); errs = []; frames = {}
+    with sync_playwright() as pw:
+        b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
+        p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+        p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
+        for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9), ('plate_only', 'plate_only')):
+            url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
+        b.close()
+    srv.shutdown(); return frames, errs
+
+def main():
+    K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp')
+    gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
+    q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
+    m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
+    plate = np.asarray(Image.open(AS / 'scene-static.webp')); plants = rgba('foreground-plants'); body = rgba('envelope-body-open'); pocket = rgba('front-pocket')
+
+    # ---- 1 plate: transparency + envelope-pixel contamination + seams
+    pim = Image.open(AS / 'scene-static.webp'); rec('plate-opaque-rgb', pim.mode == 'RGB' and pim.size == (W, H), mode=pim.mode, size=list(pim.size))
+    foot = ndi.binary_dilation(S02, iterations=10) & ~ndi.binary_dilation(m02, iterations=4)
+    vel = velvet_mask(plate) & foot & (np.arange(H)[:, None] < 1415)
+    rec('plate-no-envelope-pixels', vel.sum() / max(1, foot.sum()) < 0.02, velvet_px=int(vel.sum()), footprint_px=int(foot.sum()), frac=round(float(vel.sum() / foot.sum()), 4))
+    # seal: the seal sits at (469,1149) r~64 in 02 (a high-detail gold disc). The plate there must be smooth fill: far less detail energy, not gold.
+    yy, xx = np.mgrid[0:H, 0:W]; disc = (xx - 469) ** 2 + (yy - 1149) ** 2 < 66 ** 2
+    lap = lambda a: np.abs(cv2.Laplacian(luma(a), cv2.CV_32F))
+    e02, ep = float(lap(K02)[disc].mean()), float(lap(plate)[disc].mean())
+    chroma = lambda a: float((a[..., 0].astype(int) - a[..., 2].astype(int))[disc].mean())
+    rec('plate-no-seal', ep < 0.15 * e02 and chroma(plate) < 0.8 * chroma(K02), seal_disc_detail_plate=round(ep, 3), seal_disc_detail_02=round(e02, 3), chroma_plate=round(chroma(plate), 1), chroma_02=round(chroma(K02), 1))
+    # seam: Laplacian energy along the footprint border vs a neighbouring ring
+    ring = ndi.binary_dilation(S02, iterations=3) & ~ndi.binary_erosion(S02, iterations=3) & ~ndi.binary_dilation(m02, iterations=6)
+    g = np.abs(cv2.Laplacian(luma(plate), cv2.CV_32F)); ring2 = ndi.binary_dilation(S02, iterations=40) & ~ndi.binary_dilation(S02, iterations=30) & ~ndi.binary_dilation(m02, iterations=6)
+    ratio = float(g[ring].mean() / max(1e-3, g[ring2].mean())); rec('plate-no-rect-seam', ratio < 1.8, border_vs_neighbour_laplacian=round(ratio, 3))
+
+    # ---- 2 foliage ownership
+    def green_frac(layer):
+        m = layer[..., 3] > 128
+        hsv = cv2.cvtColor(cv2.cvtColor(layer[..., :3], cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV); h = hsv[..., 0].astype(int) * 2; s = hsv[..., 1] / 255.; v = hsv[..., 2] / 255.
+        gr = (h >= 35) & (h <= 110) & (s > .2) & (v > .08) & m
+        return int(gr.sum()), int(m.sum())
+    for n, L in (('envelope-body-open', body), ('front-pocket', pocket)):
+        gpx, tot = green_frac(L); rec(f'moving-{n}-no-leaf-pixels', gpx < 30, leaf_hue_px=gpx, opaque_px=tot)
+    # moving layers must not carry the foliage: inside the 04 matte (placed in layer coords) they must not be a copy of the keyframe
+    for n, L, ox, oy in (('envelope-body-open', body, 75, 812), ('front-pocket', pocket, 75, 850)):
+        h, w = L.shape[:2]; inside = m04[oy:oy + h, ox:ox + w] & (L[..., 3] > 200)
+        if inside.sum() == 0: rec(f'moving-{n}-matte-overlap', True, note='no overlap'); continue
+        same = (np.abs(L[..., :3].astype(int) - K04[oy:oy + h, ox:ox + w].astype(int)).sum(-1) < 12) & inside
+        rec(f'moving-{n}-foliage-replaced', same.sum() / inside.sum() < 0.05, overlap_px=int(inside.sum()), still_keyframe_pixels=int(same.sum()))
+    solid = plants[..., 3] > 250; same = (np.abs(plants[..., :3].astype(int) - plate.astype(int)).sum(-1) == 0) | ~solid
+    rec('plants-identical-to-plate-where-opaque', bool(same.all()), opaque_px=int(solid.sum()), mismatches=int((~same).sum()))
+    outside = (plants[..., 3] > 20) & ~ndi.binary_dilation(m02, iterations=3)
+    rec('plants-only-foliage', outside.sum() < 40, non_foliage_alpha_px=int(outside.sum()))
+
+    # ---- 3 body alpha hole + mask edge defects
+    def holes(L):
+        o = L[..., 3] > 200; return int((ndi.binary_fill_holes(o) & ~o).sum())
+    rec('body-no-interior-alpha-hole', holes(body) == 0, hole_px=holes(body))
+    rec('pocket-no-interior-alpha-hole', holes(pocket) == 0, hole_px=holes(pocket))
+    for n, L in (('envelope-body-open', body), ('front-pocket', pocket), ('flap-front', rgba('flap-front')), ('flap-back', rgba('flap-back'))):
+        o = (L[..., 3] >= 250).astype(np.uint8)            # silhouette = opaque part only (soft contact shadow is not silhouette)
+        lab, k = ndi.label(o); sizes = ndi.sum(o, lab, range(1, k + 1)) if k else []
+        islands = int(sum(1 for s_ in sizes if s_ < 2500))
+        cnts, _ = cv2.findContours(o, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        big = max(cnts, key=cv2.contourArea); hm = np.zeros_like(o); cv2.fillPoly(hm, [cv2.convexHull(big)], 1)
+        gap = ((hm > 0) & (o == 0)).astype(np.uint8); gap = cv2.morphologyEx(gap, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))   # drop 1-2px raster slivers
+        notch = int(gap.sum())
+        rec(f'mask-{n}-no-islands', islands == 0, islands=islands)
+        if n in ('envelope-body-open', 'flap-front', 'flap-back'): rec(f'mask-{n}-convex-no-notch', notch < 30, notch_px=notch)
+    # silhouette agreement: body opaque area vs fitted 04 quad
+    q04 = np.array(gen['quad04_body']); Q = quad_mask(q04)[812:812 + body.shape[0], 75:75 + body.shape[1]] > .5; o = body[..., 3] >= 250
+    xor = int((Q ^ o).sum()); rec('mask-body-matches-silhouette-quad', xor < 1500, xor_px=xor, quad_px=int(Q.sum()))
+
+    # ---- 4 real engine renders + reference comparison
+    fr, errs = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
+    for k, a in fr.items(): save(a, f'engine_{k}.png')
+    # exposure-match engine render to 02 (per-channel gain over the region outside envelope+foliage), then compare
+    def matched(a, ref, valid):
+        gains = [float(ref[..., i][valid].mean() / max(1, a[..., i][valid].mean())) for i in range(3)]
+        return np.clip(a.astype(np.float32) * np.array(gains, np.float32), 0, 255), [round(x, 3) for x in gains]
+    out_env = ~ndi.binary_dilation(S02, iterations=14) & ~ndi.binary_dilation(m02, iterations=6)
+    po, gains = matched(fr['plate_only'], K02, out_env)
+    d_out = np.abs(luma(po) - luma(K02))[out_env]
+    rec('plate-only-vs-02-outside-envelope', d_out.mean() < 3.0 and np.percentile(d_out, 99) < 25, mean_abs_luma=round(float(d_out.mean()), 2), p99=round(float(np.percentile(d_out, 99)), 1), gains=gains)
+    top = slice(0, 700); ec = float(np.corrcoef(edges(luma(po))[top].ravel(), edges(luma(K02))[top].ravel())[0, 1])
+    rec('plate-only-edge-corr-vs-02', ec > 0.9, edge_corr=round(ec, 3))
+    fin, gains2 = matched(fr['t0.78'], K02, out_env)
+    inside = ndi.binary_erosion(S02, iterations=10) & ~ndi.binary_dilation(m02, iterations=10)
+    d_in = np.abs(luma(fin) - luma(K02))[inside]; d_out2 = np.abs(luma(fin) - luma(K02))[out_env]
+    rec('settled-frame-vs-02-outside', d_out2.mean() < 3.0, mean_abs_luma=round(float(d_out2.mean()), 2))
+    rec('settled-frame-vs-02-envelope-interior', d_in.mean() < 14.0, mean_abs_luma=round(float(d_in.mean()), 2), note='keyframe-to-keyframe baseline is 5.7..13.2')
+    diff = np.abs(luma(fin) - luma(K02)); dm = (np.clip(diff * 4, 0, 255)).astype(np.uint8); save(np.dstack([dm] * 3), 'diff_t0.78_vs_02_x4.png')
+    save(np.hstack([K02, fr['t0.78'], fr['t0.00']]), 'compare_02_t0.78_t0.00.png')
+    # foliage must not move during the settle; background must not drift
+    st = ndi.binary_erosion(m02, iterations=3) & (plants[..., 3] > 250)
+    dg = np.abs(luma(fr['t0.00']) - luma(fr['t0.78']))[st]; rec('foliage-static-during-settle', dg.mean() < 0.5, mean_abs_luma=round(float(dg.mean()), 3), px=int(st.sum()))
+    far = ~ndi.binary_dilation(S02, iterations=60) & ~ndi.binary_dilation(m02, iterations=6)
+    dd = np.abs(luma(fr['t0.00']) - luma(fr['t0.78']))[far]; rec('background-static-during-settle', dd.mean() < 0.3, mean_abs_luma=round(float(dd.mean()), 3))
+
+    out = dict(milestone='B1', all_pass=all(r['result'] == 'PASS' for r in results), tests=results)
+    (ROOT / 'qa' / 'b1-results.json').write_text(json.dumps(out, indent=1)); print('ALL PASS' if out['all_pass'] else 'SOME FAIL')
+    sys.exit(0 if out['all_pass'] else 1)
+
+if __name__ == '__main__':
+    main()
