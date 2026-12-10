@@ -40,7 +40,7 @@
   {
    "name": "moving-envelope-body-open-no-leaf-pixels",
    "result": "PASS",
-   "leaf_hue_px": 1,
+   "leaf_hue_px": 0,
    "opaque_px": 472600
   },
   {
@@ -53,13 +53,13 @@
    "name": "moving-envelope-body-open-foliage-replaced",
    "result": "PASS",
    "overlap_px": 15848,
-   "still_keyframe_pixels": 521
+   "still_keyframe_pixels": 606
   },
   {
    "name": "moving-front-pocket-foliage-replaced",
    "result": "PASS",
    "overlap_px": 15848,
-   "still_keyframe_pixels": 521
+   "still_keyframe_pixels": 606
   },
   {
    "name": "plants-identical-to-plate-where-opaque",
@@ -124,6 +124,12 @@
    "quad_px": 467828
   },
   {
+   "name": "body-bottom-edge-is-velvet",
+   "result": "PASS",
+   "near_black_frac": 0.0,
+   "px": 4320
+  },
+  {
    "name": "engine-no-page-errors",
    "result": "PASS",
    "errors": []
@@ -152,7 +158,7 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 6.19,
+   "mean_abs_luma": 6.16,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
   },
   {

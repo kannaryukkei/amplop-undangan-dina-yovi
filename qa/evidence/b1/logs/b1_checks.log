@@ -3,10 +3,10 @@ PASS  plate-no-envelope-pixels {'velvet_px': 2338, 'footprint_px': 480591, 'frac
 PASS  plate-no-seal {'seal_disc_detail_plate': 0.351, 'seal_disc_detail_02': 22.355, 'chroma_plate': 72.8, 'chroma_02': 100.4}
 PASS  plate-no-rect-seam {'border_vs_neighbour_laplacian': 0.471}
 PASS  plate-wall-above-envelope-matches-02 {'mean_abs_luma': 0.43, 'p99': 8.0}
-PASS  moving-envelope-body-open-no-leaf-pixels {'leaf_hue_px': 1, 'opaque_px': 472600}
+PASS  moving-envelope-body-open-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 472600}
 PASS  moving-front-pocket-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 319668}
-PASS  moving-envelope-body-open-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 521}
-PASS  moving-front-pocket-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 521}
+PASS  moving-envelope-body-open-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
+PASS  moving-front-pocket-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
 PASS  plants-identical-to-plate-where-opaque {'opaque_px': 68550, 'mismatches': 0}
 PASS  plants-only-foliage {'non_foliage_alpha_px': 0}
 PASS  body-no-interior-alpha-hole {'hole_px': 0}
@@ -19,11 +19,12 @@ PASS  mask-flap-front-convex-no-notch {'notch_px': 0}
 PASS  mask-flap-back-no-islands {'islands': 0}
 PASS  mask-flap-back-convex-no-notch {'notch_px': 0}
 PASS  mask-body-matches-silhouette-quad {'xor_px': 964, 'quad_px': 467828}
+PASS  body-bottom-edge-is-velvet {'near_black_frac': 0.0, 'px': 4320}
 PASS  engine-no-page-errors {'errors': []}
 PASS  plate-only-vs-02-outside-envelope {'mean_abs_luma': 0.03, 'p99': 0.0, 'gains': [1.0, 1.0, 1.0]}
 PASS  plate-only-edge-corr-vs-02 {'edge_corr': 1.0}
 PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.03}
-PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 6.19, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
+PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 6.16, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
 PASS  foliage-static-during-settle {'mean_abs_luma': 0.0, 'px': 66354}
 PASS  background-static-during-settle {'mean_abs_luma': 0.0}
 PASS  card-tail-hidden-below-envelope {'pale_px_by_t': {'2.0': 30, '2.2': 30, '2.4': 30, '2.6': 30}, 'baseline_old_assets': 31}

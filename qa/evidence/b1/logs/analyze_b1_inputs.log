@@ -96,8 +96,8 @@
     646
    ],
    "mode": "RGBA",
-   "bytes": 231178,
-   "sha256": "a985ea4e3b7e3323"
+   "bytes": 230236,
+   "sha256": "aaf6207ad85e75ca"
   },
   "assets/front-pocket.webp": {
    "size": [
@@ -105,8 +105,8 @@
     608
    ],
    "mode": "RGBA",
-   "bytes": 157902,
-   "sha256": "818b482300bc73dc"
+   "bytes": 156802,
+   "sha256": "a36dfec1c700d671"
   },
   "assets/flap-front.webp": {
    "size": [
