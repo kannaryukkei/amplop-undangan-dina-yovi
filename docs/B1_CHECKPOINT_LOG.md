@@ -59,3 +59,8 @@ By eye, the "ALL PASS" frames still had large defects.
 - Commit dec43e9; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48547918362 success.
 
 Remaining issues: see `CONTINUATION.md`.
+
+### Reconciliation before B1-13 (2026-12-10)
+- Docs checkpoint 0de96f6 (status reconciliation, finalize text) had no entry here. Its run
+  https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48548394585 passed (31 checks); bot HEAD 57affb4.
+- Live remote HEAD, `qa/b1-run-status.json` and the Actions API agree. `main` adc7039 and R5 eafd04e unchanged.

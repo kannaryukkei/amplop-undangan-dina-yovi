@@ -3,8 +3,9 @@
 ## Handover (2026-12-10, read this first)
 - Milestone: **B1, implemented but NOT visually approved.** B2 not started.
 - Branch: `b1/scene-static-reconstruction`. Baseline `r5/milestone-a-baseline-audit` @ eafd04e untouched. No PR, no merge.
-- Last verified HEAD before this docs commit: `824b6b0` (bot build of `dec43e9`, run 48547918362, success).
-  A docs commit and its bot build follow it; check `git log` and `qa/b1-run-status.json`.
+- Last verified build HEAD: `57affb445c990866d20e1ece2faeab1e585cc00e` (bot build of `0de96f6`, run
+  https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48548394585, success, 31 checks). Reconciled 2026-12-10
+  with `git ls-remote`, `qa/b1-run-status.json` and the Actions API. A handover cannot name its own commit: confirm with `git log`.
 - Last completed: B1-10 plate blur band, B1-11 bottom edge velvet, B1-12 top velvet lip (`docs/B1_CHECKPOINT_LOG.md`).
 - Tests: all B1 checks in `qa/b1-results.json` and `qa/check_flap_geometry.py` PASS. Frames were inspected by eye.
 
