@@ -92,10 +92,42 @@ def rebuild_card_from_ref07(K07, rep):
                          for x in (0, 5, 20, 100, 220, 300, 335, 380, 420, 500, 580, 650, 669)}
     }
 
+def rebuild_detached_seal(rep):
+    """Extract the gold seal as a clean circular RGBA asset for its tabletop landing pose.
+
+    dz-seal.webp includes the burgundy envelope surface around the medallion, which is correct
+    while attached but becomes an obvious red halo when the seal moves onto the wooden table.
+    Keep the original coin pixels and remove only the surrounding envelope plate.
+    """
+    src = Image.open(AS / 'dz-seal.webp').convert('RGBA')
+    arr = np.asarray(src).copy()
+    h, w = arr.shape[:2]
+    if (w, h) != (141, 141):
+        raise ValueError(f"Unexpected DZ seal source dimensions: {(w, h)}")
+    yy, xx = np.mgrid[0:h, 0:w]
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    radius = min(w, h) * 0.422
+    # One-pixel antialiased edge. The radius follows the outer gold medallion rim,
+    # excluding the burgundy envelope texture baked into the square source.
+    alpha = np.clip(radius + 0.5 - np.hypot(xx - cx, yy - cy), 0, 1)
+    arr[..., 3] = np.round(alpha * 255).astype(np.uint8)
+    save_webp(arr, AS / 'dz-seal-coin.webp', 'RGBA')
+    rep['detached_seal'] = {
+        'source': 'assets/dz-seal.webp',
+        'output': 'assets/dz-seal-coin.webp',
+        'size': [w, h],
+        'matte': 'antialiased circular alpha',
+        'radius_px': round(float(radius), 2),
+        'opaque_px': int((alpha >= .5).sum()),
+        'corner_alpha_max': int(arr[0, 0, 3])
+    }
+
+
 def main():
     rep = {}
     K01, K02, K04, K07 = (load_rgb(REF / f'{k}.webp') for k in ('01', '02', '04', '07'))
     rebuild_card_from_ref07(K07, rep)
+    rebuild_detached_seal(rep)
     s01 = silhouette_quad(K01); s02 = silhouette_quad(K02)
     # 04 body: left/right from 04's own fits, hinge y=812 at top, bottom = 02's bottom line (04's own edge sits ~15px higher; extended below)
     s04 = silhouette_quad(K04, top=812.0, bot_cols=(600, 820))
