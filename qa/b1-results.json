@@ -158,7 +158,7 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 6.1,
+   "mean_abs_luma": 6.0,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
   },
   {
