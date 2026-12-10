@@ -57,7 +57,7 @@ The extraction easing is also not the main cause. At t=2.40 only about 0.5% of t
 ## Smallest proposed correction (not implemented)
 
 1. Build a card-insert/front-pocket matte whose upper opaque boundary is horizontal across the mouth, calibrated to the straight lip in ref05 (approximately y=890 in the 941×1672 scene). Treat the V fold as surface detail, not as a transparent aperture. Use appropriate velvet pixels for the newly opaque region; do not simply expose the existing interior RGB under a changed alpha mask.
-2. Raise the initial card pose by approximately 45–55 px so the card top aligns with ref05 (provisional initial offset around 225 px rather than 280 px). Keep the final offset at 0 so the fully extracted card returns to its existing final position.
+2. Raise the initial card pose by approximately 45–55 px so the card top aligns with ref05 (provisional initial offset around 238 px rather than 280 px). Keep the final offset at 0 so the fully extracted card returns to its existing final position.
 3. Re-capture t=2.40 against ref05, then inspect the next extraction keyframe(s), especially ref06 and the full-reveal pose, before accepting the curve or matte. Do not globally retime `cardExtract` or change the t=0 settle correction.
 
 ## Scope and status
@@ -66,3 +66,19 @@ The extraction easing is also not the main cause. At t=2.40 only about 0.5% of t
 - B1 remains **NOT VISUALLY APPROVED**. This diagnosis resolves the t=2.40 root-cause question but does not approve the visual.
 - B2 remains out of scope.
 - Do not implement the proposed correction until the owner authorizes a separate code/asset change.
+
+
+## Calibration update — baseline crop measured at full-resolution centerline (2026-12-11)
+
+The earlier 225 px card-offset proposal was provisional. A direct centerline inspection of the 941×1672 comparison at scene x=465 gives:
+- Ref05 cream-card pixels: y=802..887 (86 detected pixels).
+- Baseline engine t=2.40: y=844..1156 (313 detected pixels).
+- The measured card-top displacement is 42 px downward in the baseline render.
+- The reference pocket lip at the centerline is y≈890; the card must be occluded immediately below that lip.
+
+The implementation is therefore calibrated to:
+- horizontal front-pocket alpha lip at **y=890**;
+- card initial offset **238 px** (42 px less than the previous 280 px);
+- final card offset remains 0 px.
+
+Two regression checks now guard the new geometry and the rendered exposure: `front-pocket-horizontal-mouth-matches-05` and `card-exposure-centerline-matches-05`. The latter compares the detected card bounds and pixel count in the actual engine render at t=2.40 against ref05. Captures at t=2.40, t=6.38 and t=7.15 are included for visual review.

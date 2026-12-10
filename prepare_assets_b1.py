@@ -179,8 +179,10 @@ def main():
 
     # ---------------- front-pocket ----------------
     px, py, pw, ph = 75, 850, 792, 608
+    # The front pocket retains the card beneath the shallow horizontal lip in ref05.
+    # Keep the V-shaped fold as RGB/surface detail from K04c; it is not a transparent opening.
     V = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(V, [np.round(np.array([(80, 850), (466, 1158), (852, 850), (900, 850), (900, 1500), (60, 1500)], float) * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
+    cv2.fillPoly(V, [np.round(np.array([(80, 890), (852, 890), (900, 850), (900, 1500), (60, 1500)], float) * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
     pa_ = (V.astype(np.float32) / 255) * Sa
     pocket = np.dstack([body_rgb, np.round(pa_ * 255).astype(np.uint8)])[py:py + ph, px:px + pw]
     save_webp(pocket, AS / 'front-pocket.webp', 'RGBA')

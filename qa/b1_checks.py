@@ -40,13 +40,14 @@ def render_frames():
         b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
-        for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9), ('plate_only', 'plate_only')):
+        for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9),
+                       ('t2.40', 2.4), ('t6.38', 6.38), ('t7.15', 7.15), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
         b.close()
     srv.shutdown(); return frames, errs
 
 def main():
-    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp')
+    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp')
     gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
@@ -98,6 +99,17 @@ def main():
         o = L[..., 3] > 200; return int((ndi.binary_fill_holes(o) & ~o).sum())
     rec('body-no-interior-alpha-hole', holes(body) == 0, hole_px=holes(body))
     rec('pocket-no-interior-alpha-hole', holes(pocket) == 0, hole_px=holes(pocket))
+    # The ref05 card-retaining lip is horizontal. Measure the first opaque pocket row across its inner span.
+    mouth_rows = []
+    for x in range(55, 746, 10):  # pocket-local x; maps to scene x=130..821
+        rows = np.flatnonzero(pocket[:, x, 3] >= 250)
+        if len(rows): mouth_rows.append(int(rows[0] + 850))
+    mouth_median = float(np.median(mouth_rows)) if mouth_rows else None
+    mouth_p95 = float(np.percentile(np.abs(np.asarray(mouth_rows) - 890), 95)) if mouth_rows else None
+    rec('front-pocket-horizontal-mouth-matches-05',
+        len(mouth_rows) >= 60 and abs(mouth_median - 890) <= 1 and mouth_p95 <= 2,
+        samples=len(mouth_rows), median_y=round(mouth_median, 2) if mouth_median is not None else None,
+        p95_abs_error_px=round(mouth_p95, 2) if mouth_p95 is not None else None)
     for n, L in (('envelope-body-open', body), ('front-pocket', pocket), ('flap-front', rgba('flap-front')), ('flap-back', rgba('flap-back'))):
         o = (L[..., 3] >= 250).astype(np.uint8)            # silhouette = opaque part only (soft contact shadow is not silhouette)
         lab, k = ndi.label(o); sizes = ndi.sum(o, lab, range(1, k + 1)) if k else []
@@ -123,6 +135,24 @@ def main():
     # ---- 4 real engine renders + reference comparison
     fr, errs = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
+    # Match the exposed card strip at the centerline of ref05, not the old V-shaped reveal.
+    def card_column_bounds(image, x=465):
+        col = image[760:1001, x].astype(np.int16)
+        cream = (col[:, 0] > 150) & (col[:, 1] > 125) & (col[:, 2] > 90) & ((col[:, 1] - col[:, 2]) > 10)
+        ys = np.flatnonzero(cream)
+        if not len(ys): return None
+        return [int(760 + ys[0]), int(760 + ys[-1]), int(len(ys))]
+    ref_card = card_column_bounds(K05)
+    got_card = card_column_bounds(fr['t2.40'])
+    if ref_card and got_card:
+        start_err = abs(got_card[0] - ref_card[0]); end_err = abs(got_card[1] - ref_card[1])
+        count_ratio = got_card[2] / max(1, ref_card[2])
+        rec('card-exposure-centerline-matches-05',
+            start_err <= 6 and end_err <= 6 and 0.80 <= count_ratio <= 1.20,
+            ref_bounds_y_count=ref_card, engine_bounds_y_count=got_card,
+            start_error_px=start_err, end_error_px=end_err, pixel_count_ratio=round(count_ratio, 3))
+    else:
+        rec('card-exposure-centerline-matches-05', False, ref_bounds=ref_card, engine_bounds=got_card)
 
     # Initial closed pose must register to ref01, not merely look plausible by eye.
     q_ref01 = np.asarray(gen['quad01'], dtype=np.float32)
