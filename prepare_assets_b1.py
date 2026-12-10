@@ -55,8 +55,11 @@ def main():
     # 04 body: left/right from 04's own fits, hinge y=812 at top, bottom = 02's bottom line (04's own edge sits ~15px higher; extended below)
     s04 = silhouette_quad(K04, top=812.0, bot_cols=(600, 820))
     ln = s04['lines']; b02 = s02['lines']['bottom']
-    quad04 = [G._intersect(ln['left'], (0.0, 812.0)), G._intersect(ln['right'], (0.0, 812.0)),
-              G._intersect(ln['right'], b02), G._intersect(ln['left'], b02)]
+    # right edge: 04's own right line sits 2-3 px right of 02's (measured, same method), and 02 is the settled frame the moving layers
+    # must reproduce, so take 02's right line (as the bottom already does). The left edge keeps 04's fit.
+    r02 = s02['lines']['right']
+    quad04 = [G._intersect(ln['left'], (0.0, 812.0)), G._intersect(r02, (0.0, 812.0)),
+              G._intersect(r02, b02), G._intersect(ln['left'], b02)]
     rep['quad01'] = [[round(x, 1), round(y, 1)] for x, y in s01['quad']]
     rep['quad02'] = [[round(x, 1), round(y, 1)] for x, y in s02['quad']]
     rep['quad04_body'] = [[round(x, 1), round(y, 1)] for x, y in quad04]
@@ -157,7 +160,7 @@ def main():
     Image.fromarray(K04c).save(DBG / 'k04_clean.png')
 
     # ---------------- envelope-body-open ----------------
-    bx, by, bw, bh = 75, 812, 783, 646
+    bx, by, bw, bh = 75, 812, 792, 646
     Sa = quad_mask(quad04)
     # contact shadow below the silhouette bottom: black with alpha from 02 vs mirrored clean table
     bot_line = b02; shadow = np.zeros((H, W), np.float32)
@@ -175,7 +178,7 @@ def main():
     save_webp(body, AS / 'envelope-body-open.webp', 'RGBA')
 
     # ---------------- front-pocket ----------------
-    px, py, pw, ph = 75, 850, 783, 608
+    px, py, pw, ph = 75, 850, 792, 608
     V = np.zeros((H, W), np.uint8)
     cv2.fillPoly(V, [np.round(np.array([(80, 850), (466, 1158), (852, 850), (900, 850), (900, 1500), (60, 1500)], float) * 16).astype(np.int32)], 255, lineType=cv2.LINE_AA, shift=4)
     pa_ = (V.astype(np.float32) / 255) * Sa
