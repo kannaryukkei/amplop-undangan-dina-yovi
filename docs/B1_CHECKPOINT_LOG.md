@@ -230,3 +230,18 @@ Owner explicitly authorized this isolated correction with “ACC, GAS”. Scope 
 - **Proposed minimum correction (not implemented):** replace the V-shaped top alpha boundary with a horizontal card-retaining lip around y=890, keeping the V crease as surface detail; raise only the initial card pose by about 45–55 px (provisional start offset ~225 rather than 280) while preserving the final offset of 0. Validate t=2.40 and later extraction poses against ref06/full reveal before accepting.
 - **Disposition:** root cause identified; **IMPLEMENTATION NOT AUTHORIZED**. B1 remains NOT VISUALLY APPROVED. B2 and the t=0 correction remain out of scope.
 - Detailed evidence and calculations: `docs/B1_T2_40_CARD_DIAGNOSIS.md`.
+
+
+### B1-16 / Task 7 implementation: dynamic pocket mouth + card-pose calibration (2026-12-11)
+
+- **Scope:** completed Task 7 implementation on `b1/scene-static-reconstruction`; no production files, `main`, or R5 baseline changes.
+- **Iteration 1** (`a872a143`): horizontal alpha lip at y=890 and initial card offset 238 px fixed ref05 but flattened the pocket mouth at later reveal poses. Visual review identified the later-pose mismatch, so this implementation was superseded.
+- **Iteration 2** (`37033c81`): the generator now stores the full front-pocket silhouette alpha. `src/engine.js` applies a time-varying pocket clip: original V before reveal, horizontal at t=2.40 (ref05), shallow center dip at t=6.38 (ref06), and original V at t=7.15 (ref07). Card offset is staged 238 px initially, 116 px at t=6.38, and 0 px at t=7.15.
+- **QA refinement** (`63b517d1`): card-column detection ignores isolated cream/background flecks smaller than 10 px so edge guards measure the connected physical card, not stray pixels.
+- **Regression checks:** added pocket source coverage and actual-render centerline comparisons for refs 05, 06, and 07. Final results:
+  - ref05: reference y=802–884; engine y=803–889; top/bottom error 1/5 px; visible pixel-count ratio 1.155 — PASS.
+  - ref06: reference y=676–936; engine y=676–935; error 0/1 px; ratio 1.056 — PASS.
+  - ref07: reference y=563–1162; engine y=560–1157; error 3/5 px; ratio 0.996 — PASS.
+- **Project pipeline:** [Actions run 48611928898](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48611928898) SUCCESS; **39/39 B1 checks PASS**. Source built: `63b517d151b541177d1c0d5930082bd9b90dc6d4`. Generated-assets/evidence commit: `76026d291fcdbecc70be7258897611ac622f5903`.
+- **Visual evidence:** [run 48610528360](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48610528360), artifact `16435472455`, contains full/crop comparisons at t=2.40, 6.38 and 7.15 against refs 05, 06 and 07. [QA artifact](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48611928898) ID `16437551067` contains regenerated assets and B1 render frames.
+- **Disposition:** Task 7 implementation and numeric QA are complete. The ref05/ref06/ref07 card-exposure mismatch is corrected within the measured centerline tolerances. This is **not an overall B1 visual approval**. The pale cream strips around the card seen near t=7.2/10.8 remain listed as a separate open visual defect, along with other B1 issues. B2 remains out of scope.
