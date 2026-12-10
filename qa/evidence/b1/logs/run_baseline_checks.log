@@ -16,7 +16,7 @@
     },
     {
       "name": "object-only-settle",
-      "result": "PASS"
+      "result": "FAIL"
     },
     {
       "name": "reduced-motion",
@@ -55,7 +55,7 @@
   "playback": {
     "file": "qa/R5-baseline-playback.mp4",
     "capture": "Canvas captureStream + MediaRecorder",
-    "bytes": 1416310
+    "bytes": 1343371
   },
   "invariants": {
     "card": [
@@ -72,9 +72,9 @@
       1
     ],
     "objectAngle": [
-      -0.06283185307179587,
-      0
+      null,
+      null
     ]
   },
-  "all_pass": true
+  "all_pass": false
 }
