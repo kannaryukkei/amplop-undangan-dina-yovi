@@ -181,3 +181,39 @@ Scope was limited to explaining the t=0 mismatch. No source, asset, test, workfl
 - Task 5 is **complete as diagnosis only**. No code or asset fix has been attempted. B1 remains **NOT VISUALLY APPROVED**.
 
 **Next action:** owner review/authorization for a narrowly scoped t=0 pose correction. If authorized, implement only the initial body/pocket group perspective transform and independently align the attached seal; preserve the t=0.78 settled pose and all later timeline behavior. Add a regression comparison against ref01 and inspect the same t=0 crops. Keep the t=2.40 card-exposure mismatch and all B2 work separate.
+
+
+### B1 Task 6: initial closed-pose correction and verification (2026-12-10) — IMPLEMENTED / CHECKS PASS
+
+Owner explicitly authorized this isolated correction with “ACC, GAS”. Scope was limited to the initial closed pose and the attached seal during the settle interval. The separate t=2.40 card-exposure mismatch and B2 remain out of scope.
+
+**Implementation**
+- `1670cc6`: replaced the rotation-only initial pose with a perspective-capable transform for the closed-envelope composite. The transform maps the initial envelope quad toward ref01 and interpolates to the original identity/settled geometry by t=0.78.
+- `ce22759`: removed hairline triangle seams from the projective mesh with a small destination-clip overlap. Geometry and timing were not changed by this seam fix.
+- `c11697c`: calibrated the source quad against the actual rendered contour rather than relying only on the generator's body quad; independently adjusted the attached seal mapping.
+- `2f9f26e`: added regression checks for initial envelope registration and seal registration in `qa/b1_checks.py`.
+- The transition composite is generated from the closed envelope layers during preload. The transformed rendering is used only while the settle value is below 1; at the settled state, the original layered renderer resumes. Flap opening, card extraction, and the seal peel/fall timeline remain on their existing paths.
+
+**Automated verification**
+- Run [48590374750](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590374750): SUCCESS.
+- Run [48590386516](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590386516): SUCCESS; this later run built the source containing both the geometry calibration and the regression-test commit.
+- Latest result: **35/35 B1 checks PASS**, project pipeline PASS; see `docs/B1_RESULTS.md` and `qa/b1-results.json`.
+- `initial-envelope-pose-matches-01`: max absolute corner-coordinate deviation from ref01 = **0.49 px** (tolerance 3.5 px).
+- `initial-seal-matches-01`: seal center error = **0.21 px**; visible gold-area ratio = **1.029** (allowed 0.88–1.12).
+- Existing settled-pose / right-edge, static-background, foliage, mask, flap, and card-tail guards remain PASS.
+
+**Direct visual inspection**
+- Latest artifact: `b1-evidence-48590386516`, ID `16424553870`, 13.45 MB, expires 2027-01-09. It was downloaded and extracted.
+- Opened `engine_t0.00.png`, `engine_t0.45.png`, and `engine_t0.78.png` from the real 941×1672 engine render.
+- t=0.00: initial envelope perspective and seal now visually align with ref01; prior right/bottom-right shortfall is no longer visible at the inspected scale.
+- Mesh seam artefacts seen in the first implementation were removed by the seam-fix commit; no grid/hairline pattern is visible in the final frame.
+- t=0.45: intermediate pose remains coherent while settling.
+- t=0.78: returns to the original settled pose; existing settled-pose checks against ref02 remain PASS.
+- This is a direct visual inspection of the three listed frames plus automated registration evidence. It is not an overall B1 visual acceptance.
+
+**Disposition**
+- Initial-pose subtask: **IMPLEMENTED; AUTOMATED CHECKS PASS; VISUALLY REVIEWED**.
+- Overall B1: still **NOT VISUALLY APPROVED** because the t=2.40 card-exposure/front-pocket mismatch vs ref05 and other separate review items remain open.
+- No changes were made to `main`, `r5/milestone-a-baseline-audit`, or the production invitation repository. No PR or merge was created.
+
+**Next single task:** diagnose the t=2.40 card-exposure/front-pocket mismatch against ref05 only. Do not assume its root cause or edit code until separately authorized.
