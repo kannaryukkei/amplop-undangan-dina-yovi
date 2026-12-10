@@ -3,7 +3,7 @@
 **Date:** 2026-12-11  
 **Repository:** `kannaryukkei/amplop-undangan-dina-yovi`  
 **Branch:** `b1/scene-static-reconstruction`  
-**Disposition:** Diagnosis complete; implementation NOT authorized by this checkpoint.
+**Disposition:** Diagnosis and implementation complete; Task 7 regression suite passes 39/39. Overall B1 visual acceptance remains pending.
 
 ## Question
 
@@ -54,7 +54,7 @@ At t=2.40 the flap is already mostly open (`flap=0.892`, angle approximately `16
 
 The extraction easing is also not the main cause. At t=2.40 only about 0.5% of the offset interpolation has elapsed, but accelerating the timeline would not remove the V-shaped opening and could make the reveal even larger.
 
-## Smallest proposed correction (not implemented)
+## Initial proposal (superseded by the implementation record below)
 
 1. Build a card-insert/front-pocket matte whose upper opaque boundary is horizontal across the mouth, calibrated to the straight lip in ref05 (approximately y=890 in the 941×1672 scene). Treat the V fold as surface detail, not as a transparent aperture. Use appropriate velvet pixels for the newly opaque region; do not simply expose the existing interior RGB under a changed alpha mask.
 2. Raise the initial card pose by approximately 45–55 px so the card top aligns with ref05 (provisional initial offset around 238 px rather than 280 px). Keep the final offset at 0 so the fully extracted card returns to its existing final position.
@@ -62,8 +62,8 @@ The extraction easing is also not the main cause. At t=2.40 only about 0.5% of t
 
 ## Scope and status
 
-- This checkpoint is diagnosis and documentation only. No source file, asset, timeline, or QA behavior was changed for this task.
-- B1 remains **NOT VISUALLY APPROVED**. This diagnosis resolves the t=2.40 root-cause question but does not approve the visual.
+- This was the initial diagnosis checkpoint; implementation was subsequently authorized and completed in the same isolated B1 branch.
+- B1 remains **NOT VISUALLY APPROVED** overall. Automated PASS is supporting evidence only.
 - B2 remains out of scope.
 - Do not implement the proposed correction until the owner authorizes a separate code/asset change.
 
@@ -93,3 +93,28 @@ The first horizontal-only alpha mask passed the ref05 card-exposure regression b
 - Card offset is staged separately: 238 px initially, 116 px at t=6.38, and 0 px at t=7.15. The final extracted card position is unchanged.
 
 Regression tests now compare centerline card bounds and visible area directly to ref05, ref06, and ref07. The visual-review comparison for t=7.15 must use ref07.
+
+
+## Final implementation and verification (2026-12-11)
+
+Task 7 is implemented. The first horizontal-only mask iteration was replaced after later-frame review showed that the pocket mouth must morph back toward a V as the card is extracted.
+
+- `prepare_assets_b1.py`: `front-pocket.webp` source alpha now carries the full envelope silhouette, allowing the mouth boundary to be controlled by the renderer instead of baking one fixed opening into the asset.
+- `src/engine.js`: `_pocketLip(t)` and `_drawPocket(ctx,t)` animate the pocket boundary through the key poses: original V before reveal; horizontal lip at t=2.40; shallow center dip at t=6.38; V at t=7.15.
+- Card vertical offset is staged: 238 px initially, 116 px at t=6.38, 0 px at t=7.15. The final extracted card remains at its original final location.
+- `qa/b1_checks.py`: source-alpha guard plus actual-render centerline comparison for 05/06/07. The detector filters isolated color flecks smaller than 10 pixels.
+
+**Final regression metrics (39 B1 checks total):**
+
+| Reference | Reference card bounds | Engine card bounds | Top / bottom error | Pixel-count ratio | Result |
+|---|---:|---:|---:|---:|---|
+| ref05 / t=2.40 | y=802–884 | y=803–889 | 1 / 5 px | 1.155 | PASS |
+| ref06 / t=6.38 | y=676–936 | y=676–935 | 0 / 1 px | 1.056 | PASS |
+| ref07 / t=7.15 | y=563–1162 | y=560–1157 | 3 / 5 px | 0.996 | PASS |
+
+- Build and full project pipeline: [Actions run 48611928898](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48611928898) — **SUCCESS**, 39/39 checks.
+- Visual comparison: [Actions run 48610528360](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48610528360), artifact ID `16435472455`. Includes ref05/ref06/ref07 comparisons at t=2.40, 6.38 and 7.15.
+- Generated evidence and assets: [Actions run 48611928898](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48611928898), artifact ID `16437551067`.
+- Implementation commit `37033c81`; QA refinement commit `63b517d1`; generated-asset commit `76026d29`.
+
+**Remaining visual note:** pale cream strips beside the card remain visible near t=7.15 and are tracked separately in `docs/B1_RESULTS.md` (deferred defect). Task 7 has corrected measured card exposure across the three compared poses; it does not approve B1 as a whole.
