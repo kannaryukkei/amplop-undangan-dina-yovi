@@ -129,3 +129,30 @@ Docs-only checkpoint. No source, assets, engine geometry, finalizer or generated
 **Recommendation: CORRECTION REQUIRED (provisional, inspection incomplete). ACCEPT VISUALS is not supported by the evidence.** B1 remains **NOT VISUALLY APPROVED**; owner has not accepted anything.
 
 **Next task (4b):** obtain the exact artifact (or commit small, viewable full-res crops plus t=1.9 and t=2.4 frames) and finish the inspection; confirm or reject the t=0 right-edge shortfall with a full-resolution crop before any fix is scoped.
+
+
+### B1 Task 4b: full-resolution visual evidence captured and inspected (2026-12-10) — CORRECTION REQUIRED
+
+This addendum supersedes the earlier Task 4 note above where it says the capture artifact could not be downloaded, t=1.9/t=2.4 were unavailable, or no crops could be inspected. Those statements accurately describe the earlier partial session only; Task 4b resolved the evidence-access blocker.
+
+**Evidence provenance**
+- Temporary read-only capture workflow: commit `c42bb5f5f9b8a22c681f571841eddb58f5116e90`, `.github/workflows/b1-visual-review.yml`.
+- GitHub Actions run [48581181071](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48581181071): **SUCCESS**. Capture job and upload steps completed.
+- Artifact: `b1-visual-review-48581181071`, ID `16423130536`, 10.9 MB; available until 2027-01-09.
+- Artifact manifest identifies source commit `c42bb5f` and method: real engine rendered to a 941×1672 canvas via `canvas.toDataURL`, the same engine/canvas basis used by `qa/b1_checks.py`. It contains four full frames (t=0.00, 0.78, 1.90, 2.40) and twelve comparison/full-frame crops.
+- The ZIP was downloaded and extracted. The frames and all comparison crops listed in the manifest were opened and visually inspected. This review is direct visual inspection, not an inference from numeric QA.
+- No source, asset, engine, test, finalizer, or generated report was changed in this task.
+
+**Findings**
+- **t=0.00 vs reference 01 — CORRECTION REQUIRED.** Full frame and dedicated right-edge, bottom-right-corner and seal comparisons show visible registration differences. The envelope's initial pose/tilt and right/bottom-right boundary do not line up with reference 01; the seal is also slightly displaced. This is a visual finding, not a measured pixel-offset claim. The settled-pose right-edge test does not cover this initial pose.
+- **t=0.78 vs reference 02 — broadly aligned.** Main envelope silhouette and right edge look close at the inspected scale. Dedicated contact-shadow crops show a remaining difference in shadow appearance/softness; do not mark the shadow accepted.
+- **t=1.90 — FRAME INSPECTED, NO MATCHED-KEYFRAME VERDICT.** The render and flap-region crop were opened. Reference 03 is not established as a time-matched comparison for t=1.90, so this inspection does not prove a defect or acceptance at that timestamp.
+- **t=2.40 vs reference 05 — VISIBLE COMPOSITION MISMATCH.** The current render exposes substantially more of the invitation card than reference 05. The card/envelope/front-pocket boundary relationship also differs. This is a visual discrepancy; its root cause (timeline, transforms, draw order, clipping, or layer geometry) has **not** been diagnosed. Do not change code based on an assumed cause.
+- The previous concerns about the faint upper-right wall trace and interior shading are not cleared by this evidence set; they remain owner-review items.
+
+**Disposition**
+- Overall recommendation: **CORRECTION REQUIRED**.
+- B1 remains **NOT VISUALLY APPROVED**. Owner acceptance has not been given.
+- Do not begin B2. The doubled crease steps remain B2/out of scope.
+- **Next single task: diagnosis only for the t=0 initial-pose mismatch.** Trace reference-01 registration, initial object transform/tilt, envelope silhouette boundaries and seal placement. Report the exact responsible parameters/layers and a proposed minimal fix, but do not edit source/assets until the owner authorizes the fix.
+- After that diagnosis is reviewed, separately diagnose the t=2.40 card-exposure/front-pocket mismatch. Do not combine both fixes into one task.
