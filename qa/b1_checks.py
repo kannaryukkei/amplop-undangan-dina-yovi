@@ -132,6 +132,16 @@ def main():
     far = ~ndi.binary_dilation(S02, iterations=60) & ~ndi.binary_dilation(m02, iterations=6)
     dd = np.abs(luma(fr['t0.00']) - luma(fr['t0.78']))[far]; rec('background-static-during-settle', dd.mean() < 0.3, mean_abs_luma=round(float(dd.mean()), 3))
 
+    # card tail: the card box ends ~22px below the true envelope bottom (y=1417); it must never show below the envelope while it is inside
+    srv2, base2 = serve(); tails = {}
+    with sync_playwright() as pw:
+        b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1); p.goto(base2 + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
+        for tt in (2.0, 2.2, 2.4, 2.6):
+            u = p.evaluate(PAGE_JS, tt); a_ = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB'))
+            tails[str(tt)] = int((a_[1422:1445, 140:780].astype(int).mean(-1) > 170).sum())
+        b.close()
+    srv2.shutdown(); rec('card-tail-hidden-below-envelope', max(tails.values()) < 150, pale_px_by_t=tails, baseline_old_assets=31)
+
     out = dict(milestone='B1', all_pass=all(r['result'] == 'PASS' for r in results), tests=results)
     (ROOT / 'qa' / 'b1-results.json').write_text(json.dumps(out, indent=1)); print('ALL PASS' if out['all_pass'] else 'SOME FAIL')
     sys.exit(0 if out['all_pass'] else 1)
