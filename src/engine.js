@@ -33,6 +33,15 @@ function projectHomography(m,x,y){
  const z=m[6]*x+m[7]*y+m[8];
  return{x:(m[0]*x+m[1]*y+m[2])/z,y:(m[3]*x+m[4]*y+m[5])/z};
 }
+function drawMeshTriangle(ctx,img,src,dst){
+ const m=affine(src[0],src[1],src[2],dst[0],dst[1],dst[2]);if(!m)return;
+ // Expand the destination clip slightly so adjacent antialiased triangles overlap.
+ // Their projective mapping is continuous at shared edges; the bleed removes hairline seams.
+ const cx=(dst[0].x+dst[1].x+dst[2].x)/3,cy=(dst[0].y+dst[1].y+dst[2].y)/3,bleed=0.9;
+ const expanded=dst.map(p=>{const dx=p.x-cx,dy=p.y-cy,len=Math.hypot(dx,dy)||1;return{x:p.x+dx/len*bleed,y:p.y+dy/len*bleed};});
+ ctx.save();ctx.beginPath();ctx.moveTo(expanded[0].x,expanded[0].y);ctx.lineTo(expanded[1].x,expanded[1].y);ctx.lineTo(expanded[2].x,expanded[2].y);ctx.closePath();ctx.clip();
+ ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);ctx.drawImage(img,0,0);ctx.restore();
+}
 function drawPerspectiveMesh(ctx,img,m){
  const x0=32,y0=770,x1=910,y1=1518,cols=12,rows=12,src=[],dst=[];
  for(let j=0;j<=rows;j++){
@@ -42,7 +51,7 @@ function drawPerspectiveMesh(ctx,img,m){
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   const a=src[j][i],b=src[j][i+1],c=src[j+1][i+1],d=src[j+1][i];
   const A=dst[j][i],B=dst[j][i+1],C=dst[j+1][i+1],D=dst[j+1][i];
-  drawTriangle(ctx,img,[a,b,c],[A,B,C]);drawTriangle(ctx,img,[a,c,d],[A,C,D]);
+  drawMeshTriangle(ctx,img,[a,b,c],[A,B,C]);drawMeshTriangle(ctx,img,[a,c,d],[A,C,D]);
  }
 }
 class DZEnvelopeEngine{
