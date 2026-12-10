@@ -71,7 +71,7 @@ _sealPose(t){
   const motion=this.sample(at),tip=this._flapPoint(CX,motion.flapAngle),u=easeOut(segment(at,.78,TIMELINE.sealPeel[0]));
   return{x:tip.x+lerp(4,6,u),y:tip.y+lerp(-9,-2,u),rot:0,sx:lerp(1,1.15,u),sy:lerp(1,1.15,u),shadow:0,attached:true};
  };
- const release=attach(TIMELINE.sealPeel[0]),land={x:465,y:1486};
+ const release=attach(TIMELINE.sealPeel[0]),land={x:474,y:1401};
  if(t<=TIMELINE.sealPeel[0])return attach(t);
  if(t<TIMELINE.sealPeel[1]){
   const u=easeOut(segment(t,...TIMELINE.sealPeel));
@@ -83,8 +83,8 @@ _sealPose(t){
   x:bezier(start.x,480,478,land.x),
   y:bezier(start.y,start.y+55,land.y-65,land.y),
   rot:lerp(0,.015,u),
-  sx:lerp(1.15,1.08,u),
-  sy:lerp(1.15,1.08,u),
+  sx:lerp(1.15,1.02,u),
+  sy:lerp(1.15,1.02,u),
   shadow:lerp(.12,.35,easeOut(u)),
   attached:false
  };
