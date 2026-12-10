@@ -12,7 +12,7 @@
 
 <!-- B1-AUTO-BEGIN -->
 ## B1 status: IMPLEMENTED, all 27 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48478461343 (source `05a791d9136dec8969cfe98a9a259dcf641dd4a9`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48479393893 (source `f395b8ee811304387004c164c171e0f7c258133f`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
 - Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
 - Remaining defects: see `docs/B1_RESULTS.md`.
