@@ -13,14 +13,16 @@
 - Disposition: **CORRECTION REQUIRED; B1 NOT VISUALLY APPROVED.** Do not state ACCEPT VISUALS. Owner acceptance has not been given. Doubled crease steps stay in B2.
 - No source/assets/engine changes were made during Task 4b. The earlier Task 4 partial note below in the checkpoint log is superseded by the later Task 4b addendum for artifact availability and visual findings.
 
-## Exact next task — ONE TASK ONLY
-**Task 5: diagnose the t=0 initial-pose mismatch; diagnosis only.**
-1. Inspect the reference-01 registration and the initial envelope object transform/tilt, body silhouette/right and bottom-right boundary, and seal transform/placement.
-2. Identify which parameter or layer causes each visible mismatch; distinguish a single transform issue from independent silhouette/seal offsets.
-3. Propose a minimal correction and a verification method.
-4. **Do not edit source, assets, generated reports or tests in this task.** Do not fix the t=2.40 card/front-pocket mismatch yet; diagnose it as a separate later task.
-5. Before starting, re-read this handover and `docs/B1_CHECKPOINT_LOG.md`, inspect live branch HEAD and keep all work on `b1/scene-static-reconstruction`. Commit and push only a docs-only diagnosis if a checkpoint is warranted, then stop for owner review.
+## Exact next task — OWNER REVIEW REQUIRED
+**Task 5 diagnosis is complete; no source changes were made.** Read the new Task 5 section in `docs/B1_CHECKPOINT_LOG.md`.
 
+Recommended narrowly scoped implementation, pending owner authorization:
+- Replace the t=0 rotation-only pose with a perspective-capable transform that maps the body/pocket silhouette toward ref01 and interpolates smoothly to the existing settled geometry at t=0.78.
+- Calibrate the seal anchor independently; do not assume it is fixed by the body warp.
+- Preserve the existing settled pose, seal peel/fall timing, flap opening, card extraction, and all later timeline states.
+- Add a t=0 comparison/regression check and visually inspect the same reference-01 crops.
+
+**Do not implement this correction until the owner explicitly authorizes source/asset changes.** Once authorized, keep it isolated to the initial-pose task. The t=2.40 card-exposure/front-pocket mismatch is a separate later task; B2 remains out of scope.
 <!-- B1-AUTO-BEGIN -->
 ## B1 status: IMPLEMENTED, all 33 B1 checks and the project pipeline PASS (auto-generated)
 - Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48584552181 (source `b43a9a514981eb17805341308b7286b0aec1d2ba`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
