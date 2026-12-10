@@ -3,16 +3,14 @@
 ## Handover (2026-12-10, read this first)
 - Milestone: **B1, implemented but NOT visually approved.** B2 not started.
 - Branch: `b1/scene-static-reconstruction`. Baseline `r5/milestone-a-baseline-audit` @ eafd04e untouched. No PR, no merge.
-- Last verified build HEAD: `57affb445c990866d20e1ece2faeab1e585cc00e` (bot build of `0de96f6`, run
-  https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48548394585, success, 31 checks). Reconciled 2026-12-10
-  with `git ls-remote`, `qa/b1-run-status.json` and the Actions API. A handover cannot name its own commit: confirm with `git log`.
-- Last completed: B1-10 plate blur band, B1-11 bottom edge velvet, B1-12 top velvet lip (`docs/B1_CHECKPOINT_LOG.md`).
+- Last verified build HEAD: `3f49f81` (bot build of `487ad04`, run
+  https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48550251269, success). Confirm with `git log`.
+- Last completed: B1-10..B1-13 (`docs/B1_CHECKPOINT_LOG.md`). Doubled crease steps are classified **B2**.
 - Tests: all B1 checks in `qa/b1-results.json` and `qa/check_flap_geometry.py` PASS. Frames were inspected by eye.
 
 ### Exact next task
-B1-13: remove the dark stray triangle at the two top corners. `inner-mouth.webp` is drawn at x 75..858 (`src/engine.js`),
-wider than the envelope silhouette (left edge x~84). Clip that draw to the silhouette (do not move the hinge), add a check,
-compare t=0, 0.78, 1.9, 2.4 against 02/04. Then look at the doubled crease steps from `flap-front.webp` (may belong to B2).
+B1-14: right edge stops short of 02. `prepare_assets_b1.py` crops body/pocket to width 783 (x<858) although its own silhouette
+quad reaches x~864. Widen the crop and `BOX.body.w` / `BOX.pocket.w` together; do not move the inner mouth, flap or hinge.
 
 ### Known defects
 See "Remaining defects" in `docs/B1_RESULTS.md` (B1 items first, then items deferred to B2).

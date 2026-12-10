@@ -64,3 +64,14 @@ Remaining issues: see `CONTINUATION.md`.
 - Docs checkpoint 0de96f6 (status reconciliation, finalize text) had no entry here. Its run
   https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48548394585 passed (31 checks); bot HEAD 57affb4.
 - Live remote HEAD, `qa/b1-run-status.json` and the Actions API agree. `main` adc7039 and R5 eafd04e unchanged.
+
+### B1-13: stray dark triangles at both top corners (2026-12-10)
+- Problem: `inner-mouth.webp` drawn x 75..858; closed outline at the hinge is x~84..854.
+- Files: `src/engine.js`, `qa/b1_checks.py`, `qa/b1_finalize.py`
+- Fix: clip that draw to the closed outline (`MOUTH_CLIP`). First attempt (rect 82..858) left a 3-4 px nub on the right and was
+  rejected by eye. Hinge and timeline unchanged.
+- Tests: new `inner-mouth-inside-silhouette` (original 36 px FAIL, rect attempt 10 px FAIL, final 0); suite + flap geometry PASS.
+- Visual: t=0, 0.78, 1.9, 2.4 against refs 01, 02, 03, 04; triangles gone at both corners.
+- Doubled crease steps: **B2**. The straight flap triangle does not reach the pocket V; below it show the inner mouth and the
+  open-pose fold lines baked into the body layer from 04. Isolated layer renders confirm it.
+- Commit 487ad04; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48550251269 success; bot HEAD 3f49f81.
