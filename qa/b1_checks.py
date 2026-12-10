@@ -340,6 +340,20 @@ def main():
         'note': 'Diagnostic only; no motion thresholds are gating. Gold HSV segmentation is applied identically to references and engine renders.'
     }
 
+    ref03_stats = reference_motion['ref03']
+    engine19_stats = engine_motion['t1.90']['pixels']
+    seal19_delta = [engine19_stats['center'][i] - ref03_stats['center'][i] for i in (0, 1)]
+    seal19_size_delta = [engine19_stats['bbox'][i + 2] - ref03_stats['bbox'][i + 2] for i in (0, 1)]
+    seal19_center_error = float(np.hypot(*seal19_delta))
+    seal19_size_error = max(abs(v) for v in seal19_size_delta)
+    rec('seal-attached-pose-matches-ref03',
+        bool(poses['t1.90']['attached']) and seal19_center_error <= 3.0 and seal19_size_error <= 5,
+        center_delta_px=[round(v, 2) for v in seal19_delta],
+        size_delta_px=seal19_size_delta,
+        center_error_px=round(seal19_center_error, 2),
+        max_size_error_px=seal19_size_error,
+        reference_bbox=ref03_stats['bbox'], engine_bbox=engine19_stats['bbox'])
+
     landing_pixels = seal_motion_stats(fr['t2.40'], expected=(poses['t2.40']['x'], poses['t2.40']['y']), landing=True)
     landing_aspect = landing_pixels['aspect'] if landing_pixels else 0.0
     landing_pose = poses['t2.40']
