@@ -48,6 +48,7 @@ def render_frames():
 
 def main():
     K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
+    save(K03, 'reference03.png'); save(K07, 'reference07.png')
     gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
