@@ -1,0 +1,262 @@
+name: B1 right-edge old vs current (temporary verification)
+
+# TEMPORARY, READ-ONLY verification workflow for Task 2.
+# Proves that check `settled-right-edge-matches-02` (qa/b1_checks.py as of feace52) FAILS on the old geometry (eefc2f4, parent of 80f3016)
+# and PASSES on the current geometry (6901ca6). Each side runs on its own runner, in its own checkout, and rebuilds its own assets
+# with its own prepare_assets_b1.py. Nothing is committed or pushed: permissions are contents:read and the checkout keeps no credentials.
+# Triggered only by a push that touches this file on the B1 branch. It never matches the path filter of b1-asset-build.yml.
+on:
+  push:
+    branches:
+      - b1/scene-static-reconstruction
+    paths:
+      - .github/workflows/b1-old-vs-current.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b1-old-vs-current
+  cancel-in-progress: false
+
+env:
+  TEST_SHA: feace52e1ca77c61315b80e44a68dcef4df7746f
+
+jobs:
+  measure:
+    name: measure (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: old
+            ref: eefc2f4e25240a6e9055dfdf567e1ddabf767a80
+            expect: FAIL
+          - label: current
+            ref: 6901ca603f60436ac08d44b48fc75496f840320e
+            expect: PASS
+    env:
+      LABEL: ${{ matrix.label }}
+      EXPECT: ${{ matrix.expect }}
+      REF: ${{ matrix.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Overlay the exact regression test from feace52 (no other file is touched)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REF"
+          git cat-file -e "$TEST_SHA^{commit}"
+          mkdir -p "_evidence/$LABEL"
+          git show "$TEST_SHA:qa/b1_checks.py" > /tmp/b1_checks_from_feace52.py
+          cp /tmp/b1_checks_from_feace52.py qa/b1_checks.py
+          grep -c "settled-right-edge-matches-02" qa/b1_checks.py
+
+      - name: Provenance of the checkout (before any build)
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "label=$LABEL expected=$EXPECT"
+            echo "HEAD=$(git rev-parse HEAD)"
+            git log -1 --format='commit %H%nauthor %an <%ae>%ndate   %ad%nsubject %s' HEAD
+            echo
+            echo "--- qa/b1_checks.py"
+            echo "sha256 in this checkout : $(sha256sum qa/b1_checks.py | cut -d' ' -f1)"
+            echo "sha256 at $TEST_SHA : $(git show "$TEST_SHA:qa/b1_checks.py" | sha256sum | cut -d' ' -f1)"
+            echo "diff vs this ref's own copy (empty = ref already had it):"
+            git diff --stat HEAD -- qa/b1_checks.py || true
+            echo
+            echo "--- engine boxes (src/engine.js)"
+            grep -o 'const BOX=Object.freeze({[^;]*;' src/engine.js
+            echo
+            echo "--- generator crop sizes and right-edge source line (prepare_assets_b1.py)"
+            grep -n "bx, by, bw, bh\|px, py, pw, ph\|r02 = \|quad04 = " prepare_assets_b1.py
+            echo
+            echo "--- source sha256"
+            sha256sum prepare_assets_b1.py b1_geometry.py src/engine.js qa/b1_checks.py
+            echo
+            echo "--- TRACKED generated assets as committed at this ref (before rebuild)"
+            sha256sum assets/envelope-body-open.webp assets/front-pocket.webp assets/scene-static.webp assets/top-lip.webp 2>&1 || true
+          } 2>&1 | tee "_evidence/$LABEL/provenance-before-build.txt"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: System packages (FFmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-b1.txt
+          python - <<'PY'
+          from PIL import features
+          import numpy, scipy, cv2, PIL
+          assert features.check('webp'), 'Pillow was built without WebP support'
+          print('Pillow', PIL.__version__, 'WebP OK | numpy', numpy.__version__, '| scipy', scipy.__version__, '| opencv', cv2.__version__)
+          PY
+
+      - name: Install Chromium and its system dependencies
+        run: python -m playwright install --with-deps chromium
+
+      - name: Verify Chromium launches
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--no-sandbox'])
+              pg = b.new_page()
+              pg.set_content('<canvas id="c" width="8" height="8"></canvas>')
+              assert pg.evaluate("!!document.getElementById('c').getContext('2d')"), 'canvas 2d unavailable'
+              print('Chromium', b.version, 'launched and rendered a canvas')
+              b.close()
+          PY
+
+      - name: Rebuild assets with THIS checkout's own generator (prepare_assets_b1.py)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python prepare_assets_b1.py 2>&1 | tee "_evidence/$LABEL/prepare_assets_b1.log"
+
+      - name: Provenance of the rebuilt assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "label=$LABEL"
+            echo "--- rebuilt asset sizes (px) and sha256"
+            python - <<'PY'
+          from PIL import Image
+          for n in ('envelope-body-open', 'front-pocket', 'scene-static', 'top-lip'):
+              im = Image.open(f'assets/{n}.webp'); print(n, im.size, im.mode)
+          PY
+            sha256sum assets/envelope-body-open.webp assets/front-pocket.webp assets/scene-static.webp assets/top-lip.webp
+            echo
+            echo "--- generator report: quad04_body (right-edge vertices are what changed in 80f3016)"
+            python -c "import json; r=json.load(open('qa/b1-generator-report.json')); print('quad04_body', r['quad04_body']); print('quad02', r['quad02'])"
+            echo
+            echo "--- git status in this disposable runner checkout (rebuilt files stay local; nothing is committed)"
+            git status --porcelain | head -40
+          } 2>&1 | tee "_evidence/$LABEL/provenance-after-build.txt"
+          mkdir -p "_evidence/$LABEL/assets"
+          cp assets/envelope-body-open.webp assets/front-pocket.webp "_evidence/$LABEL/assets/"
+          cp qa/b1-generator-report.json "_evidence/$LABEL/b1-generator-report.json"
+
+      - name: Run the REAL qa/b1_checks.py (full suite, real Chromium renders)
+        shell: bash
+        run: |
+          set +e
+          python qa/b1_checks.py "_evidence/$LABEL/render" 2>&1 | tee "_evidence/$LABEL/b1_checks.log"
+          echo "${PIPESTATUS[0]}" > "_evidence/$LABEL/b1_checks.rc"
+          echo "b1_checks.py exit code: $(cat "_evidence/$LABEL/b1_checks.rc")"
+          exit 0
+
+      - name: Extract the settled-right-edge-matches-02 measurement
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, hashlib, pathlib, shutil
+          label, expect = os.environ['LABEL'], os.environ['EXPECT']
+          ev = pathlib.Path('_evidence') / label
+          out = dict(label=label, ref=os.environ['REF'], expected=expect,
+                     b1_checks_exit_code=int((ev / 'b1_checks.rc').read_text().strip()),
+                     b1_checks_sha256=hashlib.sha256(pathlib.Path('qa/b1_checks.py').read_bytes()).hexdigest())
+          res = pathlib.Path('qa/b1-results.json')
+          if res.exists():
+              data = json.loads(res.read_text()); shutil.copy(res, ev / 'b1-results.json')
+              out['suite_all_pass'] = data.get('all_pass')
+              out['all_tests'] = {t['name']: t['result'] for t in data['tests']}
+              rec = [t for t in data['tests'] if t['name'] == 'settled-right-edge-matches-02']
+              out['record'] = rec[0] if rec else None
+              out['actual'] = rec[0]['result'] if rec else 'NOT_FOUND'
+          else:
+              out['actual'] = 'NOT_RUN'
+          out['matches_expectation'] = out['actual'] == expect
+          (ev / 'measurement.json').write_text(json.dumps(out, indent=1))
+          print(json.dumps(out, indent=1))
+          PY
+
+      - name: Upload logs, measurements and render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: right-edge-${{ matrix.label }}
+          path: _evidence/${{ matrix.label }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Assert expectation (old must FAIL, current must PASS)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          m = json.load(open(f"_evidence/{os.environ['LABEL']}/measurement.json"))
+          print(f"{m['label']}: settled-right-edge-matches-02 = {m['actual']} (expected {m['expected']})")
+          sys.exit(0 if m['matches_expectation'] else 1)
+          PY
+
+  compare:
+    name: compare old vs current
+    needs: measure
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: right-edge-*
+          path: cmp
+
+      - name: Build comparison
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, sys
+          rows = {}
+          for lab in ('old', 'current'):
+              p = pathlib.Path('cmp') / f'right-edge-{lab}' / 'measurement.json'
+              rows[lab] = json.loads(p.read_text()) if p.exists() else None
+          L = ['# settled-right-edge-matches-02: old vs current', '']
+          L += ['| side | ref | check result | expected | bands | max abs px | median px | tol px | 7px control max px | suite exit | b1_checks.py sha256 |', '|---|---|---|---|---|---|---|---|---|---|---|']
+          ok = True
+          for lab, m in rows.items():
+              if m is None:
+                  L.append(f'| {lab} | MISSING | | | | | | | | | |'); ok = False; continue
+              r = m.get('record') or {}
+              L.append(f"| {lab} | `{m['ref'][:7]}` | **{m['actual']}** | {m['expected']} | {r.get('bands')} | {r.get('max_abs_px')} | {r.get('median_px')} | {r.get('tol_px')} | {r.get('control_shift7_max_abs_px')} | {m['b1_checks_exit_code']} | `{m['b1_checks_sha256'][:12]}` |")
+              ok = ok and m['matches_expectation']
+          if all(rows.values()):
+              same = rows['old']['b1_checks_sha256'] == rows['current']['b1_checks_sha256']
+              L += ['', f'Identical regression test file on both sides: **{same}**']; ok = ok and same
+              L += ['', '## Per-band deltas (px, render minus reference 02; negative = render edge is left of 02)']
+              for lab, m in rows.items(): L.append(f"- {lab}: {(m.get('record') or {}).get('deltas')}")
+              L += ['', '## Other suite checks that differ between sides']
+              a, b = rows['old'].get('all_tests', {}), rows['current'].get('all_tests', {})
+              diff = {k: (a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+              L += [f'- {k}: old={v[0]} current={v[1]}' for k, v in diff.items()] or ['- none']
+          L += ['', f'**Acceptance (old FAIL and current PASS, same test): {"MET" if ok else "NOT MET"}**']
+          txt = '\n'.join(L); print(txt)
+          pathlib.Path('comparison.md').write_text(txt)
+          open(__import__('os').environ['GITHUB_STEP_SUMMARY'], 'a').write(txt + '\n')
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Upload comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: right-edge-comparison
+          path: comparison.md
+          if-no-files-found: warn
+          retention-days: 30
