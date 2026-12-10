@@ -1,0 +1,168 @@
+name: B1 visual review capture (temporary)
+
+# TEMPORARY, READ-ONLY. Task 4b: renders real engine frames and reference comparisons for human visual review.
+# Nothing is committed or pushed. Triggered only by a push that touches this file on the B1 branch.
+# NOTE: qa/capture_frames.py screenshots the on-page canvas, which src/styles.css limits to 540x960 CSS px even in a
+# 941x1672 viewport. This workflow therefore renders the same engine into a 941x1672 canvas (same method as qa/b1_checks.py).
+on:
+  push:
+    branches:
+      - b1/scene-static-reconstruction
+    paths:
+      - .github/workflows/b1-visual-review.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b1-visual-review
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-b1.txt
+
+      - name: Python dependencies and Chromium
+        run: |
+          pip install -r requirements-b1.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Verify workspace
+        run: python setup_workspace.py
+
+      - name: Capture frames and build comparison evidence
+        run: |
+          cat > "$RUNNER_TEMP/visual_review.py" <<'PY'
+          import base64, hashlib, io, json, subprocess, sys
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          from playwright.sync_api import sync_playwright
+
+          ROOT = Path.cwd()
+          sys.path.insert(0, str(ROOT / 'qa'))
+          from _browser import launch, serve
+
+          OUT = ROOT / '_visual_review'
+          SIZE = (941, 1672)
+          TIMES = (0.0, 0.78, 1.9, 2.4)
+          LIMIT = 1_000_000
+          for d in ('frames', 'compare'):
+              (OUT / d).mkdir(parents=True, exist_ok=True)
+
+          JS = """async (t) => {
+            if (!window.__e) {
+              const c = document.createElement('canvas');
+              c.style.cssText = 'position:fixed;left:0;top:0;width:941px;height:1672px';
+              document.body.appendChild(c);
+              window.__e = new window.DZEnvelopeEngine(c, {assetBase: 'assets/'});
+              await window.__e.preload();
+            }
+            window.__e.render(t);
+            return window.__e.canvas.toDataURL('image/png');
+          }"""
+
+          frames, errors = {}, []
+          srv, base = serve()
+          with sync_playwright() as pw:
+              browser = launch(pw)
+              page = browser.new_page(viewport={'width': SIZE[0], 'height': SIZE[1]}, device_scale_factor=1)
+              page.on('pageerror', lambda e: errors.append(str(e)))
+              page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+              page.goto(base + '/index.html')
+              page.wait_for_function('!!window.DZEnvelopeEngine', timeout=20000)
+              for t in TIMES:
+                  png = base64.b64decode(page.evaluate(JS, t).split(',')[1])
+                  img = Image.open(io.BytesIO(png)).convert('RGB')
+                  assert img.size == SIZE, f't={t}: got {img.size}'
+                  img.save(OUT / 'frames' / f't_{t:05.2f}.png', optimize=True)
+                  frames[t] = img
+              browser.close()
+          srv.shutdown()
+          assert not errors, errors
+
+          def ref(n):
+              img = Image.open(ROOT / 'reference' / f'{n}.webp').convert('RGB')
+              assert img.size == SIZE, f'reference {n}: {img.size}'
+              return img
+
+          def save_small(img, name):
+              for quality in (95, 92, 88, 84, 80, 72):
+                  buf = io.BytesIO()
+                  img.save(buf, 'JPEG', quality=quality, subsampling=0)
+                  if buf.tell() < LIMIT:
+                      break
+              else:
+                  raise SystemExit(f'{name} is still >= {LIMIT} bytes')
+              (OUT / 'compare' / f'{name}.jpg').write_bytes(buf.getvalue())
+
+          def panels(name, box, items, scale=1):
+              """Same pixel box from each image, side by side, labelled. Panels are never resampled smoothly."""
+              tiles = []
+              for label, img in items:
+                  tile = img.crop(box)
+                  if scale != 1:
+                      tile = tile.resize((tile.width * scale, tile.height * scale), Image.NEAREST)
+                  tiles.append((label, tile))
+              gap, head = 12, 28
+              sheet = Image.new('RGB', (sum(t.width for _, t in tiles) + gap * (len(tiles) - 1), tiles[0][1].height + head), (0, 255, 255))
+              draw, x = ImageDraw.Draw(sheet), 0
+              for label, tile in tiles:
+                  draw.rectangle([x, 0, x + tile.width - 1, head - 1], fill=(0, 0, 0))
+                  draw.text((x + 6, 8), f'{label}  box={box}  x{scale}', fill=(255, 255, 255))
+                  sheet.paste(tile, (x, head))
+                  x += tile.width + gap
+              save_small(sheet, name)
+
+          def compare(name, box, t, refs, scale=1, overlay=False):
+              items = [(f'REF {n}', ref(n)) for n in refs] + [(f'ENGINE t={t}', frames[t])]
+              if overlay:
+                  items.append((f'50/50 REF {refs[0]} + ENGINE', Image.blend(ref(refs[0]), frames[t], 0.5)))
+              panels(name, box, items, scale)
+
+          # t=0 vs reference 01
+          compare('t0.00_full', (0, 0, 941, 1672), 0.0, ['01'])
+          compare('t0.00_right_edge', (741, 720, 941, 1380), 0.0, ['01'], scale=2, overlay=True)
+          compare('t0.00_bottom_right_corner', (721, 1280, 941, 1520), 0.0, ['01'], scale=3, overlay=True)
+          compare('t0.00_seal', (359, 1029, 579, 1269), 0.0, ['01'], scale=3, overlay=True)
+          # t=0.78 vs reference 02
+          compare('t0.78_full', (0, 0, 941, 1672), 0.78, ['02'])
+          compare('t0.78_right_edge', (741, 750, 941, 1450), 0.78, ['02'], scale=2, overlay=True)
+          compare('t0.78_contact_shadow_left', (40, 1360, 400, 1500), 0.78, ['02'], scale=2)
+          compare('t0.78_contact_shadow_right', (541, 1360, 901, 1500), 0.78, ['02'], scale=2)
+          # t=1.9 flap opening; reference 03 is the nearest keyframe for context, not a time-calibrated match
+          compare('t1.90_full', (0, 0, 941, 1672), 1.9, ['03'])
+          compare('t1.90_flap_region', (40, 450, 901, 1250), 1.9, ['03'])
+          # t=2.4 card and envelope reveal vs references 04 and 05
+          compare('t2.40_full', (0, 0, 941, 1672), 2.4, ['04', '05'])
+          compare('t2.40_card_and_envelope', (40, 350, 901, 1450), 2.4, ['04', '05'])
+
+          evidence = sorted(p for p in OUT.rglob('*') if p.is_file())
+          manifest = {
+              'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'method': '941x1672 canvas toDataURL, real engine, same as qa/b1_checks.py',
+              'visual_verdict': 'none; this run only produces evidence',
+              'files': {str(p.relative_to(OUT)): {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in evidence},
+          }
+          (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest, indent=2))
+          PY
+          python "$RUNNER_TEMP/visual_review.py"
+
+      - name: Upload visual review evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: b1-visual-review-${{ github.run_id }}
+          path: _visual_review/
+          if-no-files-found: error
+          retention-days: 30
