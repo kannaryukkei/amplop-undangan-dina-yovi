@@ -195,11 +195,11 @@ def main():
     check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
 
-    # Diagnostic only: profile the visible paper boundary across both sides of ref07.
-    # These measurements do not gate the pipeline until the colour classifier is calibrated.
+    # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
-    for x in (140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420,
-              500, 540, 580, 620, 660, 700, 740, 780):
+    profile_x = (140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420,
+                 500, 540, 580, 620, 660, 700, 740, 780)
+    for x in profile_x:
         ref_col = card_column_bounds(K07, 760, 1250, x=x)
         got_col = card_column_bounds(fr['t7.15'], 760, 1250, x=x)
         if ref_col and got_col:
@@ -208,6 +208,12 @@ def main():
                 'bottom_delta_px': got_col[1] - ref_col[1],
                 'pixel_count_ratio': round(got_col[2] / max(1, ref_col[2]), 3)
             }
+    profile_errors = [abs(v['bottom_delta_px']) for v in side_profile.values()]
+    profile_max_error = max(profile_errors) if profile_errors else 999
+    rec('card-pocket-edge-matches-ref07-profile',
+        len(side_profile) == len(profile_x) and profile_max_error <= 3,
+        points=len(side_profile), max_abs_bottom_delta_px=profile_max_error,
+        tolerance_px=3)
     diagnostics = {'ref07_card_side_profile': side_profile}
     save(np.hstack([K03, fr['t1.90']]), 'compare_t1.90_ref03.png')
 

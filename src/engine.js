@@ -78,7 +78,19 @@ _pocketLip(t){
 }
 _drawPocket(ctx,t){
  const lip=this._pocketLip(t);
- ctx.save();ctx.beginPath();ctx.moveTo(80,lip.left);ctx.lineTo(466,lip.center);ctx.lineTo(852,lip.right);ctx.lineTo(900,850);ctx.lineTo(900,1500);ctx.lineTo(60,1500);ctx.closePath();ctx.clip();
+ // Ref07's card lower edge is a rounded V, not a straight two-segment V.
+ // Morph from the measured shallow-V pose at 6.38s to the 23-point ref07 contour by 7.15s.
+ const target=[[80,850],[120,877],[140,888],[160,906],[180,923],[200,940],[220,957],[240,974],[260,991],[280,1008],[300,1025],[320,1042],[340,1059],[360,1076],[380,1094],[400,1111],[420,1129],[440,1146],[460,1157],[480,1156],[500,1155],[540,1123],[580,1086],[620,1049],[660,1012],[700,975],[740,939],[780,902],[852,850]];
+ const blend=easeInOut(segment(t,6.38,7.15));
+ const yAt=(x)=>{
+  const base=x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
+  let i=0;while(i<target.length-2&&target[i+1][0]<x)i++;
+  const a=target[i],b=target[i+1],u=clamp((x-a[0])/(b[0]-a[0]),0,1);
+  return lerp(base,lerp(a[1],b[1],u),blend);
+ };
+ ctx.save();ctx.beginPath();ctx.moveTo(80,yAt(80));
+ for(const [x] of target.slice(1))ctx.lineTo(x,yAt(x));
+ ctx.lineTo(900,1500);ctx.lineTo(60,1500);ctx.closePath();ctx.clip();
  ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);ctx.restore();
 }
 
