@@ -14,22 +14,28 @@
   {
    "name": "plate-no-envelope-pixels",
    "result": "PASS",
-   "velvet_px": 2103,
+   "velvet_px": 2338,
    "footprint_px": 480591,
-   "frac": 0.0044
+   "frac": 0.0049
   },
   {
    "name": "plate-no-seal",
    "result": "PASS",
-   "seal_disc_detail_plate": 0.356,
+   "seal_disc_detail_plate": 0.351,
    "seal_disc_detail_02": 22.355,
-   "chroma_plate": 72.1,
+   "chroma_plate": 72.8,
    "chroma_02": 100.4
   },
   {
    "name": "plate-no-rect-seam",
    "result": "PASS",
-   "border_vs_neighbour_laplacian": 0.238
+   "border_vs_neighbour_laplacian": 0.471
+  },
+  {
+   "name": "plate-wall-above-envelope-matches-02",
+   "result": "PASS",
+   "mean_abs_luma": 0.43,
+   "p99": 8.0
   },
   {
    "name": "moving-envelope-body-open-no-leaf-pixels",
@@ -125,8 +131,8 @@
   {
    "name": "plate-only-vs-02-outside-envelope",
    "result": "PASS",
-   "mean_abs_luma": 0.12,
-   "p99": 1.9,
+   "mean_abs_luma": 0.03,
+   "p99": 0.0,
    "gains": [
     1.0,
     1.0,
@@ -141,7 +147,7 @@
   {
    "name": "settled-frame-vs-02-outside",
    "result": "PASS",
-   "mean_abs_luma": 0.12
+   "mean_abs_luma": 0.03
   },
   {
    "name": "settled-frame-vs-02-envelope-interior",
