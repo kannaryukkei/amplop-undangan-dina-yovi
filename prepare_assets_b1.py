@@ -23,8 +23,8 @@ def gblur(a, s): return cv2.GaussianBlur(a, (0, 0), s)
 def soft(m, s): return np.clip(gblur(m.astype(np.float32), s), 0, 1)
 def dil(m, px): return cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*px+1, 2*px+1))) > 0
 def dil_down(m, px):
-    k = np.zeros((2*px+1, 3), np.uint8); k[px:, :] = 1
-    return cv2.dilate(m.astype(np.uint8), k, anchor=(1, 0)) > 0
+    # OpenCV dilate takes the max over src(y + row - anchor_y): the anchor must be the LAST row to grow the mask downwards
+    return cv2.dilate(m.astype(np.uint8), np.ones((px+1, 3), np.uint8), anchor=(1, px)) > 0
 
 def push_pull(img, known):
     """Smoothly fill unknown pixels from known ones (multi-resolution push-pull). img HxWxC float, known HxW float 0..1"""
@@ -65,13 +65,15 @@ def main():
 
     # ---------------- plate ----------------
     S02 = quad_mask(s02['quad']) > .5; S01 = quad_mask(s01['quad']) > .5
-    A = dil(S02, 4) | dil_down(S02, 14); B = dil(S01, 4) | dil_down(S01, 14)
+    # RIM: the fitted quads sit a few px inside the real rim highlight; a narrower margin leaves a ghost envelope outline in the plate
+    RIM = 7
+    A = dil(S02, RIM) | dil_down(S02, 14); B = dil(S01, RIM) | dil_down(S01, 14)
     fol_any = dil(np.maximum(m02, m04) > .3, 6)
     valid = ~(A | B | fol_any)
     gain = lowfreq_gain(K01, K02, valid)
     rep['gain_01_to_02_mean'] = [round(float(gain[..., i][valid].mean()), 3) for i in range(3)]
     K01g = np.clip(f32(K01) * gain, 0, 255)
-    wA = soft(A, 3)[..., None]
+    wA = soft(A, 2)[..., None]
     src = (1 - wA) * f32(K02) + wA * K01g          # exposed-in-01 pixels replace what 02 covers
     unknown = A & B                                 # covered in both keyframes: never visible in the settle sweep
     u_hard = dil(unknown, 2)
@@ -86,6 +88,13 @@ def main():
     ysrc = np.clip(np.round(2 * y0 - ys), 0, H - 1).astype(int)
     refl = plate[ysrc, xs]; wz = (1 - np.clip(dz / ZH, 0, 1)); wz = (wz * wz * (3 - 2 * wz))[..., None] * zone[..., None]
     plate = plate * (1 - wz) + refl * wz
+    # table under the envelope: smooth fill smears the wood grain and 01 brings its tilted contact shadow, so mirror
+    # the real 02 table rows from below the masked zone
+    mb, cb = s02['lines']['bottom']; ZB = 16
+    y1 = mb * xs + cb + ZB
+    wb = np.clip((ys - (mb * xs + cb) - 1) / 3.0, 0, 1) * (A & (ys < y1))
+    wb = soft(wb, 1)[..., None] * (ys > mb * xs + cb)[..., None]
+    plate = plate * (1 - wb) + plate[np.clip(np.round(2 * y1 - ys), 0, H - 1).astype(int), xs] * wb
     # keep foliage pixels from 02 exactly (static foliage in front of everything)
     fm = np.clip((m02 - 0.02) / 0.93, 0, 1)[..., None]   # fully static foliage pixels where the overlay is opaque
     plate = fm * f32(K02) + (1 - fm) * plate

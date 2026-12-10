@@ -68,6 +68,12 @@ def main():
     g = np.abs(cv2.Laplacian(luma(plate), cv2.CV_32F)); ring2 = ndi.binary_dilation(S02, iterations=40) & ~ndi.binary_dilation(S02, iterations=30) & ~ndi.binary_dilation(m02, iterations=6)
     ratio = float(g[ring].mean() / max(1e-3, g[ring2].mean())); rec('plate-no-rect-seam', ratio < 1.8, border_vs_neighbour_laplacian=round(ratio, 3))
 
+    # wall just above the envelope top is visible in 02, so the plate must keep it (guards the dil_down direction bug: blur band, p99 69)
+    top_y = np.where(S02.any(0), S02.argmax(0), 0); ys_ = np.arange(H)[:, None]
+    band = (ys_ >= top_y - 30) & (ys_ < top_y - 6) & ((np.arange(W) >= 100) & (np.arange(W) <= 850))
+    db = np.abs(luma(plate) - luma(K02))[band]
+    rec('plate-wall-above-envelope-matches-02', db.mean() < 1.5 and np.percentile(db, 99) < 15, mean_abs_luma=round(float(db.mean()), 2), p99=round(float(np.percentile(db, 99)), 1))
+
     # ---- 2 foliage ownership
     def green_frac(layer):
         m = layer[..., 3] > 128
