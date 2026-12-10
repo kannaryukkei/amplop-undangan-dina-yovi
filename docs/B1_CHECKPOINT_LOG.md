@@ -83,3 +83,13 @@ Remaining issues: see `CONTINUATION.md`.
 - `CONTINUATION.md`, `docs/B1_RESULTS.md`, and the report text in `qa/b1_finalize.py` still contain stale right-edge/next-task wording. Do not treat B1-14 as complete.
 - Visual status: this audit verified GitHub files, generated report, and CI logs; it did not independently inspect new rendered image crops. Visual reinspection remains required.
 - **Next single task:** implement the missing right-edge regression test, prove old geometry fails and current geometry passes, inspect the relevant rendered frames, update the generated report text, and checkpoint. No other defect is authorized in that task.
+
+
+### B1-14 Task 2: old/current regression proof (2026-12-10)
+- Temporary read-only comparison workflow added in commit `f9a2042`: `.github/workflows/b1-old-vs-current.yml`. It ran on GitHub Actions run [48567585265](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48567585265) and completed **SUCCESS**.
+- The workflow used separate runner jobs and rebuilt assets independently from each checkout. Both sides overlaid the exact same `qa/b1_checks.py` from `feace52`; SHA-256 on both sides: `bc5eadcf6db0`.
+- Old geometry `eefc2f4`: `settled-right-edge-matches-02` **FAIL**; 10 measured bands, max absolute deviation **6.65 px**, median **-4.45 px**, tolerance 3 px. The other 32 B1 checks passed; B1 suite exit code 1 due to the right-edge check.
+- Current geometry `6901ca6`: the same check **PASS**; 10 bands, max absolute deviation **0.89 px**, median **-0.56 px**, tolerance 3 px. The deliberate 7 px shift positive control measured **7.93 px**; full B1 suite **33/33 PASS**, exit code 0.
+- Comparison job explicitly reported identical test files and **Acceptance (old FAIL and current PASS, same test): MET**. Both measurement jobs and the comparison job completed successfully.
+- This proves the regression test detects the previous right-edge shortfall and accepts the current geometry. It does **not** constitute visual approval of B1.
+- Visual inspection of the relevant current renders remains outstanding. The generated `docs/B1_RESULTS.md` and `qa/b1_finalize.py` still contain the obsolete “right edge stops ~7 px inside 02” statement; reconcile in Task 3.
