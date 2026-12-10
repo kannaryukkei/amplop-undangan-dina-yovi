@@ -41,13 +41,13 @@ def render_frames():
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
         for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9),
-                       ('t2.40', 2.4), ('t6.38', 6.38), ('t7.15', 7.15), ('plate_only', 'plate_only')):
+                       ('t1.90', 1.9), ('t2.40', 2.4), ('t6.38', 6.38), ('t7.15', 7.15), ('t10.80', 10.8), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
         b.close()
     srv.shutdown(); return frames, errs
 
 def main():
-    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
+    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
     gen = json.loads((ROOT / 'qa' / 'b1-generator-report.json').read_text())
     q02 = np.array(gen['quad02']); S02 = quad_mask(q02) > .5
     m02 = G.foliage_matte(K02) > .5; m04 = G.foliage_matte(K04) > .5
@@ -158,6 +158,22 @@ def main():
     check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
 
+    # Diagnostic only: profile the visible paper boundary across both sides of ref07.
+    # These measurements do not gate the pipeline until the colour classifier is calibrated.
+    side_profile = {}
+    for x in (140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420,
+              500, 540, 580, 620, 660, 700, 740, 780):
+        ref_col = card_column_bounds(K07, 760, 1250, x=x)
+        got_col = card_column_bounds(fr['t7.15'], 760, 1250, x=x)
+        if ref_col and got_col:
+            side_profile[str(x)] = {
+                'ref': ref_col, 'engine': got_col,
+                'bottom_delta_px': got_col[1] - ref_col[1],
+                'pixel_count_ratio': round(got_col[2] / max(1, ref_col[2]), 3)
+            }
+    diagnostics = {'ref07_card_side_profile': side_profile}
+    save(np.hstack([K03, fr['t1.90']]), 'compare_t1.90_ref03.png')
+
     # Initial closed pose must register to ref01, not merely look plausible by eye.
     q_ref01 = np.asarray(gen['quad01'], dtype=np.float32)
     q_t0 = np.asarray(G.silhouette_quad(fr['t0.00'])['quad'], dtype=np.float32)
@@ -267,7 +283,7 @@ def main():
         b.close()
     srv3.shutdown(); rec('inner-mouth-inside-silhouette', max(stray.values()) == 0, stray_px_by_t=stray)
 
-    out = dict(milestone='B1', all_pass=all(r['result'] == 'PASS' for r in results), tests=results)
+    out = dict(milestone='B1', all_pass=all(r['result'] == 'PASS' for r in results), tests=results, diagnostics=diagnostics)
     (ROOT / 'qa' / 'b1-results.json').write_text(json.dumps(out, indent=1)); print('ALL PASS' if out['all_pass'] else 'SOME FAIL')
     sys.exit(0 if out['all_pass'] else 1)
 
