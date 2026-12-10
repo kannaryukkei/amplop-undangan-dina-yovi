@@ -18,7 +18,7 @@
 **Separate diagnosis only: t=2.40 card-exposure/front-pocket mismatch vs reference 05.** Trace timeline, card transforms, draw order/clipping, and layer geometry; produce measured evidence and the smallest proposed fix. Do not combine it with the completed t=0 correction. Do not change source/assets until a separate owner authorization. Keep B2 out of scope.
 <!-- B1-AUTO-BEGIN -->
 ## B1 status: IMPLEMENTED, all 35 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48590386516 (source `b16c6e8e0e3ec17d51ca6b0833bddfa17bbfaefb`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48593224149 (source `2d414edf7232e3afb809b5bca1f8da7cea22b961`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
 - Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
 - Remaining defects: see `docs/B1_RESULTS.md`.
