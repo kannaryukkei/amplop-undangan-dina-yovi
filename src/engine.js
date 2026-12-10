@@ -2,7 +2,7 @@
 'use strict';
 const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200;
 const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:670,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
-const SETTLE_SOURCE_QUAD=Object.freeze([[81.9,812.0],[853.8,812.0],[864.8,1414.6],[88.5,1416.7]]);
+const SETTLE_SOURCE_QUAD=Object.freeze([[83.4,804.5],[852.9,803.2],[864.7,1415.2],[87.3,1416.4]]);
 const SETTLE_TARGET_QUAD=Object.freeze([[71.5,857.0],[830.7,793.6],[909.5,1386.7],[111.3,1453.2]]);
 const TIMELINE=Object.freeze({duration:10.8,objectSettle:[0,.78],sealPeel:[.92,1.48],sealFall:[1.48,2.72],flapOpen:[1.42,2.82],cardExtract:[1.92,6.38],fullReveal:[6.1,7.15],pushIn:[8.05,10.8]});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,segment=(t,a,b)=>clamp((t-a)/Math.max(.0001,b-a),0,1);
@@ -97,7 +97,7 @@ _drawSealOnSettlingPlane(ctx,m,settle){
  const amount=1-clamp(settle,0,1),p=this._sealPose(0);
  const center=projectHomography(m,p.x,p.y),px=projectHomography(m,p.x+1,p.y),py=projectHomography(m,p.x,p.y+1);
  const scale=1+.05*amount,a=(px.x-center.x)*scale,b=(px.y-center.y)*scale,c=(py.x-center.x)*scale,d=(py.y-center.y)*scale;
- const cx=center.x+8*amount,cy=center.y+6*amount,e=cx-a*p.x-c*p.y,f=cy-b*p.x-d*p.y;
+ const cx=center.x+8.5*amount,cy=center.y+3*amount,e=cx-a*p.x-c*p.y,f=cy-b*p.x-d*p.y;
  ctx.save();ctx.transform(a,b,c,d,e,f);ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';
  ctx.beginPath();ctx.ellipse(p.x+3,p.y+8,52,16,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.transform(a,b,c,d,e,f);ctx.drawImage(this.assets.seal,p.x-73,p.y-73,146,146);ctx.restore();
