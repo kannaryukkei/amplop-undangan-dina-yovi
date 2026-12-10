@@ -25,3 +25,37 @@ With a queued run, the workflow built the triggering SHA and then `git rebase`d 
 ## Tests that were weak and were replaced
 - Gold-pixel seal test: matched tan fill (30k false px). Template matching with a positive control scored only 0.52 vs 0.37, too weak. Final test measures detail energy inside the seal disc (plate 0.36 vs 02 22.4).
 - Notch test counted 1 px raster slivers and the soft contact shadow. Now measures the opaque silhouette only, after a 3x3 opening.
+
+## Session 2026-12-10 (Asia/Bangkok), resumed after usage limit
+
+Recon: branch at 1e47916 matched the last checkpoint; run 48541910059 green; no PRs; R5 branch untouched. Local rebuild
+reproduced the four assets pixel-identically. The table above had no row for checkpoint 9 (e2957b5, workflow starts each run
+with clean logs). Whether the earlier session held unpushed local work cannot be determined from the repository.
+By eye, the "ALL PASS" frames still had large defects.
+
+### B1-10: blur band and ghost rim around the envelope
+- Problem: `dil_down()` grew the mask up by 14..28 px, not down, so visible wall was replaced with synthetic fill.
+- Files: `prepare_assets_b1.py`, `qa/b1_checks.py`
+- Fix: correct anchor; rim margin 4 -> 7 px; table strip under the envelope mirrored from real 02 rows.
+- Tests: new `plate-wall-above-envelope-matches-02` (old p99 69.1 FAIL, new 8.0); full B1 suite PASS.
+- Visual: t=0, t=0.78, plate-only inspected against 02. Band gone; very faint trace left at upper right.
+- Commit 52b13f3; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48546634625 success.
+
+### B1-11: dark steps along the envelope bottom
+- Problem: 04 velvet ends at y 1402..1409 but the silhouette runs to 1418; the documented row extension did not exist.
+- Files: `prepare_assets_b1.py`, `qa/b1_checks.py`
+- Fix: bottom strip taken from 02, exposure-matched per column.
+- Tests: new `body-bottom-edge-is-velvet` (old 29.7% near-black FAIL, new 0%); suite PASS.
+- Visual: bottom edge at t=0, 0.78, 7.2 matches 02. Contact shadow still greyer than 02.
+- Commit 2d72200; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48547423948 success.
+
+### B1-12: top velvet lip
+- Problem: moving layers start at y=812, 02 reaches y~800; flap-front's transparent top rows showed a dark line.
+- Files: `prepare_assets_b1.py`, `src/engine.js`, `build_standalone.py`, `qa/b1_checks.py`, workflow, `assets/top-lip.webp`
+- Dependency on shared engine geometry: 04 (open) sits lower at the top than 02, so the body layer could not simply be raised.
+  A separate strip on the hinge, scaled by cos(theta), leaves the open pose unchanged.
+- Tests: new `settled-top-edge-matches-02` (median 1 px, p95 2 px); suite and flap geometry PASS.
+- Visual: closed top edge matches 02; strip folds away on opening; eight moments re-inspected.
+- Commit dec43e9; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48547918362 success.
+
+Remaining issues: see `CONTINUATION.md`.

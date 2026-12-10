@@ -1,5 +1,33 @@
 # Continuation State
 
+## Handover (2026-12-10, read this first)
+- Milestone: **B1, implemented but NOT visually approved.** B2 not started.
+- Branch: `b1/scene-static-reconstruction`. Baseline `r5/milestone-a-baseline-audit` @ eafd04e untouched. No PR, no merge.
+- Last verified HEAD before this docs commit: `824b6b0` (bot build of `dec43e9`, run 48547918362, success).
+  A docs commit and its bot build follow it; check `git log` and `qa/b1-run-status.json`.
+- Last completed: B1-10 plate blur band, B1-11 bottom edge velvet, B1-12 top velvet lip (`docs/B1_CHECKPOINT_LOG.md`).
+- Tests: all B1 checks in `qa/b1-results.json` and `qa/check_flap_geometry.py` PASS. Frames were inspected by eye.
+
+### Exact next task
+B1-13: remove the dark stray triangle at the two top corners. `inner-mouth.webp` is drawn at x 75..858 (`src/engine.js`),
+wider than the envelope silhouette (left edge x~84). Clip that draw to the silhouette (do not move the hinge), add a check,
+compare t=0, 0.78, 1.9, 2.4 against 02/04. Then look at the doubled crease steps from `flap-front.webp` (may belong to B2).
+
+### Known defects
+See "Remaining defects" in `docs/B1_RESULTS.md` (B1 items first, then items deferred to B2).
+
+### Commands
+- Build and test: `python prepare_assets_b1.py && python qa/b1_checks.py && python qa/check_flap_geometry.py`
+  (this rewrites tracked assets and evidence; work in a copy, or let the workflow commit them).
+- `qa/b1_debug/` is generated and untracked: do not commit it.
+- Never run `prepare_assets_r5.py`.
+
+### Reference mapping (engine time -> keyframe)
+t=0 -> 01 (tilted) | 0.78 -> 02 | 1.2 -> 03 | 2.4 -> 04/05 | 4.2 -> 06 | 7.2 -> 07 | 10.8 -> 08. `master.webp` = art direction.
+
+---
+_Older sections below are history; where they disagree with the handover above, the handover is current._
+
 - Repository: `kannaryukkei/amplop-undangan-dina-yovi` (isolated experiment; production repo strictly out of scope).
 - Milestone A branch: `r5/milestone-a-baseline-audit` @ eafd04e (untouched by B1). `main` @ adc7039 is untouched.
 - **Active branch: `b1/scene-static-reconstruction`** (from `r5/milestone-a-baseline-audit` @ eafd04e). Nothing merged.

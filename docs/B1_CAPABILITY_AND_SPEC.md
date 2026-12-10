@@ -3,6 +3,10 @@
 Branch: `b1/scene-static-reconstruction` (from `r5/milestone-a-baseline-audit` @ `eafd04e`). Date: 2026-12-09.
 **Status: PREPARED, NOT IMPLEMENTED.** No image asset was changed. Reason and the exact blocker are in section 2.
 
+> **Note added 2026-12-10:** the line above records the state on 2026-12-09 and is kept as history. B1 was implemented afterwards
+> (blocker removed by the `b1-asset-build` workflow). It is implemented but **not yet visually approved**. Current state:
+> `CONTINUATION.md` and `docs/B1_RESULTS.md`.
+
 ## 1. Asset inventory (exact paths; measured from the branch, bytes read from a real clone)
 
 All assets live in `assets/`, all references in `reference/`. There are **no separate mask files**: every mask is either the
