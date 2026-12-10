@@ -7,7 +7,7 @@ Rebuilds from the approved references 01/02/04/07 (no invented scene detail):
   assets/envelope-body-open.webp  velvet only, true silhouette alpha, hole repaired, foliage replaced by velvet
   assets/front-pocket.webp        velvet only, true silhouette alpha, foliage replaced by velvet
   assets/top-lip.webp             02's velvet rim above the hinge (closed pose)
-flap-front / flap-back / inner-mouth / seal are untouched; the card is extracted from ref07 with a true paper alpha silhouette.
+flap-front / flap-back / inner-mouth / attached seal are preserved; a separate circular-alpha coin asset is generated for the tabletop pose. The card is extracted from ref07 with a true paper alpha silhouette.
 Writes qa/b1-generator-report.json and debug images under qa/b1_debug/."""
 import json, sys
 from pathlib import Path
@@ -102,7 +102,7 @@ def rebuild_detached_seal(rep):
     src = Image.open(AS / 'dz-seal.webp').convert('RGBA')
     arr = np.asarray(src).copy()
     h, w = arr.shape[:2]
-    if (w, h) != (141, 141):
+    if (w, h) != (156, 156):
         raise ValueError(f"Unexpected DZ seal source dimensions: {(w, h)}")
     yy, xx = np.mgrid[0:h, 0:w]
     cx, cy = (w - 1) / 2, (h - 1) / 2
@@ -273,7 +273,7 @@ def main():
     Image.fromarray(plate_u8).save(DBG / 'plate_preview.png')
     (ROOT / 'qa' / 'b1-generator-report.json').write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
-    for n in ('scene-static', 'foreground-plants', 'envelope-body-open', 'front-pocket', 'top-lip'):
+    for n in ('scene-static', 'foreground-plants', 'envelope-body-open', 'front-pocket', 'top-lip', 'dz-seal-coin'):
         p = AS / f'{n}.webp'; im = Image.open(p); print(n, im.size, im.mode, p.stat().st_size)
 
 if __name__ == '__main__':
