@@ -70,10 +70,13 @@ def main():
     center_opaque = int(seal_coin[coin_h // 2, coin_w // 2, 3]) == 255
     corners_clear = int(seal_coin[0, 0, 3]) == 0 and int(seal_coin[0, -1, 3]) == 0 and int(seal_coin[-1, 0, 3]) == 0 and int(seal_coin[-1, -1, 3]) == 0
     inside_opaque = float((seal_coin[..., 3][rr_coin <= 60] > 250).mean()) if coin_h == 156 and coin_w == 156 else 0.0
-    rec('detached-seal-isolated-alpha', coin_h == 141 and coin_w == 141 and center_opaque and corners_clear and inside_opaque > .995,
+    coin_ys, coin_xs = np.where(seal_coin[..., 3] > 127)
+    coin_bbox = [int(coin_xs.min()), int(coin_ys.min()), int(coin_xs.max()-coin_xs.min()+1), int(coin_ys.max()-coin_ys.min()+1)] if len(coin_xs) else [0,0,0,0]
+    coin_aspect = coin_bbox[2] / max(1, coin_bbox[3])
+    rec('detached-seal-isolated-alpha', coin_h == 156 and coin_w == 156 and center_opaque and corners_clear and inside_opaque > .995 and abs(coin_aspect-1) <= .02,
         size=[coin_w, coin_h], center_alpha=int(seal_coin[coin_h // 2, coin_w // 2, 3]),
         corner_alpha_max=int(seal_coin[[0, 0, -1, -1], [0, -1, 0, -1], 3].max()),
-        inner_disc_opaque_ratio=round(inside_opaque, 4))
+        inner_disc_opaque_ratio=round(inside_opaque, 4), alpha_bbox=coin_bbox, alpha_aspect=round(coin_aspect, 3))
     # Card alpha must follow the actual paper outline from ref07, not its old opaque cream matte.
     card_crop = K07[560:1158, 120:790]
     r, g, b = card_crop[..., 0].astype(np.int16), card_crop[..., 1].astype(np.int16), card_crop[..., 2].astype(np.int16)
@@ -354,15 +357,35 @@ def main():
         max_size_error_px=seal19_size_error,
         reference_bbox=ref03_stats['bbox'], engine_bbox=engine19_stats['bbox'])
 
-    landing_pixels = seal_motion_stats(fr['t2.40'], expected=(poses['t2.40']['x'], poses['t2.40']['y']), landing=True)
-    landing_aspect = landing_pixels['aspect'] if landing_pixels else 0.0
+    def hough_seal_center(image):
+        crop = image[1280:1600, 350:600]
+        gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY)
+        circles = cv2.HoughCircles(cv2.medianBlur(gray, 5), cv2.HOUGH_GRADIENT,
+                                   dp=1.2, minDist=60, param1=100, param2=30,
+                                   minRadius=45, maxRadius=85)
+        if circles is None: return None
+        choices = circles[0]
+        # The approved seal is near (474,1401); prefer the detected circle nearest that fixed reference zone.
+        selected = min(choices, key=lambda c: (c[0] + 350 - 474.2) ** 2 + (c[1] + 1280 - 1400.6) ** 2)
+        return {'center':[round(float(selected[0] + 350),2),round(float(selected[1] + 1280),2)],
+                'radius':round(float(selected[2]),2)}
+    ref05_circle = hough_seal_center(K05)
+    engine24_circle = hough_seal_center(fr['t2.40'])
     landing_pose = poses['t2.40']
-    rec('detached-seal-round-at-ref05', bool(landing_pixels) and
-        0.94 <= landing_aspect <= 1.08 and 125 <= landing_pixels['bbox'][2] <= 145 and
-        125 <= landing_pixels['bbox'][3] <= 145 and
-        abs(landing_pose['x'] - 465) <= 12 and abs(landing_pose['y'] - 1486) <= 16,
-        bbox=landing_pixels['bbox'] if landing_pixels else None,
-        aspect=landing_aspect, pose={'x':round(landing_pose['x'],2),'y':round(landing_pose['y'],2)})
+    if ref05_circle and engine24_circle:
+        landing_center_error = float(np.hypot(engine24_circle['center'][0]-ref05_circle['center'][0],
+                                              engine24_circle['center'][1]-ref05_circle['center'][1]))
+        landing_radius_error = abs(engine24_circle['radius']-ref05_circle['radius'])
+    else:
+        landing_center_error = 999.0; landing_radius_error = 999.0
+    rec('detached-seal-round-at-ref05',
+        bool(ref05_circle and engine24_circle) and not bool(landing_pose['attached']) and
+        landing_center_error <= 5.0 and landing_radius_error <= 5.0 and
+        abs(landing_pose['sx']-landing_pose['sy']) <= .001,
+        reference_circle=ref05_circle, engine_circle=engine24_circle,
+        center_error_px=round(landing_center_error,2), radius_error_px=round(landing_radius_error,2),
+        pose={'x':round(landing_pose['x'],2),'y':round(landing_pose['y'],2),
+              'sx':round(landing_pose['sx'],3),'sy':round(landing_pose['sy'],3),'attached':landing_pose['attached']})
 
     # exposure-match engine render to 02 (per-channel gain over the region outside envelope+foliage), then compare
     def matched(a, ref, valid):
