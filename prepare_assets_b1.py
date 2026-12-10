@@ -6,6 +6,7 @@ Rebuilds, from the approved references 01/02/04 only (no invented scene detail):
   assets/foreground-plants.webp   real foliage matte over the envelope footprint (pixels identical to the plate)
   assets/envelope-body-open.webp  velvet only, true silhouette alpha, hole repaired, foliage replaced by velvet
   assets/front-pocket.webp        velvet only, true silhouette alpha, foliage replaced by velvet
+  assets/top-lip.webp             02's velvet rim above the hinge (closed pose)
 flap-front / flap-back / inner-mouth / card / seal are not touched.
 Writes qa/b1-generator-report.json and debug images under qa/b1_debug/."""
 import json, sys
@@ -181,10 +182,18 @@ def main():
     pocket = np.dstack([body_rgb, np.round(pa_ * 255).astype(np.uint8)])[py:py + ph, px:px + pw]
     save_webp(pocket, AS / 'front-pocket.webp', 'RGBA')
 
+    # ---------------- top-lip ----------------
+    # 02's closed envelope reaches y~800 but every moving layer starts at the hinge (812) and flap-front's first rows are
+    # transparent (dark mouth shows through). This strip of 02 sits on the hinge; the engine foreshortens it with the flap.
+    lx, ly, lw, lh = 80, 796, 788, 24
+    la = quad_mask(s02['quad']) * np.clip((ly + lh - np.arange(H, dtype=np.float32)) / 4.0, 0, 1)[:, None]
+    lip = np.dstack([K02, np.round(la * 255).astype(np.uint8)])[ly:ly + lh, lx:lx + lw]
+    save_webp(lip, AS / 'top-lip.webp', 'RGBA')
+
     Image.fromarray(plate_u8).save(DBG / 'plate_preview.png')
     (ROOT / 'qa' / 'b1-generator-report.json').write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
-    for n in ('scene-static', 'foreground-plants', 'envelope-body-open', 'front-pocket'):
+    for n in ('scene-static', 'foreground-plants', 'envelope-body-open', 'front-pocket', 'top-lip'):
         p = AS / f'{n}.webp'; im = Image.open(p); print(n, im.size, im.mode, p.stat().st_size)
 
 if __name__ == '__main__':

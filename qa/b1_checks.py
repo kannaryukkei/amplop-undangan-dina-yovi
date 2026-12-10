@@ -28,7 +28,7 @@ PAGE_JS = """async (t) => {
   }
   if (t === 'plate_only') {
     const e = window.__e, blank = document.createElement('canvas'); blank.width = blank.height = 2;
-    const keep = {...e.assets}; for (const k of ['body','innerMouth','pocket','flapFront','flapBack','card','seal']) e.assets[k] = blank;
+    const keep = {...e.assets}; for (const k of ['body','innerMouth','pocket','flapFront','flapBack','card','seal','lip']) e.assets[k] = blank;
     e.render(0.78); const url = e.canvas.toDataURL('image/png'); e.assets = keep; return url;
   }
   window.__e.render(t); return window.__e.canvas.toDataURL('image/png');
@@ -140,6 +140,12 @@ def main():
     rec('settled-frame-vs-02-envelope-interior', d_in.mean() < 14.0, mean_abs_luma=round(float(d_in.mean()), 2), note='keyframe-to-keyframe baseline is 5.7..13.2')
     diff = np.abs(luma(fin) - luma(K02)); dm = (np.clip(diff * 4, 0, 255)).astype(np.uint8); save(np.dstack([dm] * 3), 'diff_t0.78_vs_02_x4.png')
     save(np.hstack([K02, fr['t0.78'], fr['t0.00']]), 'compare_02_t0.78_t0.00.png')
+    # closed envelope top edge (settled frame) must sit where 02 has it
+    def top_edge(a):
+        v = velvet_mask(a)[785:830, 110:830]
+        return np.where(v.any(0), v.argmax(0), 45) + 785
+    de = np.abs(top_edge(fr['t0.78']) - top_edge(K02))
+    rec('settled-top-edge-matches-02', np.median(de) <= 2 and np.percentile(de, 95) <= 4, median_px=float(np.median(de)), p95_px=float(np.percentile(de, 95)))
     # foliage must not move during the settle; background must not drift
     st = ndi.binary_erosion(m02, iterations=3) & (plants[..., 3] > 250)
     dg = np.abs(luma(fr['t0.00']) - luma(fr['t0.78']))[st]; rec('foliage-static-during-settle', dg.mean() < 0.5, mean_abs_luma=round(float(dg.mean()), 3), px=int(st.sum()))

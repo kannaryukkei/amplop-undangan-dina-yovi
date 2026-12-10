@@ -14,6 +14,7 @@ assets={
  'flapBack':('flap-back.webp','image/webp'),
  'card':('invitation-card-rect.webp','image/webp'),
  'seal':('dz-seal.webp','image/webp'),
+ 'lip':('top-lip.webp','image/webp'),
 }
 entries=[]
 for key,(filename,mime) in assets.items():
