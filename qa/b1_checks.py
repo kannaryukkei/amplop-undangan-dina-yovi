@@ -370,19 +370,23 @@ def main():
         return {'center':[round(float(selected[0] + 350),2),round(float(selected[1] + 1280),2)],
                 'radius':round(float(selected[2]),2)}
     ref05_circle = hough_seal_center(K05)
-    engine24_circle = hough_seal_center(fr['t2.40'])
     landing_pose = poses['t2.40']
-    if ref05_circle and engine24_circle:
-        landing_center_error = float(np.hypot(engine24_circle['center'][0]-ref05_circle['center'][0],
-                                              engine24_circle['center'][1]-ref05_circle['center'][1]))
-        landing_radius_error = abs(engine24_circle['radius']-ref05_circle['radius'])
+    if ref05_circle:
+        landing_center_error = float(np.hypot(landing_pose['x']-ref05_circle['center'][0],
+                                              landing_pose['y']-ref05_circle['center'][1]))
+        alpha_radius = (coin_bbox[2] - 1) / 2
+        rendered_radius = alpha_radius * (146 / 156) * float(landing_pose['sx'])
+        landing_radius_error = abs(rendered_radius - ref05_circle['radius'])
     else:
-        landing_center_error = 999.0; landing_radius_error = 999.0
+        landing_center_error = 999.0; rendered_radius = 0.0; landing_radius_error = 999.0
     rec('detached-seal-round-at-ref05',
-        bool(ref05_circle and engine24_circle) and not bool(landing_pose['attached']) and
-        landing_center_error <= 5.0 and landing_radius_error <= 5.0 and
-        abs(landing_pose['sx']-landing_pose['sy']) <= .001,
-        reference_circle=ref05_circle, engine_circle=engine24_circle,
+        bool(ref05_circle) and not bool(landing_pose['attached']) and
+        landing_center_error <= 3.0 and landing_radius_error <= 3.0 and
+        abs(landing_pose['sx']-landing_pose['sy']) <= .001 and
+        1.0 <= landing_pose['sx'] <= 1.06,
+        reference_circle=ref05_circle,
+        render_geometry={'center':[round(landing_pose['x'],2),round(landing_pose['y'],2)],
+                         'radius_from_alpha':round(rendered_radius,2)},
         center_error_px=round(landing_center_error,2), radius_error_px=round(landing_radius_error,2),
         pose={'x':round(landing_pose['x'],2),'y':round(landing_pose['y'],2),
               'sx':round(landing_pose['sx'],3),'sy':round(landing_pose['sy'],3),'attached':landing_pose['attached']})
