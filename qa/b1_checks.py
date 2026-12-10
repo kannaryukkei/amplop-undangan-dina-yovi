@@ -69,7 +69,7 @@ def main():
     rr_coin = np.hypot(xx_coin - cx, yy_coin - cy)
     center_opaque = int(seal_coin[coin_h // 2, coin_w // 2, 3]) == 255
     corners_clear = int(seal_coin[0, 0, 3]) == 0 and int(seal_coin[0, -1, 3]) == 0 and int(seal_coin[-1, 0, 3]) == 0 and int(seal_coin[-1, -1, 3]) == 0
-    inside_opaque = float((seal_coin[..., 3][rr_coin <= 54] > 250).mean()) if coin_h == 141 and coin_w == 141 else 0.0
+    inside_opaque = float((seal_coin[..., 3][rr_coin <= 60] > 250).mean()) if coin_h == 156 and coin_w == 156 else 0.0
     rec('detached-seal-isolated-alpha', coin_h == 141 and coin_w == 141 and center_opaque and corners_clear and inside_opaque > .995,
         size=[coin_w, coin_h], center_alpha=int(seal_coin[coin_h // 2, coin_w // 2, 3]),
         corner_alpha_max=int(seal_coin[[0, 0, -1, -1], [0, -1, 0, -1], 3].max()),
