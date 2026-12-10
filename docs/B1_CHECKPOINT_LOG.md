@@ -217,3 +217,16 @@ Owner explicitly authorized this isolated correction with “ACC, GAS”. Scope 
 - No changes were made to `main`, `r5/milestone-a-baseline-audit`, or the production invitation repository. No PR or merge was created.
 
 **Next single task:** diagnose the t=2.40 card-exposure/front-pocket mismatch against ref05 only. Do not assume its root cause or edit code until separately authorized.
+
+
+### B1-15 / Task 7: t=2.40 card exposure diagnosis (2026-12-11) — ROOT CAUSE IDENTIFIED
+
+- **Scope:** diagnostic only. No engine, asset, generator, or QA source changed.
+- **Evidence:** visual-review run [48581181071](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48581181071), artifact ID `16423130536`, comparison `compare/t2.40_card_and_envelope.jpg`.
+- **Measured comparison:** exposed card span is approximately 95 px in ref05 versus 309 px in the engine t=2.40 crop (about 3.25×). This is an approximate cream-pixel threshold measurement on the same labeled JPEG crop.
+- **Root cause:** `prepare_assets_b1.py` defines the front-pocket alpha polygon as `(80,850) → (466,1158) → (852,850)` before closing the lower body. The resulting V-shaped transparent mouth reveals the card down to y=1158. Ref05 has a shallow, nearly horizontal lip around y=890, so the alpha geometry—not merely card timing or z-order—is the primary mismatch.
+- **Secondary registration:** at t=2.40, normalized extraction = 0.10762, eased extraction = 0.004986, current offset = 278.60 px, nominal card origin y = 838.60 px. The visible card top is about 45–55 px lower than ref05.
+- **Layer order:** card is drawn before the front-pocket layer and clipped at the envelope bottom; this is the intended occlusion direction. The card extraction interval and relevant transforms are unchanged since the visual-review capture. `prepare_assets_b1.py`, `front-pocket.webp`, `invitation-card-rect.webp`, and `reference/05.webp` are byte-identical between the capture commit and current HEAD.
+- **Proposed minimum correction (not implemented):** replace the V-shaped top alpha boundary with a horizontal card-retaining lip around y=890, keeping the V crease as surface detail; raise only the initial card pose by about 45–55 px (provisional start offset ~225 rather than 280) while preserving the final offset of 0. Validate t=2.40 and later extraction poses against ref06/full reveal before accepting.
+- **Disposition:** root cause identified; **IMPLEMENTATION NOT AUTHORIZED**. B1 remains NOT VISUALLY APPROVED. B2 and the t=0 correction remain out of scope.
+- Detailed evidence and calculations: `docs/B1_T2_40_CARD_DIAGNOSIS.md`.
