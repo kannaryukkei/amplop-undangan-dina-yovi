@@ -58,14 +58,18 @@ def main():
     card_crop = K07[560:1158, 120:790]
     r, g, b = card_crop[..., 0].astype(np.int16), card_crop[..., 1].astype(np.int16), card_crop[..., 2].astype(np.int16)
     paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+    closed = ndi.binary_closing(paper, structure=np.ones((3, 3), dtype=bool))
+    labels, count = ndi.label(closed)
+    sizes = ndi.sum(closed, labels, range(1, count + 1)) if count else []
+    card_component = labels == (1 + int(np.argmax(sizes))) if count else np.zeros_like(paper)
     expected_edge = np.full(card_crop.shape[1], np.nan, np.float32)
     for x in range(card_crop.shape[1]):
-        ys = np.flatnonzero(paper[:, x])
+        ys = np.flatnonzero(card_component[:, x])
         if len(ys): expected_edge[x] = float(ys[-1])
     valid = np.isfinite(expected_edge)
-    if int(valid.sum()) >= int(card_crop.shape[1] * 0.98):
+    if count and int(valid.sum()) >= int(card_crop.shape[1] * 0.98):
         expected_edge = np.interp(np.arange(len(expected_edge)), np.flatnonzero(valid), expected_edge[valid]).astype(np.float32)
-        expected_edge = ndi.median_filter(expected_edge, size=7)
+        expected_edge = ndi.median_filter(expected_edge, size=31)
         actual_edge = np.array([np.flatnonzero(card_asset[:, x, 3] > 127)[-1]
                                 if np.any(card_asset[:, x, 3] > 127) else -1
                                 for x in range(card_asset.shape[1])], dtype=np.float32)

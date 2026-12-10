@@ -62,16 +62,24 @@ def rebuild_card_from_ref07(K07, rep):
         raise ValueError(f"Unexpected ref07 card crop size: {(w, h)}")
     r, g, b = crop[..., 0].astype(np.int16), crop[..., 1].astype(np.int16), crop[..., 2].astype(np.int16)
     paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+    # Lace/text create holes in the colour mask; close tiny gaps and retain only the connected paper body.
+    closed = ndi.binary_closing(paper, structure=np.ones((3, 3), dtype=bool))
+    labels, count = ndi.label(closed)
+    if count == 0:
+        raise ValueError("Could not detect the ref07 card body")
+    sizes = ndi.sum(closed, labels, range(1, count + 1))
+    card_component = labels == (1 + int(np.argmax(sizes)))
     edge = np.full(w, np.nan, np.float32)
     for x in range(w):
-        ys = np.flatnonzero(paper[:, x])
+        ys = np.flatnonzero(card_component[:, x])
         if len(ys):
             edge[x] = float(ys[-1])
     valid = np.isfinite(edge)
     if int(valid.sum()) < int(w * 0.98):
         raise ValueError(f"Ref07 paper contour incomplete: {int(valid.sum())}/{w} columns")
     edge = np.interp(np.arange(w), np.flatnonzero(valid), edge[valid]).astype(np.float32)
-    edge = ndi.median_filter(edge, size=7)
+    # Wider median rejects isolated lace pixels at the card's extreme side corners.
+    edge = ndi.median_filter(edge, size=31)
     rows = np.arange(h, dtype=np.float32)[:, None]
     alpha = np.clip(edge[None, :] + 0.5 - rows, 0, 1)
     rgba = np.dstack([crop, np.round(alpha * 255).astype(np.uint8)])
