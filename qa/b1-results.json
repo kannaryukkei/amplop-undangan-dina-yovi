@@ -47,7 +47,7 @@
    "name": "moving-front-pocket-no-leaf-pixels",
    "result": "PASS",
    "leaf_hue_px": 0,
-   "opaque_px": 409005
+   "opaque_px": 439951
   },
   {
    "name": "moving-envelope-body-open-foliage-replaced",
@@ -83,11 +83,18 @@
    "hole_px": 0
   },
   {
-   "name": "front-pocket-horizontal-mouth-matches-05",
+   "name": "front-pocket-source-covers-dynamic-mouth",
    "result": "PASS",
-   "samples": 70,
-   "median_y": 890.0,
-   "p95_abs_error_px": 0.0
+   "scene_y": [
+    890,
+    936,
+    1158
+   ],
+   "centerline_alpha": [
+    255,
+    255,
+    255
+   ]
   },
   {
    "name": "mask-envelope-body-open-no-islands",
@@ -146,38 +153,72 @@
    "result": "PASS",
    "ref_bounds_y_count": [
     802,
-    887,
-    73
+    884,
+    58
    ],
    "engine_bounds_y_count": [
-    802,
+    803,
     889,
-    82
+    67
+   ],
+   "start_error_px": 1,
+   "end_error_px": 5,
+   "pixel_count_ratio": 1.155
+  },
+  {
+   "name": "card-exposure-centerline-matches-06",
+   "result": "PASS",
+   "ref_bounds_y_count": [
+    676,
+    936,
+    162
+   ],
+   "engine_bounds_y_count": [
+    676,
+    935,
+    171
    ],
    "start_error_px": 0,
-   "end_error_px": 2,
-   "pixel_count_ratio": 1.123
+   "end_error_px": 1,
+   "pixel_count_ratio": 1.056
+  },
+  {
+   "name": "card-exposure-centerline-matches-07",
+   "result": "PASS",
+   "ref_bounds_y_count": [
+    563,
+    1162,
+    493
+   ],
+   "engine_bounds_y_count": [
+    560,
+    1157,
+    491
+   ],
+   "start_error_px": 3,
+   "end_error_px": 5,
+   "pixel_count_ratio": 0.996
   },
   {
    "name": "initial-envelope-pose-matches-01",
    "result": "PASS",
-   "max_abs_corner_coordinate_px": 0.79,
+   "max_abs_corner_coordinate_px": 0.49,
    "corner_deltas": [
     [
-     0.17,
-     0.08
-    ],
-    [
      0.05,
-     0.0
+     0.09
     ],
     [
-     -0.24,
+     0.13,
+     -0.01
+    ],
+    [
+     -0.31,
      -0.34
     ],
     [
-     -0.79,
-     0.37
+     -0.49,
+     0.35
     ]
    ]
   },
@@ -215,7 +256,7 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 5.98,
+   "mean_abs_luma": 6.0,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
   },
   {

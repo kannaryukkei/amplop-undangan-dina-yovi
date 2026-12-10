@@ -17,8 +17,8 @@
 ## Exact next task
 **Next action — pending owner authorization:** implement and visually validate the proposed ref05 front-pocket matte and initial card-pose correction in `docs/B1_T2_40_CARD_DIAGNOSIS.md`. Until separately authorized, do not change source/assets. Keep the t=0 settle correction isolated and keep B2 out of scope.
 <!-- B1-AUTO-BEGIN -->
-## B1 status: IMPLEMENTED, all 37 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48606779397 (source `a872a143544d8331e630dbcf2b8dd26099dc65b3`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+## B1 status: IMPLEMENTED, all 39 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48611928898 (source `63b517d151b541177d1c0d5930082bd9b90dc6d4`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
 - Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
 - Remaining defects: see `docs/B1_RESULTS.md`.
