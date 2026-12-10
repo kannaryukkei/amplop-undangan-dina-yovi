@@ -135,9 +135,15 @@ def main():
     def card_column_bounds(image, y0, y1, x=465):
         col = image[y0:y1, x].astype(np.int16)
         cream = (col[:, 0] > 150) & (col[:, 1] > 125) & (col[:, 2] > 90) & ((col[:, 1] - col[:, 2]) > 10)
-        ys = np.flatnonzero(cream)
+        labels, count = ndi.label(cream)
+        if not count: return None
+        sizes = ndi.sum(cream, labels, range(1, count + 1))
+        # Ignore isolated 1–2 px cream background flecks above/below the physical card edge.
+        keep = [i + 1 for i, size in enumerate(sizes) if size >= 10]
+        valid = np.isin(labels, keep)
+        ys = np.flatnonzero(valid)
         if not len(ys): return None
-        return [int(y0 + ys[0]), int(y0 + ys[-1]), int(len(ys))]
+        return [int(y0 + ys[0]), int(y0 + ys[-1]), int(valid.sum())]
     def check_card_match(name, reference, render, y0, y1, tol=8):
         ref_card = card_column_bounds(reference, y0, y1)
         got_card = card_column_bounds(render, y0, y1)
