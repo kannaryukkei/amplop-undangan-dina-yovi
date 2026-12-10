@@ -446,7 +446,11 @@ def main():
         b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1); p.goto(base2 + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
         for tt in (2.0, 2.2, 2.4, 2.6):
             u = p.evaluate(PAGE_JS, tt); a_ = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB'))
-            tails[str(tt)] = int((a_[1422:1445, 140:780].astype(int).mean(-1) > 170).sum())
+            roi_pale = a_[1422:1445, 140:780].astype(int).mean(-1) > 170
+            yy_tail, xx_tail = np.mgrid[1422:1445, 140:780]
+            seal_footprint = (xx_tail - 474) ** 2 + (yy_tail - 1401) ** 2 < 70 ** 2
+            # The landed gold seal legitimately overlaps this band; exclude only its measured circular footprint.
+            tails[str(tt)] = int((roi_pale & ~seal_footprint).sum())
         b.close()
     srv2.shutdown(); rec('card-tail-hidden-below-envelope', max(tails.values()) < 150, pale_px_by_t=tails, baseline_old_assets=31)
 
