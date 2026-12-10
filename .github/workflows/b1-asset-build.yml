@@ -133,6 +133,8 @@ jobs:
             assets/front-pocket.webp
             assets/invitation-card-rect.webp
             assets/top-lip.webp
+            assets/dz-seal.webp
+            assets/dz-seal-coin.webp
           if-no-files-found: warn
           retention-days: 30
 
@@ -144,7 +146,7 @@ jobs:
           printf '{"status":"passed","run_url":"%s","source_sha":"%s"}\n' "$RUN_URL" "$SRC" > qa/b1-run-status.json
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp assets/invitation-card-rect.webp assets/top-lip.webp \
+          git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp assets/invitation-card-rect.webp assets/top-lip.webp assets/dz-seal-coin.webp \
                   qa/b1-results.json qa/b1-generator-report.json qa/b1-run-status.json qa/evidence/b1 docs/B1_RESULTS.md CONTINUATION.md
           git commit -m "build(b1): regenerated assets + QA evidence from Actions run ${GITHUB_RUN_ID} [skip ci]"
           git fetch origin "$BRANCH"
