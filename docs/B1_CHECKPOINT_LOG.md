@@ -93,3 +93,13 @@ Remaining issues: see `CONTINUATION.md`.
 - Comparison job explicitly reported identical test files and **Acceptance (old FAIL and current PASS, same test): MET**. Both measurement jobs and the comparison job completed successfully.
 - This proves the regression test detects the previous right-edge shortfall and accepts the current geometry. It does **not** constitute visual approval of B1.
 - Visual inspection of the relevant current renders remains outstanding. The generated `docs/B1_RESULTS.md` and `qa/b1_finalize.py` still contain the obsolete “right edge stops ~7 px inside 02” statement; reconcile in Task 3.
+
+
+### B1-14 Task 3: stale right-edge finalizer status corrected (2026-12-10)
+- Source commit `9a9db911b6cee457d7dcb40db68f39ca77f079a9` changes only `qa/b1_finalize.py`. It removes the obsolete right-edge defect from the `remaining` list and derives the report wording from the live `settled-right-edge-matches-02` result.
+- The finalizer now asserts that the check exists and is PASS before producing a report, preventing a missing/failed regression check from being reported as fixed.
+- It writes the automated measurement and the old/current comparison evidence into a dedicated Right edge section, explicitly stating that visual verification has NOT been completed and B1 is NOT visually approved.
+- GitHub Actions run [48570723835](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48570723835) built source `9a9db911` and completed **SUCCESS**. The `b1_checks` stage passed all 33 checks, the finalizer ran, and the bot-generated report was committed.
+- Generated report `docs/B1_RESULTS.md` no longer lists the former ~7 px right-edge shortfall as an outstanding defect. It reports current max deviation 0.89 px, median -0.56 px, tolerance 3 px, and the old/current proof (old 6.65 px FAIL; current 0.89 px PASS).
+- Bot commit: `947f3e758f61ffc214aaba6febc2dae440473130`. The generated report and run-status file identify run 48570723835 as passed.
+- **Task 3 complete.** Automated right-edge status is reconciled. B1 remains NOT visually approved; visual verification is the next task.
