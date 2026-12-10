@@ -75,3 +75,11 @@ Remaining issues: see `CONTINUATION.md`.
 - Doubled crease steps: **B2**. The straight flap triangle does not reach the pocket V; below it show the inner mouth and the
   open-pose fold lines baked into the body layer from 04. Isolated layer renders confirm it.
 - Commit 487ad04; CI https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48550251269 success; bot HEAD 3f49f81.
+### B1-14 recovery audit (2026-12-10) — geometry committed, regression acceptance still open
+- Remote geometry commits are present: `80f3016` (generator derives the body right edge from reference 02; body/pocket crops 792 px) and `62937c1` (engine body/pocket boxes 792 px).
+- GitHub Actions run [48552205795](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48552205795) completed successfully. It rebuilt the assets and passed the 32 existing B1 checks. Its actual log contains no `settled-right-edge-matches-02` test.
+- The generated report `qa/b1-generator-report.json` records the rightmost bottom vertex of `quad02` and `quad04_body` at x=864.8; generated body/pocket assets are 792 px wide. This supports the geometry change but does not replace a dedicated regression test or visual acceptance.
+- `qa/b1_checks.py` still has no `settled-right-edge-matches-02` test. The claim in commit `62937c1` that it added this check is not supported by the committed file or CI log.
+- `CONTINUATION.md`, `docs/B1_RESULTS.md`, and the report text in `qa/b1_finalize.py` still contain stale right-edge/next-task wording. Do not treat B1-14 as complete.
+- Visual status: this audit verified GitHub files, generated report, and CI logs; it did not independently inspect new rendered image crops. Visual reinspection remains required.
+- **Next single task:** implement the missing right-edge regression test, prove old geometry fails and current geometry passes, inspect the relevant rendered frames, update the generated report text, and checkpoint. No other defect is authorized in that task.
