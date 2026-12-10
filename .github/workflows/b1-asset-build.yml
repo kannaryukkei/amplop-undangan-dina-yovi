@@ -1,0 +1,162 @@
+name: B1 asset build
+
+# Lives ONLY on b1/scene-static-reconstruction. Regenerates the B1 binary assets with prepare_assets_b1.py, runs the project
+# pipeline + B1 checks, and (only when everything passes) commits the assets and QA evidence back to this branch.
+# Anti-recursion: (1) commits made with GITHUB_TOKEN do not trigger workflows, (2) the job skips bot actors and "[skip ci]" commits,
+# (3) generated outputs are excluded from the path filter, (4) concurrency serialises runs.
+on:
+  push:
+    branches:
+      - b1/scene-static-reconstruction
+    paths:
+      - prepare_assets_b1.py
+      - b1_geometry.py
+      - requirements-b1.txt
+      - reference/**
+      - src/**
+      - index.html
+      - build_standalone.py
+      - setup_workspace.py
+      - assets/**
+      - qa/**
+      - docs/B1_*.md
+      - .github/workflows/b1-asset-build.yml
+      - '!qa/evidence/**'
+      - '!qa/b1-results.json'
+      - '!qa/b1-generator-report.json'
+      - '!qa/b1-run-status.json'
+      - '!qa/b1_debug/**'
+      - '!qa/baseline-results.json'
+      - '!qa/R5-baseline-playback.mp4'
+      - '!docs/B1_RESULTS.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-asset-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    env:
+      BRANCH: b1/scene-static-reconstruction
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-b1.txt
+
+      - name: System packages (FFmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-b1.txt
+          python - <<'PY'
+          from PIL import features
+          import numpy, scipy, cv2, PIL
+          assert features.check('webp'), 'Pillow was built without WebP support'
+          print('Pillow', PIL.__version__, 'WebP OK | numpy', numpy.__version__, '| scipy', scipy.__version__, '| opencv', cv2.__version__)
+          PY
+
+      - name: Install Chromium and its system dependencies
+        run: python -m playwright install --with-deps chromium
+
+      - name: Verify Chromium launches
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--no-sandbox'])
+              pg = b.new_page()
+              pg.set_content('<canvas id="c" width="8" height="8"></canvas>')
+              assert pg.evaluate("!!document.getElementById('c').getContext('2d')"), 'canvas 2d unavailable'
+              print('Chromium', b.version, 'launched and rendered a canvas')
+              b.close()
+          PY
+
+      - name: Rebuild B1 assets
+        run: python prepare_assets_b1.py
+
+      - name: Project pipeline and B1 checks
+        id: qa
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          mkdir -p qa/evidence/b1/logs
+          fail=0
+          step() { name="$1"; shift; echo "::group::$name"; "$@" 2>&1 | tee "qa/evidence/b1/logs/$name.log"; rc=${PIPESTATUS[0]}; echo "::endgroup::"; echo "$name rc=$rc" >> qa/evidence/b1/logs/summary.txt; [ "$rc" -eq 0 ] || fail=1; }
+          step setup_workspace     python setup_workspace.py
+          step analyze_b1_inputs   python qa/analyze_b1_inputs.py
+          step check_flap_geometry python qa/check_flap_geometry.py
+          step capture_frames      python qa/capture_frames.py qa/evidence/b1/frames 0,0.9
+          step build_standalone    python build_standalone.py
+          step run_baseline_checks python qa/run_baseline_checks.py
+          step b1_checks           python qa/b1_checks.py qa/evidence/b1
+          cp qa/baseline-results.json qa/evidence/b1/baseline-results.json 2>/dev/null
+          # run_baseline_checks overwrites Milestone A evidence; restore it
+          git checkout -- qa/R5-baseline-playback.mp4 qa/baseline-results.json
+          exit $fail
+
+      - name: Upload evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b1-evidence-${{ github.run_id }}
+          path: |
+            qa/evidence/b1/
+            qa/b1-results.json
+            qa/b1-generator-report.json
+            qa/b1_debug/
+            assets/scene-static.webp
+            assets/foreground-plants.webp
+            assets/envelope-body-open.webp
+            assets/front-pocket.webp
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Commit results to the B1 branch (only when everything passed)
+        if: steps.qa.outcome == 'success'
+        run: |
+          python qa/b1_finalize.py "$RUN_URL" "$GITHUB_SHA"
+          printf '{"status":"passed","run_url":"%s","source_sha":"%s"}\n' "$RUN_URL" "$GITHUB_SHA" > qa/b1-run-status.json
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/scene-static.webp assets/foreground-plants.webp assets/envelope-body-open.webp assets/front-pocket.webp \
+                  qa/b1-results.json qa/b1-generator-report.json qa/b1-run-status.json qa/evidence/b1 docs/B1_RESULTS.md CONTINUATION.md
+          git commit -m "build(b1): regenerated assets + QA evidence from Actions run ${GITHUB_RUN_ID} [skip ci]"
+          git fetch origin "$BRANCH"
+          git rebase "origin/$BRANCH"
+          git push origin "HEAD:$BRANCH"
+          echo "Pushed $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Record failure status (diagnostics only, no assets)
+        if: steps.qa.outcome == 'failure'
+        run: |
+          printf '{"status":"failed","run_url":"%s","source_sha":"%s","steps":"%s"}\n' "$RUN_URL" "$GITHUB_SHA" "$(tr '\n' ';' < qa/evidence/b1/logs/summary.txt)" > qa/b1-run-status.json
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/b1-run-status.json
+          [ -f qa/b1-results.json ] && git add qa/b1-results.json
+          git commit -m "ci(b1): failure status for Actions run ${GITHUB_RUN_ID} (no assets committed) [skip ci]"
+          git fetch origin "$BRANCH"
+          git rebase "origin/$BRANCH"
+          git push origin "HEAD:$BRANCH"
+          echo "B1 validation FAILED; B1 is not complete. See $RUN_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
