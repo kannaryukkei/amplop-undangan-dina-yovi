@@ -35,16 +35,20 @@ PAGE_JS = """async (t) => {
 }"""
 
 def render_frames():
-    srv, base = serve(); errs = []; frames = {}
+    srv, base = serve(); errs = []; frames = {}; poses = {}
     with sync_playwright() as pw:
         b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
         for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9),
-                       ('t1.90', 1.9), ('t2.40', 2.4), ('t6.38', 6.38), ('t7.15', 7.15), ('t10.80', 10.8), ('plate_only', 'plate_only')):
+                       ('t1.48', 1.48), ('t1.70', 1.70), ('t1.90', 1.9), ('t2.10', 2.10),
+                       ('t2.40', 2.4), ('t2.72', 2.72), ('t2.82', 2.82), ('t3.05', 3.05),
+                       ('t6.38', 6.38), ('t7.15', 7.15), ('t10.80', 10.8), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
+            if isinstance(t, (int, float)):
+                poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
         b.close()
-    srv.shutdown(); return frames, errs
+    srv.shutdown(); return frames, errs, poses
 
 def main():
     K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
@@ -164,7 +168,7 @@ def main():
     rec('body-bottom-edge-is-velvet', dark < 0.01, near_black_frac=round(dark, 4), px=int(len(px)))
 
     # ---- 4 real engine renders + reference comparison
-    fr, errs = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
+    fr, errs, poses = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
     # Match the exposed card strip at the centerline of ref05, not the old V-shaped reveal.
     def card_column_bounds(image, y0, y1, x=465):
@@ -248,6 +252,76 @@ def main():
             gold_area_ratio=round(float(seal_area_ratio), 3))
     else:
         rec('initial-seal-matches-01', False, ref_stats=ref_seal, render_stats=got_seal)
+
+    # Read-only motion diagnostics: identical HSV gold segmentation on approved keyframes and engine renders.
+    # The selected component is the one nearest the engine's calculated seal center, avoiding table highlights.
+    def seal_motion_stats(image, expected=None, landing=False):
+        x0, x1 = 350, 600
+        y0, y1 = (1220, 1580) if landing else (900, 1300)
+        roi = image[y0:y1, x0:x1]
+        hsv = cv2.cvtColor(roi, cv2.COLOR_RGB2HSV)
+        gold = ((hsv[..., 0] >= 8) & (hsv[..., 0] <= 38) &
+                (hsv[..., 1] > 65) & (hsv[..., 2] > 65)).astype(np.uint8)
+        labels, count = ndi.label(gold)
+        if count == 0: return None
+        sizes = ndi.sum(gold, labels, range(1, count + 1))
+        candidates = []
+        for idx, area in enumerate(sizes, start=1):
+            if area < 120: continue
+            yy, xx = np.where(labels == idx)
+            gx, gy = float(xx.mean() + x0), float(yy.mean() + y0)
+            distance = float(np.hypot(gx - expected[0], gy - expected[1])) if expected else 0.0
+            candidates.append((distance if expected else -float(area), int(area), idx, gx, gy, xx, yy))
+        if not candidates: return None
+        chosen = min(candidates, key=lambda item: item[0])
+        _, area, idx, gx, gy, xx, yy = chosen
+        x_min, x_max = int(xx.min() + x0), int(xx.max() + x0)
+        y_min, y_max = int(yy.min() + y0), int(yy.max() + y0)
+        return {
+            'bbox': [x_min, y_min, x_max - x_min + 1, y_max - y_min + 1],
+            'center': [round((x_min + x_max) / 2, 2), round((y_min + y_max) / 2, 2)],
+            'pixel_centroid': [round(gx, 2), round(gy, 2)],
+            'area': area,
+            'aspect': round((x_max - x_min + 1) / max(1, y_max - y_min + 1), 3)
+        }
+
+    reference_motion = {}
+    for label, image, landing in (
+        ('ref01', K01, False), ('ref02', K02, False), ('ref03', K03, False),
+        ('ref04', K04, True), ('ref05', K05, True), ('ref06', K06, True), ('ref07', K07, True)
+    ):
+        reference_motion[label] = seal_motion_stats(image, landing=landing)
+
+    engine_motion = {}
+    for key in ('t0.78', 't0.90', 't1.48', 't1.70', 't1.90', 't2.10',
+                't2.40', 't2.72', 't2.82', 't3.05', 't6.38', 't7.15'):
+        pose = poses.get(key)
+        if pose:
+            engine_motion[key] = {
+                'pose': {name: round(float(pose[name]), 4) if isinstance(pose.get(name), (int, float)) else pose.get(name)
+                         for name in ('x', 'y', 'rot', 'sx', 'sy', 'shadow', 'attached')},
+                'pixels': seal_motion_stats(fr[key], expected=(pose['x'], pose['y']), landing=pose['y'] > 1250)
+            }
+    def bbox_delta(reference, engine):
+        if not reference or not engine: return None
+        rb, eb = reference['bbox'], engine['bbox']
+        return {
+            'center_delta': [round(engine['center'][i] - reference['center'][i], 2) for i in (0, 1)],
+            'size_delta': [eb[i + 2] - rb[i + 2] for i in (0, 1)],
+            'reference_bbox': rb, 'engine_bbox': eb
+        }
+    diagnostics['seal_motion_reference_metrics'] = {
+        'reference_keyframes': reference_motion,
+        'engine_frames': engine_motion,
+        'comparisons': {
+            'ref03_vs_t1.90': bbox_delta(reference_motion['ref03'], engine_motion.get('t1.90', {}).get('pixels')),
+            'ref05_vs_t2.40': bbox_delta(reference_motion['ref05'], engine_motion.get('t2.40', {}).get('pixels')),
+            'ref06_vs_t6.38': bbox_delta(reference_motion['ref06'], engine_motion.get('t6.38', {}).get('pixels')),
+            'ref07_vs_t7.15': bbox_delta(reference_motion['ref07'], engine_motion.get('t7.15', {}).get('pixels'))
+        },
+        'note': 'Diagnostic only; no motion thresholds are gating. Gold HSV segmentation is applied identically to references and engine renders.'
+    }
+
     # exposure-match engine render to 02 (per-channel gain over the region outside envelope+foliage), then compare
     def matched(a, ref, valid):
         gains = [float(ref[..., i][valid].mean() / max(1, a[..., i][valid].mean())) for i in range(3)]
