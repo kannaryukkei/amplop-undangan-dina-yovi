@@ -1,5 +1,5 @@
 <!-- B1-LATEST-RUN-BEGIN -->
-> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48683163550 (source `961398a9ab8b4516c3319481bf88956173bde899`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
+> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48726394666 (source `ed92306a321f7a63bb28797eb0414e125bd3cb6f`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
 <!-- B1-LATEST-RUN-END -->
 
 # B1 results — current status
