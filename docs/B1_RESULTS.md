@@ -4,20 +4,41 @@
 
 # B1 results — current status
 
-## Latest CI run: FAILED
+## Latest CI run: FAILED (known Ref06 failure only)
 
-- **Run:** [48657263174](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48657263174)
-- **Source commit:** `10791fafaec6c7772ad63408a4976e78297c1d93`
-- **B1 checks:** **44 PASS, 1 FAIL**.
-- **Only failing check:** `card-exposure-centerline-matches-06` (Ref06).
-  - Reference bounds: y=676–936.
-  - Engine bounds: y=679–919.
-  - Start-edge error: 3 px; end-edge error: **17 px**.
-- **Other keyframe gates:** Ref03 seal attached pose PASS (center error 1.58 px); Ref05 detached seal PASS (center error 0.45 px); Ref05 and Ref07 card-exposure checks PASS.
-- **Baseline runner:** 6/6 tests PASS; responsive viewport checks 5/5 PASS.
-- **Playback evidence:** H.264, 24 fps, 10.958 s, 263 encoded frames from 77 captured frames. This is adequate for a basic playback artifact, but the limited captured-frame count should be considered before judging motion smoothness.
-- **Evidence directory:** `qa/evidence/b1-runs/48657263174-1/`.
-- **Publication:** failure status and text diagnostics were committed; generated image/video assets were not included in the failure-status commit.
+- **Run:** [48683163550](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48683163550)
+- **Source commit:** `961398a9ab8b4516c3319481bf88956173bde899` (Phase 1B: QA gate + boundary diagnostic; `src/engine.js` unchanged since Phase 1A `30be0bdecd0d8f214d16567e83331bbd3fca192a`).
+- **B1 checks:** **45 PASS, 1 FAIL** (46 total; Phase 1B added `seal-attached-pose-matches-ref02`).
+- **Only failing check:** `card-exposure-centerline-matches-06` (Ref06), unchanged and out of scope: reference y=676-936, engine y=679-919, start error 3 px, end error **17 px**.
+- **Seal gates (all PASS):**
+  - Ref01 `initial-seal-matches-01`: center error 0.21 px, gold area ratio 1.029.
+  - Ref02 `seal-attached-pose-matches-ref02` (**new**): bbox-center error 0.50 px (delta 0.0, -0.5), max bbox width/height error 1 px (engine 128x126 vs reference 128x125), pixel-centroid error 0.14 px (delta -0.12, -0.08), gold area ratio 0.999. Tolerances 2 px / 2 px / 2 px.
+  - Ref03 `seal-attached-pose-matches-ref03`: center error 1.58 px, max size error 1 px.
+  - Ref05 `detached-seal-round-at-ref05`: center error 0.45 px, radius error 0.82 px.
+- **Other keyframe gates:** Ref05 and Ref07 card-exposure checks PASS.
+- **Baseline runner:** 6/6 tests PASS; responsive viewport checks 5/5 PASS; no page or console errors.
+- **Previous run:** 48680306674 (Phase 1A, source `30be0bd`) failed on the same single check; Phase 1B introduced no new failure.
+- **Evidence directory:** `qa/evidence/b1-runs/48683163550-1/` (text logs and baseline JSON committed; images/video are in the Actions artifact `b1-evidence-48683163550` only).
+- **Playback video:** not re-assessed in Phase 1B; earlier runs captured far fewer real frames than encoded frames, so it is not evidence of motion smoothness.
+
+### Phase 1B boundary diagnostic (diagnostic only, no gate)
+
+The engine uses the settling-plane path while `settle < 1 - 1e-8` and the direct attached path otherwise. `settle` converges to 1 so quickly (1 - settle = 8e-12 at t=0.7799) that the real switch is at **t\* = 0.778941**, not 0.78. Consequently the requested times 0.7799 / 0.7800 / 0.7801 are all on the attached path; they are reported as requested, and a pair straddling t\* (found at run time by bisection, +/-1e-6 s) was added so the actual path switch is measured. Same-path control pairs are exactly zero.
+
+| Pair | Paths | Seal centroid step | Seal bbox size delta | Seal area delta | Seal gold pixels: max level / px > 6 | Everything outside seal+10 px ring: max level / px > 6 |
+|---|---|---|---|---|---|---|
+| 0.7799 -> 0.7801 | attached -> attached | 0.000 px | 0, 0 | +1 | 8 / 7 | 2 / 0 |
+| 0.7799 -> 0.7800 | attached -> attached | 0.000 px | 0, 0 | 0 | 0 / 0 | 0 / 0 |
+| 0.7800 -> 0.7801 | attached -> attached | 0.000 px | 0, 0 | +1 | 8 / 7 | 2 / 0 |
+| t\*-1e-6 -> t\*+1e-6 | settling-plane -> attached | **0.098 px** | 0, 0 | +9 (ratio 1.0007) | **11 / 113 of ~12.3k** | **33 / 250** |
+| control (settling, same path) | settling -> settling | 0.000 px | 0, 0 | 0 | 0 / 0 | 0 / 0 |
+| control (attached, same path) | attached -> attached | 0.000 px | 0, 0 | 0 | 0 / 0 | 0 / 0 |
+
+Reading (measured, not a gate):
+- **The seal is geometrically continuous across the path switch:** centroid moves 0.098 px, bounding box is identical, area changes 0.07%. This meets the Phase 1A continuity requirement.
+- **Seal pixel differences** (max 11 levels on 113 of ~12.3k gold pixels, 0.9%) lie on the seal's rim/engraving edges (sub-pixel anti-aliasing from drawing the seal with the settle-plane transform vs the direct path). No displacement.
+- **The larger full-frame discontinuity is the envelope**, not the seal: outside the seal and a 10 px ring, 250 px change by more than 6 levels (max 33), concentrated on the envelope outline/top lip and a faint triangulated mesh grid (x16 diff image) from the settling mesh vs direct envelope rendering. Envelope interior excluding the seal: mean 0.04 luma, max 7.5. This is reported separately and no global pixel-difference gate was created. Whether Phase 1A's "~11 level" figure refers to the seal rim or to the envelope was not independently established; both 11 (seal rim) and 33 (envelope edges) were measured here.
+- **Visual inspection (local render, Chromium):** Ref02 crop vs engine t=0.78 shows matching seal position, size, rim and monogram. Observed, not gated and not addressed: the engine's attached seal shows a darker burgundy backing disc around the gold rim and a different flap-crease geometry than Ref02. Machine-readable data: `diagnostics["seal_boundary_t0.78"]` and `diagnostics["seal_ref02_vs_t0.78"]` in `qa/b1-results.json`.
 
 The machine-readable current-run result is `qa/b1-results.json`; the exact run status is `qa/b1-run-status.json`. B1 is **not visually approved**.
 
