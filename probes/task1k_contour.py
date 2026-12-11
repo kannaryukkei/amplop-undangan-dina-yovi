@@ -1,6 +1,7 @@
 """Task 1K flap-silhouette detector (read-only helper). Replaces the F2 'first burgundy run from y=400' detector, which latched
 onto static non-flap pixels at y=400. Here: burgundy+dark mask -> closing -> 7x7 opening -> connected component seeded INSIDE the flap ->
 dilate-and-intersect (restores the tip) -> hole fill, restricted to the flap window (rows Y_MIN..Y_MAX, cols X0..X1).
+Per row only the contiguous run on the flap axis is used (curtain/pillar leaks that join far below are ignored).
 Cross-checked per row by an independent luma-gradient edge. v2 overlays showed leaks into warm shadow / pillar lines, hence LUMA_MAX + opening."""
 import numpy as np
 from scipy import ndimage as ndi
@@ -35,8 +36,15 @@ def _luma(img):
     return img[..., 0] * 0.299 + img[..., 1] * 0.587 + img[..., 2] * 0.114
 
 def extents(comp, y):
-    xs = np.flatnonzero(comp[y - Y_MIN])
-    return (int(xs[0] + X0), int(xs[-1] + X0)) if len(xs) >= MIN_W else None
+    """Edges of the contiguous run nearest the flap axis (x=SEED[0]); must lie within 25 px of the axis. Isolated leaks beside the
+    flap (curtain stem, window pillar) that join the component only far below are therefore ignored."""
+    row = comp[y - Y_MIN].astype(np.int8)
+    d = np.diff(np.r_[0, row, 0]); s = np.flatnonzero(d == 1); e = np.flatnonzero(d == -1)
+    if not len(s): return None
+    cx = SEED[0] - X0
+    dist = [max(s[i] - cx, cx - (e[i] - 1), 0) for i in range(len(s))]
+    k = int(np.argmin(dist))
+    return (int(s[k] + X0), int(e[k] - 1 + X0)) if dist[k] <= 25 and e[k] - s[k] >= MIN_W else None
 
 def grad_edge(L, y, x, side, win=10):
     row = L[y, max(x - win - 2, 0):x + win + 3]
