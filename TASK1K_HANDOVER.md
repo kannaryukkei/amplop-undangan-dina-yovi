@@ -24,15 +24,20 @@ GitHub is the source of truth. Chat history and session memory are not.
 | C1 CI: probe evidence (bot) | `840a190d322c6f9e6eca9bf1d1c44f533b09505f` `evidence(task1k): probe run 48892786989 [skip ci]`, files under `qa/evidence/task1k-probe/48892786989-1/` | VERIFIED via `get_commit` (13 files added) |
 | C1 CI: B1 failure status (bot) | `3e09e44a2210a96fd9b3845b40e669b9b3ebc011` `ci(b1): failure status for Actions run 48892786742 (no assets committed) [skip ci]` | VERIFIED. Two expected t=2.40 gates red, see section 12 |
 | Source baseline (before C1) | `ff6adc731ae84c04ee4a67ade580ad6f12659781` (`src/engine.js` blob `60e28cb8`) | Superseded by the C1 source commit |
-| Working tree | none: this session has no local clone | LIMITATION |
+| F2 probe script | `96cc565c0dc44a0ada6a9de49070b53a5046bf4e` (`probes/task1k_f2.py`) | VERIFIED on branch; read-only hairline + contour analysis |
+| F2 probe hook | `2e532a6b795c07dfbdf3201f44865780abfd9d1a` (`probes/task1k_probe.py`) | VERIFIED; invokes F2 after the existing sweep, isolated from sweep exit status |
+| F2 CI evidence | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (run `48896008417`) | VERIFIED: probe and F2 SUCCESS; evidence under `qa/evidence/task1k-probe/48896008417-1/` |
+| Latest remote branch HEAD | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` | VERIFIED by comparing this SHA with `b1/scene-static-reconstruction`; identical |
+| Latest remote `src/engine.js` | blob `cb3f00729440fa5f621358e1a0ededd274736bc4` (C1 commit `901e8eb`) | VERIFIED. The subsequent 3-point C1 correction mentioned by the prior Claude session is NOT in this remote file/commit history |
+| Local working tree after prior Claude's last action | Unknown; prior session reported starting a 3-point edit after cloning at `d4d423b`, but no commit or diff was supplied | UNVERIFIED / POSSIBLY UNCOMMITTED. Recover only if that exact workspace is still accessible; otherwise re-derive from remote evidence. |
 
 ## 1. Environment capabilities (verified by running them)
 
 | Capability | Result |
 |---|---|
-| `git clone` | BLOCKED: no DNS for github.com in the sandbox (earlier session). C1 session: `gh` has no repository access either (token invalid / repo not enabled) |
-| Playwright + Chromium, Python numpy/PIL/cv2/scipy, FFmpeg 6.1.1, Node 22 | present; Chromium launches and has Canvas 2D |
-| Rendering the real engine locally | BLOCKED: binary assets/references cannot reach the sandbox disk. Large GitHub results are saved only as a 726-byte pointer to a raw download URL, which needs network |
+| `git clone` | Earlier sandbox sessions were blocked; the latest Claude session reported a successful clone at `d4d423b` |
+| Playwright + Chromium, Python numpy/PIL/cv2/scipy, FFmpeg 6.1.1, Node 22 | present; prior Claude reported local Chromium render in 5.7 s |
+| Rendering the real engine locally | Prior Claude reported a 542-frame hash baseline and local output matching CI. This is a session claim, not independently re-verified here. |
 | Viewing images | WORKS through `get_file_contents` for small images (the 30 KB probe panels display inline). A 1.25 MB PNG does NOT |
 | Reading large text | `get_file_contents` returns a 6k-line `probe.json` inline and it costs a lot of context. In the C1 session a subagent read it in its own context and returned a compact table (works, see section 12). Better: probe follow-up F1 (section 11) |
 | GitHub Actions | WORKS: renders and commits evidence. No tool here can trigger or read Actions runs/artifacts directly; only committed files are readable |
@@ -117,23 +122,26 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 | Read-only investigation 1 and 2 | DONE |
 | P1 probe infrastructure (new files only) | DONE and VERIFIED end to end by run 48889913234 (`status: ok`, no page errors) |
 | Baseline probe evidence (no engine change) | DONE (section 11) |
-| C1 Ref04 card and pocket correction | WIP: implemented and pushed (`901e8eb`), rendered and measured (section 12). Objectives met in the render; 2 t=2.40 gates are red by design until C3 retargets them; visual acceptance by the user pending |
-| C2 open flap geometry | NOT STARTED |
+| C1 Ref04 card and pocket correction | WIP: base correction pushed in `901e8eb`; visual acceptance pending. A later Claude session reported starting a 3-point correction locally, but no source diff is present on remote HEAD `d4d423b`. |
+| F2 hairline + contour probe | DONE / CI SUCCESS (`48896008417`), but the hairline evidence is diagnostic and the current contour detector is NOT VALID for C2 (see section 11). |
+| C2 open flap geometry | NOT STARTED; do not use F2 contour summary without repairing its detector. |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-Only `src/engine.js` was changed by C1 (one commit, +18/-1). No asset, QA, reference or probe file was changed by hand.
+C1's only remotely committed engine change remains `901e8eb` (`src/engine.js`, +18/-1). F2 adds probe-only code/evidence. No C1 correction from the latest Claude local session has been verified on the remote branch.
 
-## 9. Exact next action (handoff update: 2026-12-12)
+## 9. Exact next action (handoff update: F2 run 48896008417)
 
-The user has now authorized the remaining heavy engineering to be delegated to Claude. This supersedes the earlier STOP instruction, but does NOT mean the user has personally approved the C1 visual result.
+The current remote branch is `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`. This is the only guaranteed recoverable state.
 
-1. Perform a focused C1 visual acceptance review from the fresh run `48894799217`: inspect `ref04_vs_engine_t2.40.jpg`, `ref05_vs_engine_t2.60.jpg`, and `ref05_vs_engine_t2.70.jpg`, using `compact.json` first and `probe.json` only for unresolved x=140/x=790 columns. Resolve or explicitly bound: the Ref04 hairline, the x=140 cream pixels around t=1.96-2.06, and whether the 0.20 s reveal from 2.50-2.70 is visually acceptable. Do not repeat C0/P1 diagnosis, baseline probe, or C1 implementation.
-2. State a clear evidence-based C1 technical recommendation. If there is a material C1 defect, make only the smallest C1 correction and rerun probe + asset QA. If C1 is technically sound, document that finding and proceed to C2; do not claim personal/user visual approval.
-3. C2: correct the open-flap geometry (rendered crest is about 21-26 px too low; Ref crest 454/452, engine around 480/478 at t=2.40). First implement a valid flap-contour measurement (existing x=300/640 crest columns are contaminated by static scene features). Keep corrections time-local or scoped to `_drawFlap`. Preserve closed pose, Ref01-03, attached seal anchor, `FLAP_DEPTH`, Ref08 cache at theta=.995pi, and Ref06/07/08 frames. Do not globally alter `_flapPoint`.
-4. Only after C1 and C2 are reviewed, do C3: retarget Ref05 QA mapping and add Ref04 hairline + monotonic reveal gates. Do not weaken existing thresholds. Keep the two expected red C1 gates until their proper C3 retarget.
-5. Update this handover at each checkpoint, commit/push one file at a time, re-fetch remote tip/blob before every write, verify the remote SHA and CI. If quota is low, stop engineering and persist the exact state first.
+1. First inspect whether the prior Claude workspace/local clone is still accessible and has the uncommitted `src/engine.js` diff (the previous agent said it had just started a 3-point C1 correction). If found, inspect the exact diff and run `git diff`; do not push blindly. If the workspace is not accessible, start from the remote `src/engine.js` blob `cb3f00729440fa5f621358e1a0ededd274736bc4`. Do not invent the missing three edits.
+2. Continue C1 correction using F2 hairline evidence: Ref04 bright band is y=852-854; x=465 has a strong luma feature near y=852-853, absent in engine t=2.40 but present in engine t=2.44. Inspect `f2_hairline_zoom_ref04_e2.40_e2.44_e2.50.jpg` and make the smallest timing/geometry correction only if the visual comparison supports it. Also inspect `f2_wedge_e1.96_e2.04_e2.12.jpg` to resolve the x=140 observation. Preserve the 542-frame local/CI parity claim by reproducing it before trusting local render iterations.
+3. The F2 hairline output is diagnostic, not a pass/fail gate. Do not claim C1 accepted until the actual panels and visual result have been reviewed.
+4. Repair the F2 flap-contour detector before C2: it currently reports crest y=400 for every reference and engine frame, which is false. Build a geometrically constrained flap mask/ROI, validate its contour against Ref04/05 and overlays, then use it to guide C2. Never base C2 on the current F2 contour summary.
+5. C2 geometry remains unresolved (original verified mismatch about 21-26 px at x=465). Keep any correction localized to the open-flap phase or `_drawFlap`; preserve closed pose, Ref01-03, seal anchor, `FLAP_DEPTH`, Ref08 cache, and exact Ref06/07/08 regression frames.
+6. Only after C1 and C2 are reviewed, proceed to C3 QA retarget and new Ref04 hairline/monotonic-reveal gates. Never weaken thresholds.
+7. At every checkpoint, update this file, commit/push one file at a time, verify remote SHA and CI. If quota is low, stop engineering and persist the exact state first. Do not repeat C0/P1 or the already completed F1/F2 runs.
 
 ## 10. Resume instruction
 
@@ -165,7 +173,27 @@ Note: `qa/evidence/task1k-probe/48889913234-1/logs/prepare_assets_b1.log` etc. w
 ### Follow-ups for the probe
 
 - F1 DONE and CI-VERIFIED: source commit `32502882efb617535fdb40d674e15824a03e8141` adds `compact.json` generation to `probes/task1k_probe.py`. Run `48894799217` completed SUCCESS; `probe status: ok`, 56 rows, `page_errors: []`, publish succeeded. Evidence: `qa/evidence/task1k-probe/48894799217-1/compact.json` (blob `52371720ba581778a209cb12732b28373c697f11`). It keeps the full `probe.json` and all eight panels. Key measurements: Ref04/Ref05 card bounds at x=465 are respectively `null` / `[802,884,58]`; Ref04 and Ref05 flap crest are `454/452`; engine at t=2.40 crest `480/478`; card is concealed at t=2.40, reveal begins t=2.50 ([844,860,17]), reaches t=2.60 ([814,874,59]) and t=2.70 ([802,889,82]). The x=140 cream observation at t=1.96-2.06 remains unresolved (compact metric is at x=465; full `probe.json` has the other columns).
-- F2 NOT STARTED: add a Ref04-capable card-hairline metric (without changing the existing card-column threshold) and a valid flap-contour metric for C2. Keep this as a separate scope from C1/C2 engine changes.
+- F2 IMPLEMENTED AND CI-VERIFIED, but NOT ACCEPTED AS A VALID C2 CONTOUR METRIC. Script `probes/task1k_f2.py` added by `96cc565c0dc44a0ada6a9de49070b53a5046bf4e`; hook added to `probes/task1k_probe.py` by `2e532a6b795c07dfbdf3201f44865780abfd9d1a`; run `48896008417` SUCCESS, evidence commit / current branch HEAD `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`. See findings below.
+
+### F2 — hairline and flap-contour diagnostic (run 48896008417)
+
+Source commits: `96cc565c0dc44a0ada6a9de49070b53a5046bf4e` (new `probes/task1k_f2.py`) and `2e532a6b795c07dfbdf3201f44865780abfd9d1a` (hook from `task1k_probe.py`). Run `48896008417` completed SUCCESS: rebuild, probe, F2, and evidence publication all succeeded; `page_errors: []`. Evidence commit is `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`.
+
+Hairline findings from `f2_compact.json`:
+- Ref04 has its strongest cream band at y=852-854, spanning approximately x=140-799.
+- At x=465, Ref04's luma profile has a strong bright feature around y=852-853 (values about 199/168). Engine t=2.40 has no equivalent peak (values remain around 15-30); engine t=2.44 does show a strong peak (about 157/185). This suggests the current C1 hairline may be late relative to Ref04. Treat it as a diagnostic clue, not a final pixel-acceptance metric; compare the committed zoom panel before altering C1.
+- The full F2 output does not settle the x=140 wedge observation by itself. Inspect `f2_wedge_e1.96_e2.04_e2.12.jpg` and attribute the pixels before changing card geometry.
+
+Contour findings — CURRENT DETECTOR INVALID:
+- F2 `contour()` scans from y=400 for the first burgundy run. It reports the "crest" at y=400 for Ref04, Ref05, Ref06, Ref07 and all engine frames. That is not the known flap crest around y=452 for Ref04/05, so the reported crest is a false detection.
+- The contour summary has implausible large errors (max_abs up to 789 px) and cross-reference contamination. Do NOT use these contour metrics to design or accept C2.
+- Repair the segmentation/ROI using the known envelope/flap geometry and validate the detected silhouette against Ref04/05 and a clean engine frame. Produce overlays/panels proving the measured contour tracks the actual flap. Only then use the metric for C2.
+- The reference F2 compact values `crest: y=400` are a detector failure, not a newly discovered geometry change.
+
+### Remote state at handoff
+- Branch HEAD: `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (verified equal to `b1/scene-static-reconstruction`).
+- Remote `src/engine.js` is still blob `cb3f00729440fa5f621358e1a0ededd274736bc4`, i.e. the already committed C1 implementation from `901e8eb`.
+- The previous Claude session reported: clone at `d4d423b`, clean working tree, local 542-frame hash baseline matched CI, then started a 3-point edit to `src/engine.js`. No resulting commit SHA or diff exists remotely. These local edits may be lost when changing accounts. Do not assume they exist on the new account; recover the diff from the old workspace only if it remains accessible. If not, re-derive the correction from the committed source and F2 evidence rather than guessing what the three edits were.
 
 ## 12. C1 — Ref04 card concealment and pocket correction (session of 2026-12-12)
 
