@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "901e8eb829c51a10c11c876a851718bd04279108",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48892786742",
- "generated_at": "2026-12-11T22:53:39Z",
+ "source_sha": "0f5985a3c801a3b91f07bba0afc99a621f059b94",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48899863094",
+ "generated_at": "2026-12-11T23:43:13Z",
  "all_pass": false,
  "tests": [
   {
@@ -303,14 +303,14 @@
    "name": "ref06-card-top-boundary-registration",
    "result": "PASS",
    "reference": {
-    "slope": -0.008029537594424816,
-    "angle_deg": -0.46004872879223496,
+    "slope": -0.008029537594424641,
+    "angle_deg": -0.4600487287922249,
     "y_at_x465": 674.7073917182582,
     "support": 450
    },
    "engine": {
-    "slope": -0.00882506415669594,
-    "angle_deg": -0.5056258040413958,
+    "slope": -0.008825064156695765,
+    "angle_deg": -0.5056258040413858,
     "y_at_x465": 674.0616158872663,
     "support": 450,
     "alpha_threshold": 254
@@ -527,9 +527,9 @@
     "support": 491
    },
    "engine_alpha_top": {
-    "slope": 3.0402060306877325e-16,
-    "angle_deg": 1.741909744086275e-14,
-    "y_at_x465": 321.99999999999994,
+    "slope": 1.4611715451618657e-16,
+    "angle_deg": 8.371896268238407e-15,
+    "y_at_x465": 322.0,
     "support": 541,
     "alpha_threshold": 254
    },
@@ -805,7 +805,7 @@
    "frames": {
     "t2.40": {
      "pixel_identical": false,
-     "changed_px": 63447
+     "changed_px": 63393
     },
     "t6.38": {
      "pixel_identical": true,
@@ -2522,9 +2522,9 @@
      "support": 491
     },
     "engine": {
-     "slope": 3.0402060306877325e-16,
-     "angle_deg": 1.741909744086275e-14,
-     "y_at_x465": 321.99999999999994,
+     "slope": 1.4611715451618657e-16,
+     "angle_deg": 8.371896268238407e-15,
+     "y_at_x465": 322.0,
      "support": 541,
      "alpha_threshold": 254
     }
