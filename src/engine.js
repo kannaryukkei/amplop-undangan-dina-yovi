@@ -30,6 +30,12 @@ const SEAL_ANCHOR=Object.freeze({x:469,y:1149}),SEAL_SETTLED=Object.freeze({scal
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,segment=(t,a,b)=>clamp((t-a)/Math.max(.0001,b-a),0,1);
 const easeInOut=t=>{const x=clamp(t,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;},easeOut=t=>1-Math.pow(1-clamp(t,0,1),3),easeOutBack=t=>{const x=clamp(t,0,1),c1=1.05,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
 const smoothStep5=t=>{const x=clamp(t,0,1);return x*x*x*(x*(x*6-15)+10);};
+// Task 1K C1: Ref04 card concealment. Time-local correction window [start,end). Outside it the original curves are used unchanged.
+// offset: card offset held through flatEnd (card top ~y=852, only a hairline above the pocket edge). lip: flat pocket edge held through flatEnd (~y=854).
+// lipSettle: the side lip reaches lip by this time. The centre V follows the closing front flap so it is hidden before the card is exposed (draw-order switch at t~2.129).
+// end (2.70) is a provisional engineering blend endpoint, not a Ref05 retarget; both corrections are exactly zero at and after it.
+const C1=Object.freeze({start:1.92,flatEnd:2.40,end:2.70,offset:287,lip:854,lipSettle:1.99});
+const c1CardOffset=(t,base)=>t<C1.start||t>=C1.end?base:t<=C1.flatEnd?C1.offset:lerp(C1.offset,base,smoothStep5(segment(t,C1.flatEnd,C1.end)));
 const ref06CardPoseWeight=t=>t<=2.4||t>=7.15?0:t<=6.38?smoothStep5(segment(t,2.4,6.38)):1-smoothStep5(segment(t,6.38,7.15));
 const DEFAULTS={assetBase:'assets/',assetMap:null,onComplete:null,onProgress:null,onStateChange:null};
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Could not load asset: '+src));im.src=src;});}
@@ -86,7 +92,7 @@ _buildRef08FlapCache(){const width=772,theta=Math.PI*.995,tip=this._flapPoint(CX
 resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}this.render(this.time);}
 _emitState(){this.options.onStateChange?.(this.state);}
 _notifyProgress(t){this.options.onProgress?.(clamp(t/TIMELINE.duration,0,1),t,TIMELINE.duration);}
-sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15))),poseWeight=ref06CardPoseWeight(t);return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.514,push),camX:0,camY:lerp(0,-123,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2))),cardPose:{scaleX:lerp(1,REF06_CARD_POSE.scaleX,poseWeight),scaleY:1,rotation:REF06_CARD_POSE.rotation*poseWeight,dx:REF06_CARD_POSE.dx*poseWeight,dy:REF06_CARD_POSE.dy*poseWeight},cardArtwork:{weight:poseWeight,dx:4*poseWeight,dy:-8.58*poseWeight},cardFraming:{scaleX:lerp(1,1.089,push),scaleY:lerp(1,1.12,push),dx:2*push,dy:53.32*push},sealFraming:{scale:lerp(1,1.19,push),dx:0,dy:11.32*push},sceneBlur:5*push,cardShadow:lerp(.12,.34,extraction)};}
+sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=c1CardOffset(t,t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15)))),poseWeight=ref06CardPoseWeight(t);return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.514,push),camX:0,camY:lerp(0,-123,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2))),cardPose:{scaleX:lerp(1,REF06_CARD_POSE.scaleX,poseWeight),scaleY:1,rotation:REF06_CARD_POSE.rotation*poseWeight,dx:REF06_CARD_POSE.dx*poseWeight,dy:REF06_CARD_POSE.dy*poseWeight},cardArtwork:{weight:poseWeight,dx:4*poseWeight,dy:-8.58*poseWeight},cardFraming:{scaleX:lerp(1,1.089,push),scaleY:lerp(1,1.12,push),dx:2*push,dy:53.32*push},sealFraming:{scale:lerp(1,1.19,push),dx:0,dy:11.32*push},sceneBlur:5*push,cardShadow:lerp(.12,.34,extraction)};}
 _drawBackground(ctx,w,h){const img=this.assets.scene,cover=Math.max(w/W,h/H),cw=W*cover,ch=H*cover,ox=(w-cw)/2,oy=(h-ch)/2;ctx.save();ctx.filter='blur(24px) brightness(.68) saturate(.92)';ctx.drawImage(img,ox-28,oy-28,cw+56,ch+56);ctx.restore();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(20,14,10,.07)');g.addColorStop(.5,'rgba(20,14,10,0)');g.addColorStop(1,'rgba(20,14,10,.10)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
 _sceneTransform(ctx,w,h,s){const narrow=w/h<.54,scale=narrow?Math.max(w/W,h/H):Math.min(w/W,h/H),cw=W*scale,ch=H*scale,ox=narrow?(w-cw)*.43:(w-cw)/2,oy=(h-ch)/2;ctx.setTransform(scale,0,0,scale,ox,oy);ctx.translate(CX+s.camX,835+s.camY);ctx.scale(s.camScale,s.camScale);ctx.translate(-CX,-835);}
 _flapPoint(x,theta){const z=FLAP_DEPTH*Math.sin(theta),y=HINGE_Y+FLAP_DEPTH*Math.cos(theta),q=FLAP_FOCAL/(FLAP_FOCAL-z);return{x:CX+(x-CX)*q,y:HINGE_Y+(y-HINGE_Y)*q};}
@@ -126,6 +132,17 @@ _pocketLip(t){
  if(t<2.4){const u=easeInOut(segment(t,1.92,2.4));left=lerp(850,890,u);center=lerp(1158,890,u);right=lerp(850,890,u);}
  else if(t<6.38){const u=easeInOut(segment(t,2.4,6.38));left=right=890;center=lerp(890,936,u);}
  else{const u=easeInOut(segment(t,6.38,7.15));left=right=lerp(890,850,u);center=lerp(936,1158,u);}
+ // Task 1K C1: time-local Ref04 correction, exactly zero outside [C1.start,C1.end).
+ if(t>=C1.start&&t<C1.end){
+  if(t<C1.flatEnd){
+   // Sides ease to the flat Ref04 lip. The centre keeps the original V but is clamped to the closing front flap, so the V stays behind the flap and is flat before the card is exposed.
+   const s=smoothStep5(segment(t,C1.start,C1.lipSettle)),tipAt=tt=>this._flapPoint(CX,Math.PI*.995*easeInOut(segment(tt,...TIMELINE.flapOpen))).y,gap=(1158-tipAt(C1.start))*(1-s);
+   center=Math.max(C1.lip,Math.min(center,tipAt(t)+gap));left=lerp(left,C1.lip,s);right=lerp(right,C1.lip,s);
+  }else{
+   const e=smoothStep5(segment(t,C1.flatEnd,C1.end));
+   left=lerp(C1.lip,left,e);center=lerp(C1.lip,center,e);right=lerp(C1.lip,right,e);
+  }
+ }
  return{left,center,right};
 }
 _drawPocket(ctx,t){
