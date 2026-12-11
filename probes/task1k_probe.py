@@ -176,6 +176,12 @@ def run(outdir):
         print(result['traceback'], file=sys.stderr)
     (out / 'probe.json').write_text(json.dumps(result, indent=1))
     print('probe status:', result['status'])
+    # Task 1K F2 (hairline + flap contour). Isolated: a failure here never changes the sweep status or exit code.
+    try:
+        import task1k_f2
+        task1k_f2.main(outdir)
+    except Exception:
+        print('f2 hook failed:', traceback.format_exc(), file=sys.stderr)
     return 0 if result['status'] == 'ok' else 1
 
 def git(*args, cwd=ROOT, check=True):
