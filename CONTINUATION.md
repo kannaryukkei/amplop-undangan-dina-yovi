@@ -17,10 +17,10 @@
 ## Exact next task
 **Next task:** continue B1 visual review of the remaining open issues recorded in `docs/B1_RESULTS.md`, beginning with the t=1.90 flap-opening comparison against its correct keyframe and the pale cream strips near t=7.2/10. Keep B2 out of scope and do not open a PR or merge.
 <!-- B1-AUTO-BEGIN -->
-## B1 status: IMPLEMENTED, all 49 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48795666271 (source `7a8d097e54cc16f443c80b512c0c84807cb64a89`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1-runs/48795666271-1/`.
+## B1 status: IMPLEMENTED, all 56 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48828300009 (source `cfe80dba5898962dd973b082707adbf971581a80`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1-runs/48828300009-1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
-- Not run: `prepare_assets_r5.py` (lossy plate). `run_baseline_checks.py` writes only B1 output (`qa/evidence/b1-runs/48795666271-1/baseline-results.json`, `B1-current-playback.mp4`); Milestone A baseline files are not touched.
+- Not run: `prepare_assets_r5.py` (lossy plate). `run_baseline_checks.py` writes only B1 output (`qa/evidence/b1-runs/48828300009-1/baseline-results.json`, `B1-current-playback.mp4`); Milestone A baseline files are not touched.
 - Remaining defects: see `docs/B1_RESULTS.md`.
 - Nothing merged and no PR exists. Do not open a PR or merge without the owner's explicit authorization.
 <!-- B1-AUTO-END -->

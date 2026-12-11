@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "7a8d097e54cc16f443c80b512c0c84807cb64a89",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48795666271",
- "generated_at": "2026-12-11T13:50:02Z",
+ "source_sha": "cfe80dba5898962dd973b082707adbf971581a80",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48828300009",
+ "generated_at": "2026-12-11T16:46:03Z",
  "all_pass": true,
  "tests": [
   {
@@ -191,6 +191,49 @@
    "errors": []
   },
   {
+   "name": "ref06-artwork-registration-envelope",
+   "result": "PASS",
+   "target_at_t6_38": {
+    "weight": 1,
+    "dx": 4,
+    "dy": -8.58
+   },
+   "zero_offsets": {
+    "t2.40": {
+     "weight": 0,
+     "dx": 0,
+     "dy": -0.0
+    },
+    "t7.15": {
+     "weight": 0,
+     "dx": 0,
+     "dy": -0.0
+    },
+    "t7.20": {
+     "weight": 0,
+     "dx": 0,
+     "dy": -0.0
+    }
+   },
+   "intermediate_weights": {
+    "t4.40": 0.5047109759682906,
+    "t6.80": 0.4152411347958107
+   },
+   "near_peak_max_axis_change_px": {
+    "6.379_to_6.380": 1e-09,
+    "6.380_to_6.381": 1.88e-07
+   }
+  },
+  {
+   "name": "ref06-artwork-alpha-mask-preserved",
+   "result": "PASS",
+   "size": [
+    684,
+    598
+   ],
+   "changed_alpha_pixels": 0
+  },
+  {
    "name": "card-stable-between-7.15-and-7.20",
    "result": "PASS",
    "max_channel_delta": 0,
@@ -237,13 +280,13 @@
     204
    ],
    "engine_bounds_y_count": [
-    679,
+    674,
     935,
-    215
+    214
    ],
-   "start_error_px": 3,
+   "start_error_px": 2,
    "end_error_px": 1,
-   "pixel_count_ratio": 1.054,
+   "pixel_count_ratio": 1.049,
    "note": "pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes"
   },
   {
@@ -263,6 +306,126 @@
    "end_error_px": 7,
    "pixel_count_ratio": 0.987,
    "note": "pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes"
+  },
+  {
+   "name": "ref06-card-top-boundary-registration",
+   "result": "PASS",
+   "reference": {
+    "slope": -0.008029537594424816,
+    "angle_deg": -0.46004872879223496,
+    "y_at_x465": 674.7073917182582,
+    "support": 450
+   },
+   "engine": {
+    "slope": -0.00882506415669594,
+    "angle_deg": -0.5056258040413958,
+    "y_at_x465": 674.0616158872663,
+    "support": 450,
+    "alpha_threshold": 254
+   },
+   "center_error_px": 0.646,
+   "angle_error_deg": 0.0456,
+   "tolerance_px": 1.0,
+   "tolerance_deg": 0.08
+  },
+  {
+   "name": "ref06-card-left-right-boundaries",
+   "result": "PASS",
+   "reference": {
+    "left_x": 122,
+    "right_edge_x": 796
+   },
+   "engine": {
+    "left_x": 122,
+    "right_edge_x": 796
+   },
+   "left_error_px": 0,
+   "right_error_px": 0,
+   "tolerance_px": 1
+  },
+  {
+   "name": "ref06-dz-monogram-registration",
+   "result": "PASS",
+   "reference_bbox": [
+    434,
+    732,
+    497,
+    783
+   ],
+   "engine_bbox": [
+    436,
+    731,
+    496,
+    782
+   ],
+   "center_delta_xy": [
+    0.5,
+    -1.0
+   ],
+   "bounds_delta_xyxy": [
+    2,
+    -1,
+    -1,
+    -1
+   ],
+   "max_axis_center_error_px": 1.0,
+   "tolerance_px": 3
+  },
+  {
+   "name": "ref06-headline-registration",
+   "result": "PASS",
+   "reference_bbox": [
+    355,
+    818,
+    584,
+    830
+   ],
+   "engine_bbox": [
+    356,
+    818,
+    584,
+    832
+   ],
+   "center_delta_xy": [
+    0.5,
+    1.0
+   ],
+   "bounds_delta_xyxy": [
+    1,
+    0,
+    0,
+    2
+   ],
+   "max_axis_center_error_px": 1.0,
+   "tolerance_px": 3
+  },
+  {
+   "name": "ref06-wordmark-visible-registration",
+   "result": "PASS",
+   "reference_bbox": [
+    261,
+    859,
+    688,
+    936
+   ],
+   "engine_bbox": [
+    254,
+    863,
+    691,
+    938
+   ],
+   "center_delta_xy": [
+    -2.0,
+    3.0
+   ],
+   "bounds_delta_xyxy": [
+    -7,
+    4,
+    3,
+    2
+   ],
+   "max_axis_center_error_px": 3.0,
+   "tolerance_px": 3
   },
   {
    "name": "card-pocket-edge-matches-ref06-profile",
