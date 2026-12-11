@@ -50,6 +50,30 @@ def render_frames():
         b.close()
     srv.shutdown(); return frames, errs, poses
 
+# Phase 1B boundary diagnostic. The engine takes the settling-plane path while settle < 1-1e-8 and the direct attached path otherwise;
+# settle converges to 1 so quickly that this switch happens at t* ~ 0.77894, i.e. BEFORE 0.7799. t* is found at run time by bisection.
+REQUESTED_BOUNDARY_TIMES = {'req_0.7799': 0.7799, 'req_0.7800': 0.78, 'req_0.7801': 0.7801}
+BOUNDARY_JS = """(t) => { const e = window.__e, s = e.sample(t), q = e._sealPose(t);
+  return {settle: s.settle, settling_path: s.settle < 1 - 1e-8 && !!e.settleComposite, x: q.x, y: q.y, sx: q.sx, sy: q.sy, attached: q.attached}; }"""
+SWITCH_JS = """() => { const e = window.__e; let lo = 0.7, hi = 0.78;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (e.sample(m).settle < 1 - 1e-8) lo = m; else hi = m; } return hi; }"""
+
+def render_boundary_frames():
+    """Full frames + seal pose + active render path at the requested times and around the real path switch. Read-only use of the engine."""
+    srv, base = serve(); frames = {}; info = {}
+    with sync_playwright() as pw:
+        b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
+        p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
+        p.evaluate(PAGE_JS, 0)
+        tstar = float(p.evaluate(SWITCH_JS)); eps = 1e-6
+        times = dict(REQUESTED_BOUNDARY_TIMES); times.update({'sw_ctrl_below': tstar - 3 * eps, 'sw_below': tstar - eps, 'sw_above': tstar + eps, 'sw_ctrl_above': tstar + 3 * eps})
+        for label, t in times.items():
+            url = p.evaluate(PAGE_JS, t)
+            frames[label] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
+            info[label] = p.evaluate(BOUNDARY_JS, t); info[label]['t'] = t
+        b.close()
+    srv.shutdown(); return frames, info, tstar
+
 def main():
     K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
     save(K03, 'reference03.png'); save(K07, 'reference07.png')
@@ -356,6 +380,93 @@ def main():
         center_error_px=round(seal19_center_error, 2),
         max_size_error_px=seal19_size_error,
         reference_bbox=ref03_stats['bbox'], engine_bbox=engine19_stats['bbox'])
+
+    # ---- Phase 1B: Ref02 gate. Same HSV gold segmentation on the approved keyframe and on the live render at t=0.78.
+    # Engine numbers are measured at run time from the render; nothing below is hardcoded from earlier measurements.
+    ref02_stats = reference_motion['ref02']; engine78_stats = engine_motion['t0.78']['pixels']
+    save(K02[1060:1240, 380:570], 'seal_roi_reference02.png'); save(fr['t0.78'][1060:1240, 380:570], 'seal_roi_engine_0.78.png')
+    if ref02_stats and engine78_stats:
+        s78_delta = [engine78_stats['center'][i] - ref02_stats['center'][i] for i in (0, 1)]
+        s78_size_delta = [engine78_stats['bbox'][i + 2] - ref02_stats['bbox'][i + 2] for i in (0, 1)]
+        s78_cent_delta = [engine78_stats['pixel_centroid'][i] - ref02_stats['pixel_centroid'][i] for i in (0, 1)]
+        s78_center_err = float(np.hypot(*s78_delta)); s78_size_err = max(abs(v) for v in s78_size_delta); s78_cent_err = float(np.hypot(*s78_cent_delta))
+        rec('seal-attached-pose-matches-ref02',
+            s78_center_err <= 2.0 and s78_size_err <= 2 and s78_cent_err <= 2.0,
+            center_delta_px=[round(v, 2) for v in s78_delta], center_error_px=round(s78_center_err, 2),
+            size_delta_px=s78_size_delta, max_size_error_px=s78_size_err,
+            centroid_delta_px=[round(v, 2) for v in s78_cent_delta], centroid_error_px=round(s78_cent_err, 2),
+            area_ratio_diagnostic=round(engine78_stats['area'] / max(1, ref02_stats['area']), 3),
+            tolerances={'center_px': 2.0, 'max_size_px': 2, 'centroid_px': 2.0},
+            reference_bbox=ref02_stats['bbox'], engine_bbox=engine78_stats['bbox'],
+            reference_centroid=ref02_stats['pixel_centroid'], engine_centroid=engine78_stats['pixel_centroid'])
+    else:
+        rec('seal-attached-pose-matches-ref02', False, ref_stats=ref02_stats, render_stats=engine78_stats)
+
+    # ---- Phase 1B: boundary diagnostic (diagnostic only; no new gate).
+    # (a) the SEAL is isolated by gold segmentation and compared by centroid / bbox size / area;
+    # (b) the full frame is compared separately, split into seal gold pixels / 10 px ring / everything else, so the pre-existing envelope-mesh
+    #     vs. direct-envelope step is not attributed to the seal. Same-path control pairs give the natural per-step change.
+    bfr, binfo, tstar = render_boundary_frames()
+    bstat = {k: seal_motion_stats(bfr[k], expected=(binfo[k]['x'], binfo[k]['y'])) for k in bfr}
+    pathname = lambda k: 'settling-plane' if binfo[k]['settling_path'] else 'attached'
+    def seal_step(ka, kb):
+        a, b_ = bstat[ka], bstat[kb]
+        if not a or not b_: return None
+        return {'from': ka, 'to': kb, 'from_t': binfo[ka]['t'], 'to_t': binfo[kb]['t'], 'path_from': pathname(ka), 'path_to': pathname(kb),
+                'centroid_delta_px': [round(b_['pixel_centroid'][i] - a['pixel_centroid'][i], 3) for i in (0, 1)],
+                'centroid_step_px': round(float(np.hypot(b_['pixel_centroid'][0] - a['pixel_centroid'][0], b_['pixel_centroid'][1] - a['pixel_centroid'][1])), 3),
+                'bbox_center_delta_px': [round(b_['center'][i] - a['center'][i], 2) for i in (0, 1)],
+                'bbox_size_delta_px': [b_['bbox'][i + 2] - a['bbox'][i + 2] for i in (0, 1)],
+                'area_delta_px': b_['area'] - a['area'], 'area_ratio': round(b_['area'] / max(1, a['area']), 5)}
+    def seal_gold_mask(image, expected):
+        # Same ROI and HSV gold rule as seal_motion_stats, but returns the selected component as a full-frame mask.
+        x0, x1, y0, y1 = 350, 600, 900, 1300
+        hsv = cv2.cvtColor(image[y0:y1, x0:x1], cv2.COLOR_RGB2HSV)
+        gold = ((hsv[..., 0] >= 8) & (hsv[..., 0] <= 38) & (hsv[..., 1] > 65) & (hsv[..., 2] > 65)).astype(np.uint8)
+        labels, count = ndi.label(gold); best = None
+        for idx in range(1, count + 1):
+            m_ = labels == idx
+            if int(m_.sum()) < 120: continue
+            yy_, xx_ = np.where(m_); dist = float(np.hypot(xx_.mean() + x0 - expected[0], yy_.mean() + y0 - expected[1]))
+            if best is None or dist < best[0]: best = (dist, m_)
+        full = np.zeros((H, W), bool)
+        if best is not None: full[y0:y1, x0:x1] = best[1]
+        return full
+    bmask = {k: seal_gold_mask(bfr[k], (binfo[k]['x'], binfo[k]['y'])) for k in bfr}
+    mask_consistent = all(bstat[k] and int(bmask[k].sum()) == bstat[k]['area'] for k in bfr)
+    def frame_step(ka, kb):
+        fa, fb = bfr[ka], bfr[kb]; la, lb = luma(fa), luma(fb); d = np.abs(lb - la); dc = np.abs(fb.astype(int) - fa.astype(int)).max(-1)
+        gold_u = bmask[ka] | bmask[kb]; ring = ndi.binary_dilation(gold_u, iterations=10) & ~gold_u; zone = ndi.binary_dilation(gold_u, iterations=12)
+        rest = ~(gold_u | ring)
+        env_in = ndi.binary_erosion(S02, iterations=10) & ~ndi.binary_dilation(m02, iterations=10) & ~zone
+        part = lambda m_: {'px': int(m_.sum()), 'max_abs_channel_level': int(dc[m_].max()), 'px_changed_gt6': int((dc[m_] > 6).sum()), 'mean_abs_luma': round(float(d[m_].mean()), 4)}
+        return {'from': ka, 'to': kb, 'path_from': pathname(ka), 'path_to': pathname(kb),
+                'full_frame': {'max_abs_channel_level': int(dc.max()), 'mean_abs_luma': round(float(d.mean()), 4), 'px_changed_gt6': int((dc > 6).sum())},
+                'seal_gold_pixels': dict(part(gold_u), mask_xor_px=int((bmask[ka] ^ bmask[kb]).sum())),
+                'seal_ring_10px': part(ring),
+                'everything_else_envelope_lip_edges_background': part(rest),
+                'envelope_interior_excluding_seal': {'px': int(env_in.sum()), 'mean_abs_luma': round(float(d[env_in].mean()), 3),
+                                                      'median_signed_luma': round(float(np.median((lb - la)[env_in])), 3), 'p99_abs_luma': round(float(np.percentile(d[env_in], 99)), 2),
+                                                      'max_abs_luma': round(float(d[env_in].max()), 2)}}
+    pairs = {'requested_0.7799_to_0.7801': ('req_0.7799', 'req_0.7801'), 'requested_0.7799_to_0.7800': ('req_0.7799', 'req_0.7800'), 'requested_0.7800_to_0.7801': ('req_0.7800', 'req_0.7801'),
+             'switch_crossing_settling_to_attached': ('sw_below', 'sw_above'),
+             'control_same_path_settling': ('sw_ctrl_below', 'sw_below'), 'control_same_path_attached': ('sw_above', 'sw_ctrl_above')}
+    switch_straddles = pathname('sw_below') == 'settling-plane' and pathname('sw_above') == 'attached'
+    boundary = {'note': 'Diagnostic only; no threshold gates this. Seal metrics use the identical gold HSV segmentation as the keyframe comparisons. '
+                        'The full-frame step is reported separately: Phase 1A recorded a pre-existing envelope-mesh vs direct-envelope level step that is not caused by the seal.',
+                'render_path_switch_t': round(tstar, 6), 'switch_pair_straddles_paths': switch_straddles, 'gold_mask_matches_seal_stats_area': mask_consistent,
+                'requested_times_paths': sorted({pathname(k) for k in REQUESTED_BOUNDARY_TIMES}),
+                'frames': {k: {'t': binfo[k]['t'], 'path': pathname(k), 'one_minus_settle': float(1 - binfo[k]['settle']),
+                               'pose': {n: round(float(binfo[k][n]), 4) for n in ('x', 'y', 'sx', 'sy')}, 'seal': bstat[k]} for k in bfr},
+                'seal_steps': {k: seal_step(*v) for k, v in pairs.items()},
+                'frame_steps': {k: frame_step(*v) for k, v in pairs.items()}}
+    diagnostics['seal_boundary_t0.78'] = boundary
+    diagnostics['seal_ref02_vs_t0.78'] = {'reference': ref02_stats, 'engine': engine78_stats}
+    save(np.hstack([bfr[k][1060:1240, 380:570] for k in ('sw_below', 'sw_above', 'req_0.7799', 'req_0.7800', 'req_0.7801')]), 'boundary_seal_roi_switch_below_above_then_0.7799_0.78_0.7801.png')
+    for nm, (ka, kb) in (('switch_crossing', ('sw_below', 'sw_above')), ('requested', ('req_0.7799', 'req_0.7801')), ('control_settling', ('sw_ctrl_below', 'sw_below')), ('control_attached', ('sw_above', 'sw_ctrl_above'))):
+        save(np.dstack([np.clip(np.abs(luma(bfr[kb]) - luma(bfr[ka])) * 16, 0, 255)] * 3), f'boundary_diff_{nm}_x16.png')
+    print('BOUNDARY switch t* =', round(tstar, 6), 'straddles:', switch_straddles)
+    for k in pairs: print('BOUNDARY seal ', k, boundary['seal_steps'][k]); print('BOUNDARY frame', k, boundary['frame_steps'][k])
 
     def hough_seal_center(image):
         crop = image[1280:1600, 350:600]
