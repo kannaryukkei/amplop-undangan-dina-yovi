@@ -125,15 +125,15 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 
 Only `src/engine.js` was changed by C1 (one commit, +18/-1). No asset, QA, reference or probe file was changed by hand.
 
-## 9. Exact next action
+## 9. Exact next action (handoff update: 2026-12-12)
 
-STOP after C1 until the user instructs otherwise. Open decisions for the user:
-(a) accept or reject the C1 visual result (section 12, including the unexplained x=140 observation at t=1.96-2.06);
-(b) Ref05 timestamp (section 11 item 5: candidate 2.60-2.72; C1 used 2.70 only as a blend endpoint);
-(c) approve a NEW Ref04 gate metric since `card_column_bounds` cannot measure Ref04;
-(d) confirm that the two red t=2.40 gates stay red until C3 (they cannot be fixed in C1 without changing QA, which C1 forbids).
+The user has now authorized the remaining heavy engineering to be delegated to Claude. This supersedes the earlier STOP instruction, but does NOT mean the user has personally approved the C1 visual result.
 
-Then C2 (separate instruction): open-flap geometry (RC5, flap crest 21-26 px low). Do not touch `_flapPoint` for t<=1.90 or at theta=.995pi (Ref08 cache and attached seal use it). Needs a better flap-contour metric (probe follow-up F2).
+1. Perform a focused C1 visual acceptance review from the fresh run `48894799217`: inspect `ref04_vs_engine_t2.40.jpg`, `ref05_vs_engine_t2.60.jpg`, and `ref05_vs_engine_t2.70.jpg`, using `compact.json` first and `probe.json` only for unresolved x=140/x=790 columns. Resolve or explicitly bound: the Ref04 hairline, the x=140 cream pixels around t=1.96-2.06, and whether the 0.20 s reveal from 2.50-2.70 is visually acceptable. Do not repeat C0/P1 diagnosis, baseline probe, or C1 implementation.
+2. State a clear evidence-based C1 technical recommendation. If there is a material C1 defect, make only the smallest C1 correction and rerun probe + asset QA. If C1 is technically sound, document that finding and proceed to C2; do not claim personal/user visual approval.
+3. C2: correct the open-flap geometry (rendered crest is about 21-26 px too low; Ref crest 454/452, engine around 480/478 at t=2.40). First implement a valid flap-contour measurement (existing x=300/640 crest columns are contaminated by static scene features). Keep corrections time-local or scoped to `_drawFlap`. Preserve closed pose, Ref01-03, attached seal anchor, `FLAP_DEPTH`, Ref08 cache at theta=.995pi, and Ref06/07/08 frames. Do not globally alter `_flapPoint`.
+4. Only after C1 and C2 are reviewed, do C3: retarget Ref05 QA mapping and add Ref04 hairline + monotonic reveal gates. Do not weaken existing thresholds. Keep the two expected red C1 gates until their proper C3 retarget.
+5. Update this handover at each checkpoint, commit/push one file at a time, re-fetch remote tip/blob before every write, verify the remote SHA and CI. If quota is low, stop engineering and persist the exact state first.
 
 ## 10. Resume instruction
 
@@ -164,7 +164,7 @@ Note: `qa/evidence/task1k-probe/48889913234-1/logs/prepare_assets_b1.log` etc. w
 
 ### Follow-ups for the probe
 
-- F1 DONE: commit `32502882efb617535fdb40d674e15824a03e8141` adds `compact.json` generation to `probes/task1k_probe.py`. It keeps the full `probe.json` unchanged and writes 56 compact sweep rows with t, card bounds/count at x=465, flap crest at x=465, cardOffset, extraction, flap, pocket-lip centre and pocket onset at x=465, plus Ref04/Ref05 metrics and summary. Probe run `48894799217` was triggered by this commit; evidence publication/result is pending at the time of this handover update.
+- F1 DONE and CI-VERIFIED: source commit `32502882efb617535fdb40d674e15824a03e8141` adds `compact.json` generation to `probes/task1k_probe.py`. Run `48894799217` completed SUCCESS; `probe status: ok`, 56 rows, `page_errors: []`, publish succeeded. Evidence: `qa/evidence/task1k-probe/48894799217-1/compact.json` (blob `52371720ba581778a209cb12732b28373c697f11`). It keeps the full `probe.json` and all eight panels. Key measurements: Ref04/Ref05 card bounds at x=465 are respectively `null` / `[802,884,58]`; Ref04 and Ref05 flap crest are `454/452`; engine at t=2.40 crest `480/478`; card is concealed at t=2.40, reveal begins t=2.50 ([844,860,17]), reaches t=2.60 ([814,874,59]) and t=2.70 ([802,889,82]). The x=140 cream observation at t=1.96-2.06 remains unresolved (compact metric is at x=465; full `probe.json` has the other columns).
 - F2 NOT STARTED: add a Ref04-capable card-hairline metric (without changing the existing card-column threshold) and a valid flap-contour metric for C2. Keep this as a separate scope from C1/C2 engine changes.
 
 ## 12. C1 — Ref04 card concealment and pocket correction (session of 2026-12-12)
