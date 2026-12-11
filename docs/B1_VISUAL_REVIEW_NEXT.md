@@ -135,3 +135,31 @@ All values from `sample(t)`, `_drawCard`, `_pocketLip`, `_drawPocket`, `_sceneTr
 - No visual approval of B1 is granted.
 - Next: complete B.7 (pixel evidence for t=7.15/7.20/10.80), then reconcile the t=1.90 flap acceptance criterion.
 - Do not implement corrections, start Phase 2/3, or begin B2 without explicit operator authorization.
+
+
+### B.8 Independent visual inspection of the existing CI artifact (2026-12-11)
+
+**Evidence source:** GitHub Actions run [48726394666](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48726394666), artifact `b1-evidence-48726394666` (ID `16492765603`). The artifact contains `engine_t7.15.png`, `engine_t10.80.png`, and `reference07.png`. It was built from branch head `ed92306a321f7a63bb28797eb0414e125bd3cb6f`. The two commits after that source through review commit `92b008b` changed documentation, generated run-status/results, and text logs only; no source or runtime asset changes were recorded in that comparison. This is an inspection of the existing CI artifact, not a fresh render.
+
+#### t=7.15 / inferred t=7.20 — Ref07
+
+- The engine frame and Ref07 both show a pale wall/background gap to the right of the card. In the engine frame it is wider.
+- A vertical-edge scan over rows y=620–790 gives the card's right edge at approximately x=789 in `engine_t7.15.png` and x=804 in `reference07.png`. The left edge is approximately x=122 in both. This indicates the engine card is about **15 px narrower on its right side** at this pose; the visible pale band is consistent with the scene background exposed by that narrower card, rather than proving a pale-pixel leak from the body/pocket assets.
+- This does **not** rule out an additional alpha/compositing defect; isolated-layer renders and alpha inspection have not been performed.
+- No t=7.20 image exists in this artifact. Source inspection shows the card offset and pocket morph have both reached their final values by t=7.15, the flap is fully open, and camera push-in does not begin until t=8.05. The seal is also at its completed landing pose. Therefore t=7.15 and t=7.20 are expected to render identically under the current deterministic engine. This is source-derived, not pixel-diff verified.
+- **Updated verdict: CORRECTION REQUIRED for the approximately 15 px right-edge card-width mismatch; root cause class is likely card geometry/width.** The broader question of whether any additional pale strip is caused by asset alpha remains **INSUFFICIENT EVIDENCE**.
+
+#### t=10.80 — Ref08
+
+- Direct visual comparison of `engine_t10.80.png` with `reference/08.webp` confirms the end-state framing mismatch.
+- In the engine frame, the measured right card edge is approximately x=919/920, leaving about **21 px** to the 941 px canvas boundary. The card top edge is approximately y=433 in the actual frame.
+- Ref08 presents the card essentially edge-to-edge horizontally, with its top edge around y≈320 by visual inspection. The engine card is therefore also roughly 110 px too low in the frame.
+- Source arithmetic agrees with the render: at t=10.80, `camScale=1.4`, `camX=0`, `camY=-20`; with the card box x=120..790 and y=560, the transformed right edge is x=920 and top edge y=430.
+- **Updated verdict: CORRECTION REQUIRED — visually confirmed end-camera framing mismatch.** The likely correction area remains the push-in end state in `sample()` and its transform in `_sceneTransform()`; no asset-alpha change is indicated by this evidence.
+
+#### Limits and next action
+
+- These frames are valid visual evidence from the cited CI artifact, but t=7.20 was not separately captured.
+- The 15 px t=7.15 right-edge difference is a measured card-boundary difference, not proof of the exact original "cream strips" report's full cause.
+- No code, asset, QA threshold, or workflow was modified during this independent inspection.
+- Keep the task diagnosis-only. Before an implementation is authorized, decide whether to address (1) the Ref07 right-edge card-width mismatch and (2) Ref08 end-camera framing as separate corrections. Do not bundle them with Ref06 or B2.
