@@ -1,0 +1,62 @@
+PASS  detached-seal-isolated-alpha {'size': [156, 156], 'center_alpha': 255, 'corner_alpha_max': 0, 'inner_disc_opaque_ratio': 1.0, 'alpha_bbox': [14, 14, 128, 128], 'alpha_aspect': 1.0}
+PASS  card-alpha-matches-ref07-silhouette {'size': [598, 684], 'crop_size': [598, 684], 'edge_lengths_match': True, 'max_edge_error_px': 0.0, 'opaque_px': 319489}
+PASS  card-lower-corners-transparent {'left_corner_max_alpha': 0, 'right_corner_max_alpha': 0}
+PASS  plate-opaque-rgb {'mode': 'RGB', 'size': [941, 1672]}
+PASS  plate-no-envelope-pixels {'velvet_px': 2338, 'footprint_px': 480591, 'frac': 0.0049}
+PASS  plate-no-seal {'seal_disc_detail_plate': 0.351, 'seal_disc_detail_02': 22.355, 'chroma_plate': 72.8, 'chroma_02': 100.4}
+PASS  plate-no-rect-seam {'border_vs_neighbour_laplacian': 0.471}
+PASS  plate-wall-above-envelope-matches-02 {'mean_abs_luma': 0.43, 'p99': 8.0}
+PASS  moving-envelope-body-open-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 474158}
+PASS  moving-front-pocket-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 439951}
+PASS  moving-envelope-body-open-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
+PASS  moving-front-pocket-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
+PASS  plants-identical-to-plate-where-opaque {'opaque_px': 68550, 'mismatches': 0}
+PASS  plants-only-foliage {'non_foliage_alpha_px': 0}
+PASS  body-no-interior-alpha-hole {'hole_px': 0}
+PASS  pocket-no-interior-alpha-hole {'hole_px': 0}
+PASS  front-pocket-source-covers-dynamic-mouth {'scene_y': [890, 936, 1158], 'centerline_alpha': [255, 255, 255]}
+PASS  mask-envelope-body-open-no-islands {'islands': 0}
+PASS  mask-envelope-body-open-convex-no-notch {'notch_px': 0}
+PASS  mask-front-pocket-no-islands {'islands': 0}
+PASS  mask-flap-front-no-islands {'islands': 0}
+PASS  mask-flap-front-convex-no-notch {'notch_px': 0}
+PASS  mask-flap-back-no-islands {'islands': 0}
+PASS  mask-flap-back-convex-no-notch {'notch_px': 0}
+PASS  mask-body-matches-silhouette-quad {'xor_px': 1380, 'quad_px': 469337}
+PASS  body-bottom-edge-is-velvet {'near_black_frac': 0.0, 'px': 4320}
+PASS  engine-no-page-errors {'errors': []}
+PASS  card-stable-between-7.15-and-7.20 {'max_channel_delta': 0, 'changed_px': 0}
+PASS  card-horizontal-extent-matches-ref07 {'reference_extent': [120, 804], 'asset_extent': [120, 804], 'engine_strip_best_shift_px': 0, 'engine_strip_mean_abs_rgb_error': 0.0}
+PASS  card-exposure-centerline-matches-05 {'ref_bounds_y_count': [802, 884, 58], 'engine_bounds_y_count': [805, 889, 73], 'start_error_px': 3, 'end_error_px': 5, 'pixel_count_ratio': 1.259, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+FAIL  card-exposure-centerline-matches-06 {'ref_bounds_y_count': [676, 936, 162], 'engine_bounds_y_count': [679, 919, 158], 'start_error_px': 3, 'end_error_px': 17, 'pixel_count_ratio': 0.975, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+PASS  card-exposure-centerline-matches-07 {'ref_bounds_y_count': [563, 1162, 493], 'engine_bounds_y_count': [563, 1155, 486], 'start_error_px': 0, 'end_error_px': 7, 'pixel_count_ratio': 0.986, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+PASS  card-pocket-edge-matches-ref07-profile {'points': 25, 'max_abs_bottom_delta_px': 2, 'tolerance_px': 3}
+PASS  initial-envelope-pose-matches-01 {'max_abs_corner_coordinate_px': 0.49, 'corner_deltas': [[0.05, 0.09], [-0.03, 0.01], [-0.17, -0.35], [-0.49, 0.35]]}
+PASS  initial-seal-matches-01 {'center_delta_px': [0.21, 0.04], 'center_error_px': 0.21, 'gold_area_ratio': 1.029}
+PASS  seal-attached-pose-matches-ref03 {'center_delta_px': [-1.5, -0.5], 'size_delta_px': [-1, -1], 'center_error_px': 1.58, 'max_size_error_px': 1, 'reference_bbox': [402, 1070, 139, 137], 'engine_bbox': [401, 1070, 138, 136]}
+PASS  seal-attached-pose-matches-ref02 {'center_delta_px': [0.0, -0.5], 'center_error_px': 0.5, 'size_delta_px': [0, 1], 'max_size_error_px': 1, 'centroid_delta_px': [-0.12, -0.08], 'centroid_error_px': 0.14, 'area_ratio_diagnostic': 0.999, 'tolerances': {'center_px': 2.0, 'max_size_px': 2, 'centroid_px': 2.0}, 'reference_bbox': [405, 1088, 128, 125], 'engine_bbox': [405, 1087, 128, 126], 'reference_centroid': [469.08, 1150.01], 'engine_centroid': [468.96, 1149.93]}
+BOUNDARY switch t* = 0.778941 straddles: True
+BOUNDARY seal  requested_0.7799_to_0.7801 {'from': 'req_0.7799', 'to': 'req_0.7801', 'from_t': 0.7799, 'to_t': 0.7801, 'path_from': 'attached', 'path_to': 'attached', 'centroid_delta_px': [0.0, 0.0], 'centroid_step_px': 0.0, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 1, 'area_ratio': 1.00008}
+BOUNDARY frame requested_0.7799_to_0.7801 {'from': 'req_0.7799', 'to': 'req_0.7801', 'path_from': 'attached', 'path_to': 'attached', 'full_frame': {'max_abs_channel_level': 8, 'mean_abs_luma': 0.0005, 'px_changed_gt6': 7}, 'seal_gold_pixels': {'px': 12249, 'max_abs_channel_level': 8, 'px_changed_gt6': 7, 'mean_abs_luma': 0.0539, 'mask_xor_px': 1}, 'seal_ring_10px': {'px': 4126, 'max_abs_channel_level': 4, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0128}, 'everything_else_envelope_lip_edges_background': {'px': 1556977, 'max_abs_channel_level': 2, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'envelope_interior_excluding_seal': {'px': 414083, 'mean_abs_luma': 0.0, 'median_signed_luma': 0.0, 'p99_abs_luma': 0.0, 'max_abs_luma': 1.0}}
+BOUNDARY seal  requested_0.7799_to_0.7800 {'from': 'req_0.7799', 'to': 'req_0.7800', 'from_t': 0.7799, 'to_t': 0.78, 'path_from': 'attached', 'path_to': 'attached', 'centroid_delta_px': [0.0, 0.0], 'centroid_step_px': 0.0, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 0, 'area_ratio': 1.0}
+BOUNDARY frame requested_0.7799_to_0.7800 {'from': 'req_0.7799', 'to': 'req_0.7800', 'path_from': 'attached', 'path_to': 'attached', 'full_frame': {'max_abs_channel_level': 0, 'mean_abs_luma': 0.0, 'px_changed_gt6': 0}, 'seal_gold_pixels': {'px': 12248, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0, 'mask_xor_px': 0}, 'seal_ring_10px': {'px': 4126, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'everything_else_envelope_lip_edges_background': {'px': 1556978, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'envelope_interior_excluding_seal': {'px': 414084, 'mean_abs_luma': 0.0, 'median_signed_luma': 0.0, 'p99_abs_luma': 0.0, 'max_abs_luma': 0.0}}
+BOUNDARY seal  requested_0.7800_to_0.7801 {'from': 'req_0.7800', 'to': 'req_0.7801', 'from_t': 0.78, 'to_t': 0.7801, 'path_from': 'attached', 'path_to': 'attached', 'centroid_delta_px': [0.0, 0.0], 'centroid_step_px': 0.0, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 1, 'area_ratio': 1.00008}
+BOUNDARY frame requested_0.7800_to_0.7801 {'from': 'req_0.7800', 'to': 'req_0.7801', 'path_from': 'attached', 'path_to': 'attached', 'full_frame': {'max_abs_channel_level': 8, 'mean_abs_luma': 0.0005, 'px_changed_gt6': 7}, 'seal_gold_pixels': {'px': 12249, 'max_abs_channel_level': 8, 'px_changed_gt6': 7, 'mean_abs_luma': 0.0539, 'mask_xor_px': 1}, 'seal_ring_10px': {'px': 4126, 'max_abs_channel_level': 4, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0128}, 'everything_else_envelope_lip_edges_background': {'px': 1556977, 'max_abs_channel_level': 2, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'envelope_interior_excluding_seal': {'px': 414083, 'mean_abs_luma': 0.0, 'median_signed_luma': 0.0, 'p99_abs_luma': 0.0, 'max_abs_luma': 1.0}}
+BOUNDARY seal  switch_crossing_settling_to_attached {'from': 'sw_below', 'to': 'sw_above', 'from_t': 0.7789403771257961, 'to_t': 0.7789423771257962, 'path_from': 'settling-plane', 'path_to': 'attached', 'centroid_delta_px': [-0.09, -0.04], 'centroid_step_px': 0.098, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 9, 'area_ratio': 1.00074}
+BOUNDARY frame switch_crossing_settling_to_attached {'from': 'sw_below', 'to': 'sw_above', 'path_from': 'settling-plane', 'path_to': 'attached', 'full_frame': {'max_abs_channel_level': 33, 'mean_abs_luma': 0.0247, 'px_changed_gt6': 364}, 'seal_gold_pixels': {'px': 12276, 'max_abs_channel_level': 11, 'px_changed_gt6': 113, 'mean_abs_luma': 0.8714, 'mask_xor_px': 65}, 'seal_ring_10px': {'px': 4109, 'max_abs_channel_level': 7, 'px_changed_gt6': 1, 'mean_abs_luma': 0.5488}, 'everything_else_envelope_lip_edges_background': {'px': 1556967, 'max_abs_channel_level': 33, 'px_changed_gt6': 250, 'mean_abs_luma': 0.0167}, 'envelope_interior_excluding_seal': {'px': 414073, 'mean_abs_luma': 0.043, 'median_signed_luma': 0.0, 'p99_abs_luma': 1.0, 'max_abs_luma': 7.47}}
+BOUNDARY seal  control_same_path_settling {'from': 'sw_ctrl_below', 'to': 'sw_below', 'from_t': 0.7789383771257962, 'to_t': 0.7789403771257961, 'path_from': 'settling-plane', 'path_to': 'settling-plane', 'centroid_delta_px': [0.0, 0.0], 'centroid_step_px': 0.0, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 0, 'area_ratio': 1.0}
+BOUNDARY frame control_same_path_settling {'from': 'sw_ctrl_below', 'to': 'sw_below', 'path_from': 'settling-plane', 'path_to': 'settling-plane', 'full_frame': {'max_abs_channel_level': 0, 'mean_abs_luma': 0.0, 'px_changed_gt6': 0}, 'seal_gold_pixels': {'px': 12239, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0, 'mask_xor_px': 0}, 'seal_ring_10px': {'px': 4098, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'everything_else_envelope_lip_edges_background': {'px': 1557015, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'envelope_interior_excluding_seal': {'px': 414113, 'mean_abs_luma': 0.0, 'median_signed_luma': 0.0, 'p99_abs_luma': 0.0, 'max_abs_luma': 0.0}}
+BOUNDARY seal  control_same_path_attached {'from': 'sw_above', 'to': 'sw_ctrl_above', 'from_t': 0.7789423771257962, 'to_t': 0.7789443771257961, 'path_from': 'attached', 'path_to': 'attached', 'centroid_delta_px': [0.0, 0.0], 'centroid_step_px': 0.0, 'bbox_center_delta_px': [0.0, 0.0], 'bbox_size_delta_px': [0, 0], 'area_delta_px': 0, 'area_ratio': 1.0}
+BOUNDARY frame control_same_path_attached {'from': 'sw_above', 'to': 'sw_ctrl_above', 'path_from': 'attached', 'path_to': 'attached', 'full_frame': {'max_abs_channel_level': 0, 'mean_abs_luma': 0.0, 'px_changed_gt6': 0}, 'seal_gold_pixels': {'px': 12248, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0, 'mask_xor_px': 0}, 'seal_ring_10px': {'px': 4126, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'everything_else_envelope_lip_edges_background': {'px': 1556978, 'max_abs_channel_level': 0, 'px_changed_gt6': 0, 'mean_abs_luma': 0.0}, 'envelope_interior_excluding_seal': {'px': 414084, 'mean_abs_luma': 0.0, 'median_signed_luma': 0.0, 'p99_abs_luma': 0.0, 'max_abs_luma': 0.0}}
+PASS  detached-seal-round-at-ref05 {'reference_circle': {'center': [474.2, 1400.6], 'radius': 61.44}, 'render_geometry': {'center': [474, 1401], 'radius_from_alpha': 60.62}, 'center_error_px': 0.45, 'radius_error_px': 0.82, 'pose': {'x': 474, 'y': 1401, 'sx': 1.02, 'sy': 1.02, 'attached': False}}
+PASS  plate-only-vs-02-outside-envelope {'mean_abs_luma': 0.03, 'p99': 0.0, 'gains': [1.0, 1.0, 1.0]}
+PASS  plate-only-edge-corr-vs-02 {'edge_corr': 1.0}
+PASS  settled-frame-vs-02-outside {'mean_abs_luma': 0.03}
+PASS  settled-frame-vs-02-envelope-interior {'mean_abs_luma': 4.97, 'note': 'keyframe-to-keyframe baseline is 5.7..13.2'}
+PASS  settled-top-edge-matches-02 {'median_px': 1.0, 'p95_px': 2.0}
+PASS  settled-right-edge-matches-02 {'bands': 10, 'max_abs_px': 0.89, 'median_px': -0.56, 'tol_px': 3.0, 'control_shift7_max_abs_px': 7.93, 'deltas': [-0.89, -0.88, -0.74, -0.54, -0.59, -0.57, -0.33, -0.28, -0.15, 0.22]}
+PASS  foliage-static-during-settle {'mean_abs_luma': 0.0, 'px': 66354}
+PASS  background-static-during-settle {'mean_abs_luma': 0.0}
+PASS  card-tail-hidden-below-envelope {'pale_px_by_t': {'2.0': 29, '2.2': 29, '2.4': 29, '2.6': 29}, 'baseline_old_assets': 31}
+PASS  inner-mouth-inside-silhouette {'stray_px_by_t': {'0.78': 0, '1.9': 0, '2.4': 0}}
+SOME FAIL
