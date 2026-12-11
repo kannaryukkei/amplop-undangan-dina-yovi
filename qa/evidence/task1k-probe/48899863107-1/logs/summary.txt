@@ -1,0 +1,2 @@
+prepare_assets_b1 rc=0
+setup_workspace rc=0
