@@ -12,7 +12,10 @@ GitHub is the source of truth. Chat history and session memory are not.
 |---|---|---|
 | C0 commit (this file, first version) | `ac9636107d9b0911ae388ee2ed24b633efc5deda` (40 hex chars) | VERIFIED from the branch reference: it was the branch tip, `get_commit` returned it, the file was fetched at that exact SHA |
 | C0 parent | `044f4c6dfe07b0309d596bdbf81d26bf0803f714` (bot evidence commit, Actions run 48873458408) | VERIFIED by first-parent history walk from the C0 SHA; the GitHub tool does not expose a `parents` field |
-| Source baseline | `ff6adc731ae84c04ee4a67ade580ad6f12659781` (`src/engine.js` blob `60e28cb8`) | VERIFIED |
+| Doc commit before P1 | `f02109146b3690b975c775a30417d51dd47768b2` (docs: QA mappings, CI mechanics, CI-only strategy) | VERIFIED as branch tip at the start of the P1 session (list_commits) |
+| P1 stray commit | `a07ae8c272836745b39f10d63ff30a03bd3c109d` added `probes/.write-permission-check` | MISTAKE: a write-permission test that actually committed. Triggered nothing (no probe workflow existed yet). Removed by `26734f70e42408bb956c3b112c9397166bd3b60c` |
+| P1 probe script commit | `925467802036af5cf278a3d57c1f9acea85078b0` (`probes/task1k_probe.py`, 11129 bytes) | VERIFIED from the API response (size equals the locally compiled file) |
+| Source baseline | `ff6adc731ae84c04ee4a67ade580ad6f12659781` (`src/engine.js` blob `60e28cb8`) | VERIFIED. `src/engine.js` is untouched by P1 |
 | Working tree | none: this session has no local clone | LIMITATION |
 
 ## 1. Environment capabilities (verified by running them)
@@ -24,6 +27,7 @@ GitHub is the source of truth. Chat history and session memory are not.
 | Rendering the real engine locally | BLOCKED: binary assets/references cannot reach the sandbox disk. Large GitHub results are saved only as a 726-byte pointer to a raw download URL, which needs network |
 | Viewing images | WORKS through `get_file_contents` for small images: 160 KB (`reference/08.webp`) displays inline. A 1.25 MB PNG (`engine_t2.40.png`) does NOT. Probe images must be small crops/JPEGs (target <=150 KB each) |
 | GitHub Actions | WORKS: renders and commits evidence (section 5). No tool here can trigger or read Actions runs/artifacts directly; only committed files are readable |
+| GitHub write access (P1 session) | `create_or_update_file` and `delete_file` WORK (one file per commit). `push_files` (multi-file commit) is REFUSED: "connector requires additional permissions". Use one file per commit |
 
 Consequence: all rendering evidence must come from CI, committed back as small files.
 
@@ -38,7 +42,7 @@ Ref04 t=2.40; Ref05 about t=2.70-2.82 (formerly t=2.40); Ref06 t=6.38; Ref07 t=7
 
 ### Reference measurements (carried over, same measurement not yet re-run)
 Ref04: card top y~852, pocket edge y~855, flap crest y~452, seal landed. Ref05: card top y~801-806, pocket edge y~889-890, flap crest y~451, seal same position.
-Visual check this session: Ref04 shows an open flap, landed seal, and only a thin cream card sliver above a flat pocket edge. Ref05 shows the card top band clearly exposed above the same flat edge.
+Visual check: Ref04 shows an open flap, landed seal, and only a thin cream card sliver above a flat pocket edge. Ref05 shows the card top band clearly exposed above the same flat edge.
 
 ### Root causes, re-checked against `src/engine.js` (analytic evaluation of the engine's own formulas in Node, not a render)
 - RC1 CONFIRMED. `_drawCard` starts at t>=1.92. `cardOffset` is 238.0 at t=1.92 and 237.4 at t=2.40.
@@ -99,7 +103,7 @@ Existing gate state at HEAD: 100% PASS in `qa/b1-results.json` (run 48873458408)
 
 1. Pre-flight in the sandbox (no CI): run engine.js's pure functions (`sample`, `_pocketLip`, `_flapPoint`, `_drawPocket` path with a mocked ctx) in Node. Assert new == old EXACTLY for every t>=t5 (this guarantees Ref06/07/08 frames stay pixel-identical) and check monotonic reveal and continuity for t<t5.
 2. Design rule: new = old + correction weighted by `w(t)` that is exactly 0 for t>=t5. Hold card offset about 287 and lip about 854 through t=2.40, then ease to the old curves by t5. The V-to-flat lip morph must be finished before the card is exposed (flap draw-order switch at 2.129).
-3. Add a probe (new files only): `qa/task1k_probe.py` + `.github/workflows/b1-task1k-probe.yml`. It renders a time sweep (1.90-3.00 step 0.02), computes `card_column_bounds`, flap crest at x=465, lip edge and seal pose, writes JSON plus small JPEG panels (Ref | engine | 50% blend, <=150 KB) and commits them to `qa/evidence/task1k-probe/<run>/` with `[skip ci]` regardless of pass/fail, using a no-force, retry-on-reject publish like `qa/ci_publish.py`.
+3. Probe (new files only, NO engine change): see section 11 for what was actually built.
 4. Iterate: baseline sweep first (no engine change) to measure Ref04/Ref05 targets and choose t5 numerically; then C1 engine change; read JSON + panels from the branch; repeat.
 5. C3 only: retarget the three gates listed in section 4 and add a Ref04 gate at t=2.40 plus a monotonic-reveal gate, with tolerances unchanged.
 6. Re-read the branch tip before every push (bot commits land on the same branch). Contents-API commits are made on the tip; never from a stale copy.
@@ -110,18 +114,31 @@ Existing gate state at HEAD: 100% PASS in `qa/b1-results.json` (run 48873458408)
 |---|---|
 | C0 handover | DONE, verified |
 | Read-only investigation 1 and 2 | DONE (this document) |
-| C1 Ref04 card and pocket correction | NOT STARTED |
+| P1 probe infrastructure (new files only) | probe script PUSHED (`9254678`); workflow file is the LAST P1 commit and is what triggers the baseline run; baseline run PENDING (section 11) |
+| C1 Ref04 card and pocket correction | NOT STARTED (blocked on baseline probe evidence) |
 | C2 open flap geometry | NOT STARTED |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-No engine, asset or QA code has been modified. No tests were run by this session (all QA numbers quoted are from committed run 48873458408).
+No engine, asset or QA code has been modified. No tests were run by this session against the real engine (the probe has only been syntax-checked and smoke-tested on synthetic frames in the sandbox). All QA numbers quoted are from committed run 48873458408.
 
 ## 9. Exact next action
 
-Push the probe infrastructure (new files only, no engine change), run the baseline sweep, and read back `qa/evidence/task1k-probe/<run>/` to establish Ref04/Ref05 targets and the numeric Ref05 timestamp. Then begin C1.
+Read `qa/evidence/task1k-probe/<run>/probe.json` and the JPEG panels committed by the bot after the P1 workflow push (commit message `evidence(task1k): probe run <id> [skip ci]`). If the commit never appears after about 5 minutes, check whether `.github/workflows/b1-task1k-probe.yml` exists on the branch (it is the trigger) and whether the job failed before the publish step (no tool here can read Actions logs). If `status` is `error`, read `traceback`/`logs/probe.log`, fix the probe only (still no engine change) and push again. If `ok`, establish the Ref04/Ref05 targets and the numeric Ref05 timestamp, record them in section 11, then begin C1 (not before).
 
 ## 10. Resume instruction
 
 Fetch `b1/scene-static-reconstruction` of `kannaryukkei/amplop-undangan-dina-yovi`, read `TASK1K_HANDOVER.md`, verify the tip, and continue at the "Exact next action" in section 9.
+
+## 11. P1 — probe infrastructure (built this session)
+
+New files only: `probes/task1k_probe.py`, `.github/workflows/b1-task1k-probe.yml`. Write method: one file per commit (multi-file `push_files` is refused).
+
+- DEVIATION from section 7 item 3: the script lives in `probes/`, not `qa/`. Reason: any `qa/**` change triggers `b1-asset-build.yml`, which would regenerate assets and commit about 35 MB of PNG evidence per run for no benefit. `probes/**` triggers only the probe workflow.
+- Workflow `b1-task1k-probe`: triggers on push to this branch for `probes/**`, `src/**` and its own yml (so every later engine change also gets a probe run). Skipped for `github-actions[bot]` and `[skip ci]` messages, so commit messages for probe-triggering pushes must NOT contain `[skip ci]`. Serialised by its own concurrency group. Steps mirror the asset-build job (checkout tip, Python 3.12, `requirements-b1.txt`, Chromium, `prepare_assets_b1.py`, `setup_workspace.py`, both continue-on-error and logged), then the probe, then publish with `if: always()`.
+- Probe `run`: renders the real engine (same `PAGE_JS` bootstrap as `qa/b1_checks.py`, 941x1672) for t=1.90..3.00 step 0.02 (56 frames). Per frame: `card_column_bounds` (verbatim copy of the QA metric; rows 760-1001) at x=140,200,300,465,600,700,790; flap crest at x=300,465,640 (first burgundy row by the Ref08 colour rule, plus strongest luma step; DIAGNOSTIC, same rule on refs and engine); numeric engine state (`sample(t)` scalars, `_sealPose`, `_pocketLip(t)` raw, each guarded and error-recorded, because the `_pocketLip` signature was not verified); mean abs luma error vs Ref04 and Ref05 in regions card_band/flap/pocket; every 0.10 s also the first row changed by drawing the pocket (render with vs without `_drawPocket`). Same metrics are computed for Ref04 and Ref05.
+- Output `qa/evidence/task1k-probe/<run_id>-<attempt>/`: `probe.json` (status ok|error, rows, refs, summary with best-matching t for each ref), 8 JPEG panels (Ref | engine | 50% blend, 1125x310, each <=150 KB by quality loop): Ref04 vs t=2.40, 2.50; Ref05 vs t=2.40, 2.60, 2.70, 2.76, 2.82; Ref04 vs Ref05. `logs/` holds text logs.
+- Publish: clean throwaway worktree of the fetched tip, `git add -f` of the evidence dir only, bot identity, `[skip ci]`, no force, up to 5 attempts with retry from the new tip (same approach as `qa/ci_publish.py`).
+- Verified in sandbox: Python compiles, workflow YAML parses, metric/panel helpers run on synthetic frames (panel JPEG 5.7 KB). NOT verified: that the page bootstrap, `_pocketLip(t)` call or CI publish work. The first CI run is that verification.
+- Baseline run result: PENDING.
