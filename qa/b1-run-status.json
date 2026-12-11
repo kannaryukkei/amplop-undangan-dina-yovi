@@ -1,15 +1,15 @@
 {
  "status": "failed",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48680306674",
- "source_sha": "30be0bdecd0d8f214d16567e83331bbd3fca192a",
- "run_started_at": "2026-12-11T00:18:03Z",
- "recorded_at": "2026-12-11T00:19:39Z",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48683163550",
+ "source_sha": "961398a9ab8b4516c3319481bf88956173bde899",
+ "run_started_at": "2026-12-11T00:37:19Z",
+ "recorded_at": "2026-12-11T00:38:42Z",
  "failed_steps": [
   "b1_checks"
  ],
  "evidence": {
-  "artifact": "b1-evidence-48680306674",
-  "directory": "qa/evidence/b1-runs/48680306674-1",
+  "artifact": "b1-evidence-48683163550",
+  "directory": "qa/evidence/b1-runs/48683163550-1",
   "committed_to_branch": [
    "logs/analyze_b1_inputs.log",
    "logs/b1_checks.log",
