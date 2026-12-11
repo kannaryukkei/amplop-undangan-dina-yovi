@@ -29,6 +29,7 @@ GitHub is the source of truth. Chat history and session memory are not.
 | F2 CI evidence | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (run `48896008417`) | VERIFIED: probe and F2 SUCCESS; evidence under `qa/evidence/task1k-probe/48896008417-1/` |
 | Latest remote branch HEAD | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` | VERIFIED by comparing this SHA with `b1/scene-static-reconstruction`; identical |
 | Latest remote `src/engine.js` | blob `cb3f00729440fa5f621358e1a0ededd274736bc4` (C1 commit `901e8eb`) | VERIFIED. The subsequent 3-point C1 correction mentioned by the prior Claude session is NOT in this remote file/commit history |
+| Session 2026-12-12 (C1 v2): prior local workspace | NOT recoverable (sandbox empty at session start). The 3 earlier edits were re-derived from measurements, NOT recovered. Result pushed as `0f5985a3c801a3b91f07bba0afc99a621f059b94` (`src/engine.js`, +10/-6, one file; blob `1e6b142dea77521b0134f865b4b01695565b380e`, byte-identical to the locally tested file, hash compared) on top of `3bd3487` (section 13). CI NOT yet read | VERIFIED |
 | Local working tree after prior Claude's last action | Unknown; prior session reported starting a 3-point edit after cloning at `d4d423b`, but no commit or diff was supplied | UNVERIFIED / POSSIBLY UNCOMMITTED. Recover only if that exact workspace is still accessible; otherwise re-derive from remote evidence. |
 
 ## 1. Environment capabilities (verified by running them)
@@ -122,7 +123,7 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 | Read-only investigation 1 and 2 | DONE |
 | P1 probe infrastructure (new files only) | DONE and VERIFIED end to end by run 48889913234 (`status: ok`, no page errors) |
 | Baseline probe evidence (no engine change) | DONE (section 11) |
-| C1 Ref04 card and pocket correction | WIP: base correction pushed in `901e8eb`; visual acceptance pending. A later Claude session reported starting a 3-point correction locally, but no source diff is present on remote HEAD `d4d423b`. |
+| C1 Ref04 card and pocket correction | WIP. Base correction `901e8eb`; C1 v2 (3-point refinement, section 13) pushed as `0f5985a`, locally measured, NOT yet CI-verified (probe + asset-build runs pending). |
 | F2 hairline + contour probe | DONE / CI SUCCESS (`48896008417`), but the hairline evidence is diagnostic and the current contour detector is NOT VALID for C2 (see section 11). |
 | C2 open flap geometry | NOT STARTED; do not use F2 contour summary without repairing its detector. |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
@@ -131,7 +132,11 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 
 C1's only remotely committed engine change remains `901e8eb` (`src/engine.js`, +18/-1). F2 adds probe-only code/evidence. No C1 correction from the latest Claude local session has been verified on the remote branch.
 
-## 9. Exact next action (handoff update: F2 run 48896008417)
+## 9. Exact next action (superseded by section 13 for C1; steps 4-7 below still apply)
+
+See section 13 first: C1 v2 is on the branch (`0f5985a`); read the probe and B1 runs it triggered. Then continue with step 4 (repair F2 contour detector) and C2.
+
+(Original text, handoff of run 48896008417:)
 
 The current remote branch is `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`. This is the only guaranteed recoverable state.
 
@@ -252,3 +257,39 @@ Not available: `docs/B1_RESULTS.md` full table was not read; the video was not p
 
 ### Exact next checkpoint
 Wait for the user's decision (section 9). Next engineering step after approval: C2 (open flap geometry), as a separate instruction. Do not start C2 or C3 without it.
+
+## 13. C1 v2 — session 2026-12-12 (pushed as `0f5985a`, CI pending)
+
+STATUS: implemented, measured locally against `3bd3487`, and pushed as `0f5985a3c801a3b91f07bba0afc99a621f059b94` (`src/engine.js` only; blob `1e6b142d...` verified equal to the tested local file, which also carries an updated C1 comment block). NOT yet CI-verified. Environment: the prior workspace was gone; `git clone` worked, Playwright Chromium launched, local render 5.7 s; the GitHub connector was enabled mid-session for the push.
+
+### Local render parity (verified before trusting local iterations)
+Local engine vs committed approved frames `qa/evidence/b1-runs/48828300009-1/engine_t*.png`: t=6.38, 7.15, 7.20 are 0 px different; t=2.40 is 63447 px different, exactly the figure CI reported for C1 (`901e8eb`). (t=10.80 differs by 1.55 M px because that old run predates Ref08 work; not a regression.) The earlier "542-frame parity" claim was NOT re-run.
+
+### Measurements that drove the three corrections (rendered, 941x1672)
+1. Ref04 x=465 luma rows 850-856: 7.5, 129, 199, 168, 171, 82, 38 -> card top about 851.4, pocket edge about 855.3. Cream band rows 852-854 at every x in 200-790 (level). C1 baseline engine t=2.40: no card visible at x=465 (pocket edge 854.0, card top about 855).
+2. Engine card top at t=2.40 (pocket drawn off) tilted: 856 at x=140 to 852 at x=790 (cardTilt). Ref04 is level -> tilt must be held at 0 inside the window.
+3. Cream wedge at x=140 (t=1.96-2.06) is CARD pixels (no-card render: none) exposed between the closing front flap edge and the straight pocket V line (visible in panel: V-shaped cream strips at t=1.96, 2.04; gone from 2.12). C1 baseline had not removed it.
+
+### What changed (all time-local to [1.92, 2.70); zero outside)
+- `C1.offset` 287 -> 284, `C1.lip` 854 -> 855.3, new `C1.seam`=1.5.
+- New `c1Hold(t)`: 1 on [1.92, 2.40], smoothStep5 to 0 at 2.70, 0 elsewhere. `cardTilt` multiplied by `(1 - c1Hold(t))`.
+- `_drawPocket`: for 1.92 <= t < 2.40 the pocket line is `max(lip.left, min(baseAt(x), flapEdge(x)))`, where `flapEdge` is the lower edge of the front flap (L(80,812) -> tip -> R(852,812)) minus `C1.seam`; the path gets vertices every 4 px plus x=465 only in that window.
+
+### Results (local render, real engine)
+- Outside the window: 18/18 sampled times pixel-identical to C1 baseline (t=0, .45, .78, .9, 1.48, 1.9, 1.9199, 2.70, 2.72, 2.82, 3.0, 4.4, 6.0, 6.38, 7.15, 7.2, 9.0, 10.8).
+- Ref04 vs engine t=2.40 at x=465, rows 851-855: ref 129/199/168/171/82, engine 100/215/231/214/68 (engine cream is brighter by about 15-60 levels). Hairline strip (y 845-859, x 140-800) mean abs luma error 41.85 -> 29.0.
+- Wedge removed (panel inspected: t=1.96, 2.04, 2.12, 2.40). Boundary pop at 1.90 -> 1.92 (mean abs diff, region y 780-1000): 10.26 -> 2.34.
+- Reveal 2.40 -> 2.80 at x=465 (`card_column_bounds`): top monotone non-increasing, identical to baseline from t=2.66; t=2.70 `[802,889,82]`, Ref05 `[802,884,58]` (unchanged). Max backward count step 2 px (threshold 5, same as baseline).
+
+### Known residuals (NOT fixed, not hidden)
+1. The top 2 rows of `assets/invitation-card-rect.webp` contain a grey rim (luma 15-150 depending on x). It makes the engine hairline top 1-3 px "shouldered" at x=200/300/640/790 (Ref04 is clean there). Clean columns (400/465/550) align within about 0.3 px. Fixing it needs an asset change, which is out of scope; decide with the user.
+2. Engine cream is brighter than Ref04 (shading difference), not addressed.
+3. Spike at 2.12 -> 2.14 (mean diff about 9) exists in baseline too: flap front/back texture switch + draw-order switch (RC3, C2 scope).
+4. `card_column_bounds` returns None for the hairline (count rule 10 px) at both Ref04 and engine t=2.40: a Ref04 gate needs a new metric (C3).
+5. Not run locally: `run_baseline_checks`, `b1_checks`, video capture. CI must confirm; the same two gates stay red by design until C3 (`card-exposure-centerline-matches-05`, t2.40 part of `ref05-ref06-ref07-pixel-identical-to-approved-baseline`).
+6. Not started: repair of the F2 contour detector, C2, C3, C4, C5.
+
+### Exact next action
+1. Read the Actions runs triggered by `0f5985a` (commit message has no `[skip ci]`, so both the probe and the asset-build start). Verify the tip first; bot commits land there.
+2. Read the new probe evidence (`compact.json`, panel `ref04_vs_engine_t2.40.jpg`) and the B1 log; expect only the two by-design failures.
+3. Then repair the F2 contour detector (constrain ROI to the envelope flap, validate with overlays), then C2.
