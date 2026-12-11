@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Task 1K F2 probe (read-only; never modifies the engine). Adds the two metrics the C1/C2 work still lacks:
+"""Task 1K F2 probe (read-only; never modifies the engine). Metrics the C1/C2 work needs:
   * Ref04-capable card hairline metric (cream rows near the pocket edge + luma profiles; the card_column_bounds 10 px rule is NOT used).
-  * Valid flap OUTER contour metric: per row, left/right edge of the longest burgundy run (background is never burgundy), crest row,
-    for Ref04/05/06/07 and the engine at the matching times. Replaces the contaminated x=300/x=640 crest columns.
+  * Flap SILHOUETTE contour (v2): seeded connected component of the burgundy mask (probes/task1k_contour.py), replacing the v1 detector
+    that reported a false crest at y=400. Validated by overlays plus an independent luma-gradient edge cross-check.
   python probes/task1k_f2.py OUTDIR  -> OUTDIR/f2.json, OUTDIR/f2_compact.json, OUTDIR/f2_*.jpg
 Same environment as task1k_probe.py (assets/ and workspace must already be built)."""
 import io, json, sys, traceback
@@ -12,43 +12,25 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task1k_probe as P  # sets sys.path for qa/ helpers; reuses PAGE_JS, decode, luma, save_panel
+import task1k_contour as C
 
 HAIR_T = [round(2.30 + 0.02 * i, 2) for i in range(11)]      # 2.30 .. 2.50
 WEDGE_T = [1.96, 2.04, 2.12]
-CONTOUR_PAIRS = {2.40: ['04', '05'], 2.70: ['05'], 3.00: ['05'], 6.38: ['06'], 7.15: ['07']}
+CONTOUR_PAIRS = {2.40: ['04', '05'], 2.44: ['04'], 2.70: ['05'], 3.00: ['05']}
 ALL_T = sorted(set(HAIR_T) | set(WEDGE_T) | set(CONTOUR_PAIRS))
-CONTOUR_YS = list(range(430, 812, 6))
 HAIR_Y = (832, 872)
 HAIR_COLS = (200, 465, 700)
-
-def flap_mask(img):
-    r, g, b = (img[..., i].astype(np.int16) for i in range(3))
-    return (r > 35) & (r < 150) & (g < 95) & (r > g * 1.35) & (r > b * 1.15)
-
-def longest_run(row):
-    d = np.diff(np.r_[0, row.astype(np.int8), 0]); s = np.flatnonzero(d == 1); e = np.flatnonzero(d == -1)
-    if not len(s): return None
-    k = int((e - s).argmax())
-    return (int(s[k]), int(e[k] - 1)) if e[k] - s[k] >= 6 else None
-
-def contour(img):
-    m = flap_mask(img); rows = []
-    for y in CONTOUR_YS:
-        run = longest_run(m[y, 40:900])
-        rows.append([y, run[0] + 40, run[1] + 40] if run else [y, None, None])
-    crest = None
-    for y in range(400, 812):
-        run = longest_run(m[y, 40:900])
-        if run: crest = [y, (run[0] + run[1]) // 2 + 40, run[1] - run[0] + 1]; break
-    return {'crest': crest, 'rows': rows}
+GREEN, RED, YELLOW = (0, 255, 0), (255, 0, 0), (255, 255, 0)
 
 def compare_contour(eng, ref):
     diffs = []
     for e, r in zip(eng['rows'], ref['rows']):
-        if None in e[1:] or None in r[1:]: diffs.append([e[0], None, None]); continue
+        if e[1] is None or r[1] is None: diffs.append([e[0], None, None]); continue
         diffs.append([e[0], e[1] - r[1], r[2] - e[2]])   # + = engine narrower than ref on that side
     ok = [d for d in diffs if d[1] is not None]
-    summ = {'rows_compared': len(ok), 'crest_dy': (eng['crest'][0] - ref['crest'][0]) if eng['crest'] and ref['crest'] else None}
+    summ = {'rows_compared': len(ok), 'rows_total': len(diffs),
+            'crest_dy': (eng['crest'][0] - ref['crest'][0]) if eng['crest'] and ref['crest'] else None,
+            'apex40_dy': (eng['apex40'][0] - ref['apex40'][0]) if eng['apex40'] and ref['apex40'] else None}
     if ok:
         dl, dr = [d[1] for d in ok], [d[2] for d in ok]
         summ.update({'mean_left': round(float(np.mean(dl)), 2), 'mean_right': round(float(np.mean(dr)), 2),
@@ -66,13 +48,16 @@ def hair(img):
     prof = {str(x): [int(v) for v in P.luma(img[y0:y1, x - 1:x + 2]).mean(1)] for x in HAIR_COLS}
     return {'cream_rows': rows, 'luma_cols': prof, 'rows_y0': y0}
 
-def jpeg(out, name, arr, q=80):
+def jpeg(out, name, arr, q=78):
     im = Image.fromarray(arr); buf = io.BytesIO(); im.save(buf, 'JPEG', quality=q, optimize=True)
     (out / name).write_bytes(buf.getvalue()); return {'file': name, 'bytes': buf.tell(), 'size': list(im.size)}
 
+def shrink(a, f):
+    im = Image.fromarray(a); return np.asarray(im.resize((int(im.width * f), int(im.height * f)), Image.LANCZOS))
+
 def main(outdir):
     out = Path(outdir); out.mkdir(parents=True, exist_ok=True)
-    res = {'status': 'started', 'hair_rows_y': list(HAIR_Y), 'contour_ys': [CONTOUR_YS[0], CONTOUR_YS[-1], 6]}
+    res = {'status': 'started', 'hair_rows_y': list(HAIR_Y), 'contour_window': [C.X0, C.X1, C.Y_MIN, C.Y_MAX], 'contour_seed': list(C.SEED)}
     try:
         from b1_geometry import REF, load_rgb
         from _browser import launch, serve
@@ -93,14 +78,17 @@ def main(outdir):
 
         # --- hairline ---
         res['hair'] = {'ref04': hair(refs['04']), 'ref05': hair(refs['05']), 'engine': {f'{t:.2f}': hair(frames[t]) for t in HAIR_T}}
-        # --- contours ---
+        # --- contours v2 ---
         res['contour'] = {'refs': {}, 'engine': {}, 'diff': {}, 'summary': {}}
-        for k, img in refs.items(): res['contour']['refs'][k] = contour(img)
+        comps = {}
+        for k in ('04', '05'):
+            if k in refs:
+                c, comp = C.contour(refs[k]); res['contour']['refs'][k] = c; comps['ref' + k] = comp
         for t in CONTOUR_PAIRS:
-            res['contour']['engine'][f'{t:.2f}'] = contour(frames[t])
+            c, comp = C.contour(frames[t]); res['contour']['engine'][f'{t:.2f}'] = c; comps[f'e{t:.2f}'] = comp
             for k in CONTOUR_PAIRS[t]:
-                if k in refs:
-                    d, s = compare_contour(res['contour']['engine'][f'{t:.2f}'], res['contour']['refs'][k])
+                if k in res['contour']['refs']:
+                    d, s = compare_contour(c, res['contour']['refs'][k])
                     res['contour']['diff'][f'{t:.2f}_vs_ref{k}'] = d; res['contour']['summary'][f'{t:.2f}_vs_ref{k}'] = s
         # --- panels ---
         panels = []
@@ -109,22 +97,32 @@ def main(outdir):
         zoom = np.vstack([np.kron(s, np.ones((4, 4, 1), np.uint8)) for s in stack])
         panels.append(jpeg(out, 'f2_hairline_zoom_ref04_e2.40_e2.44_e2.50.jpg', zoom))
         wedge = np.hstack([frames[t][780:1020, 60:880] for t in WEDGE_T])
-        panels.append(jpeg(out, 'f2_wedge_e1.96_e2.04_e2.12.jpg', np.asarray(Image.fromarray(wedge).resize((wedge.shape[1] // 2, wedge.shape[0] // 2), Image.LANCZOS))))
+        panels.append(jpeg(out, 'f2_wedge_e1.96_e2.04_e2.12.jpg', shrink(wedge, 0.5)))
+        # contour validation overlays: own contour in green on each image (2x2: Ref04, Ref05, engine 2.40, engine 2.70)
+        tiles = [shrink(C.overlay(img, [comps[n]], [GREEN]), 0.5) for img, n in
+                 ((refs['04'], 'ref04'), (refs['05'], 'ref05'), (frames[2.40], 'e2.40'), (frames[2.70], 'e2.70')) if comps.get(n) is not None]
+        if len(tiles) == 4:
+            panels.append(jpeg(out, 'f2c_overlay_own_ref04_ref05_e2.40_e2.70.jpg', np.vstack([np.hstack(tiles[:2]), np.hstack(tiles[2:])])))
+        # ref contour (green) vs engine contour (red) on the ENGINE frame
+        for tag, t, k in (('ref05_green_vs_e2.70_red', 2.70, '05'), ('ref04_green_vs_e2.40_red', 2.40, '04')):
+            if comps.get('ref' + k) is not None and comps.get(f'e{t:.2f}') is not None:
+                panels.append(jpeg(out, f'f2c_{tag}.jpg', shrink(C.overlay(frames[t], [comps['ref' + k], comps[f'e{t:.2f}']], [GREEN, RED]), 0.75)))
         for k, t in (('06', 6.38), ('07', 7.15)):
-            if k in refs and refs[k].shape == frames[t].shape:
+            if k in refs and refs[k].shape == frames.get(t, refs[k]).shape and t in frames:
                 panels.append(P.save_panel(out, f'f2_ref{k}_vs_engine_t{t:.2f}.jpg', refs[k], frames[t]))
         res['panels'] = panels
 
         # --- compact summary ---
         def tidy(h): return {'cream_rows': [[r[0], r[1], r[2], r[3]] for r in h['cream_rows']], 'luma_x465': h['luma_cols']['465']}
-        compact = {'status': 'ok', 'hair_y0': HAIR_Y[0], 'hair': {'ref04': tidy(res['hair']['ref04']), 'ref05_rows': len(res['hair']['ref05']['cream_rows']),
-                   'engine': {k: tidy(v) for k, v in res['hair']['engine'].items()}},
-                   'crest': {'refs': {k: v['crest'] for k, v in res['contour']['refs'].items()}, 'engine': {k: v['crest'] for k, v in res['contour']['engine'].items()}},
+        meta = lambda c: {'info': c['info'], 'crest': c['crest'], 'apex40': c['apex40'], 'grad_agree': c['grad_agree']}
+        compact = {'status': 'ok', 'detector': 'v2 seeded component', 'hair_y0': HAIR_Y[0],
+                   'hair': {'ref04': tidy(res['hair']['ref04']), 'ref05_rows': len(res['hair']['ref05']['cream_rows']),
+                            'engine': {k: tidy(v) for k, v in res['hair']['engine'].items()}},
+                   'contour_meta': {'refs': {k: meta(v) for k, v in res['contour']['refs'].items()}, 'engine': {k: meta(v) for k, v in res['contour']['engine'].items()}},
                    'contour_summary': res['contour']['summary'],
-                   'contour_rows_every_24': {k: [r for r in v['rows'] if (r[0] - 430) % 24 == 0] for k, v in {**{'ref' + a: b for a, b in res['contour']['refs'].items()},
-                                              **{'e' + a: b for a, b in res['contour']['engine'].items()}}.items()},
+                   'contour_rows': {**{'ref' + a: b['rows'] for a, b in res['contour']['refs'].items()}, **{'e' + a: b['rows'] for a, b in res['contour']['engine'].items()}},
                    'page_errors': res['page_errors'], 'panels': panels, 'ref_shapes': res['ref_shapes']}
-        (out / 'f2_compact.json').write_text(json.dumps(compact, indent=1))
+        (out / 'f2_compact.json').write_text(json.dumps(compact, separators=(',', ':')))
         res['status'] = 'ok'
     except Exception:
         res['status'] = 'error'; res['traceback'] = traceback.format_exc(); print(res['traceback'], file=sys.stderr)
