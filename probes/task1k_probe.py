@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Task 1K probe (read-only; never modifies the engine). Renders the REAL engine in Chromium over a time sweep and measures
 Ref04/Ref05 targets with the same metrics as qa/b1_checks.py.
-  python probes/task1k_probe.py run OUTDIR      -> OUTDIR/probe.json + small JPEG panels (Ref | engine | 50% blend)
+  python probes/task1k_probe.py run OUTDIR      -> OUTDIR/probe.json + compact.json + small JPEG panels (Ref | engine | 50% blend)
   python probes/task1k_probe.py publish OUTDIR  -> commits OUTDIR to the branch from a clean worktree (no force, retry on reject)
 Environment for publish: BRANCH, GITHUB_RUN_ID."""
 import base64, datetime, io, json, os, shutil, subprocess, sys, tempfile, time, traceback
@@ -138,6 +138,38 @@ def run(outdir):
             reg = [(r['region_err_vs'][k]['card_band'], r['t']) for r in rows if 'error' not in r]
             summ[f'ref{k}'] = {'best_t_by_card_top_x465': sorted(cand)[:4], 'best_t_by_card_band_region_err': sorted(reg)[:4]}
         result['summary'] = summ
+
+        # Small, decision-ready view of the sweep; keep the full probe.json as the source evidence.
+        compact_rows = []
+        for row in rows:
+            state = row.get('state') or {}
+            card = (row.get('card_cols') or {}).get('465')
+            compact_rows.append({
+                't': row.get('t'),
+                'card_x465': {'top': card[0], 'bottom': card[1], 'count': card[2]} if card else None,
+                'crest_x465': (row.get('crest') or {}).get('465'),
+                'cardOffset': state.get('cardOffset'),
+                'extraction': state.get('extraction'),
+                'flap': state.get('flap'),
+                'lip_center': (state.get('pocketLip') or {}).get('center'),
+                'pocket_onset_x465': (row.get('pocket_onset') or {}).get('465'),
+            })
+        compact = {
+            'status': 'ok',
+            'source_sha': result['source_sha'],
+            'run_url': result['run_url'],
+            'references': {
+                k: {
+                    'card_x465': result['refs'][k]['card_cols'].get('465'),
+                    'crest_x465': result['refs'][k]['crest'].get('465'),
+                }
+                for k in refs
+            },
+            'rows': compact_rows,
+            'summary': summ,
+            'page_errors': result.get('page_errors', []),
+        }
+        (out / 'compact.json').write_text(json.dumps(compact, indent=1))
         result['status'] = 'ok'
     except Exception:
         result['status'] = 'error'; result['traceback'] = traceback.format_exc()
