@@ -27,10 +27,11 @@ GitHub is the source of truth. Chat history and session memory are not.
 | F2 probe script | `96cc565c0dc44a0ada6a9de49070b53a5046bf4e` (`probes/task1k_f2.py`) | VERIFIED on branch; read-only hairline + contour analysis |
 | F2 probe hook | `2e532a6b795c07dfbdf3201f44865780abfd9d1a` (`probes/task1k_probe.py`) | VERIFIED; invokes F2 after the existing sweep, isolated from sweep exit status |
 | F2 CI evidence | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (run `48896008417`) | VERIFIED: probe and F2 SUCCESS; evidence under `qa/evidence/task1k-probe/48896008417-1/` |
-| Latest remote branch HEAD | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` | VERIFIED by comparing this SHA with `b1/scene-static-reconstruction`; identical |
-| Latest remote `src/engine.js` | blob `cb3f00729440fa5f621358e1a0ededd274736bc4` (C1 commit `901e8eb`) | VERIFIED. The subsequent 3-point C1 correction mentioned by the prior Claude session is NOT in this remote file/commit history |
-| Session 2026-12-12 (C1 v2): prior local workspace | NOT recoverable (sandbox empty at session start). The 3 earlier edits were re-derived from measurements, NOT recovered. Result pushed as `0f5985a3c801a3b91f07bba0afc99a621f059b94` (`src/engine.js`, +10/-6, one file; blob `1e6b142dea77521b0134f865b4b01695565b380e`, byte-identical to the locally tested file, hash compared) on top of `3bd3487` (section 13). CI NOT yet read | VERIFIED |
-| Local working tree after prior Claude's last action | Unknown; prior session reported starting a 3-point edit after cloning at `d4d423b`, but no commit or diff was supplied | UNVERIFIED / POSSIBLY UNCOMMITTED. Recover only if that exact workspace is still accessible; otherwise re-derive from remote evidence. |
+| Latest remote branch HEAD | `3bd45b9ba33612f5fa30f1516362ac1da58223c3` | VERIFIED as latest commit on `b1/scene-static-reconstruction`; CI failure-status commit for run 48899863094 |
+| Latest remote `src/engine.js` | blob `1e6b142dea77521b0134f865b4b01695565b380e` (C1 v2 commit `0f5985a3c801a3b91f07bba0afc99a621f059b94`) | VERIFIED; the three-point C1 v2 correction is pushed |
+| C1 v2 probe run | `48899863107`, evidence commit `c6d676d81407e088426715d70849e702e9afaa27` | SUCCESS: probe + F2 passed, `page_errors: []` |
+| C1 v2 asset-build run | `48899863094`, failure-status commit `3bd45b9ba33612f5fa30f1516362ac1da58223c3` | All preparation/render/build/baseline steps passed; exactly two expected B1 gates fail (see section 13). All other gates pass. |
+| Local working tree after prior Claude's last action | Not relevant to recovery: C1 v2 has been committed/pushed and CI artifacts are available | No uncommitted C1 v2 work is required to resume |
 
 ## 1. Environment capabilities (verified by running them)
 
@@ -123,30 +124,30 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 | Read-only investigation 1 and 2 | DONE |
 | P1 probe infrastructure (new files only) | DONE and VERIFIED end to end by run 48889913234 (`status: ok`, no page errors) |
 | Baseline probe evidence (no engine change) | DONE (section 11) |
-| C1 Ref04 card and pocket correction | WIP. Base correction `901e8eb`; C1 v2 (3-point refinement, section 13) pushed as `0f5985a`, locally measured, NOT yet CI-verified (probe + asset-build runs pending). |
-| F2 hairline + contour probe | DONE / CI SUCCESS (`48896008417`), but the hairline evidence is diagnostic and the current contour detector is NOT VALID for C2 (see section 11). |
-| C2 open flap geometry | NOT STARTED; do not use F2 contour summary without repairing its detector. |
+| C1 Ref04 card and pocket correction | C1 v2 pushed as `0f5985a`; CI reviewed. Probe SUCCESS; asset-build has exactly two expected failures reserved for C3. All other gates pass. |
+| F2 hairline + contour probe | DONE / CI SUCCESS (`48896008417` and rerun `48899863107`). Hairline diagnostic is usable; flap-contour detector remains INVALID for C2. |
+| C2 open flap geometry | NOT STARTED. First repair and validate the F2 contour detector; do not use its current contour summary. |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-C1's only remotely committed engine change remains `901e8eb` (`src/engine.js`, +18/-1). F2 adds probe-only code/evidence. No C1 correction from the latest Claude local session has been verified on the remote branch.
+Remote engine history: C1 base `901e8eb`, C1 v2 `0f5985a` (`src/engine.js`, +10/-6). C1 v2 is committed and its CI has been reviewed; do not reapply `c1_v2.patch`.
 
-## 9. Exact next action (superseded by section 13 for C1; steps 4-7 below still apply)
+## 9. Exact next action (verified after C1 v2 CI — 2026-12-12)
 
-See section 13 first: C1 v2 is on the branch (`0f5985a`); read the probe and B1 runs it triggered. Then continue with step 4 (repair F2 contour detector) and C2.
+Remote HEAD at handoff: `3bd45b9ba33612f5fa30f1516362ac1da58223c3`.
 
-(Original text, handoff of run 48896008417:)
+C1 v2 is already pushed. Do NOT apply `c1_v2.patch` again or repeat C1 work.
 
-The current remote branch is `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`. This is the only guaranteed recoverable state.
-
-1. First inspect whether the prior Claude workspace/local clone is still accessible and has the uncommitted `src/engine.js` diff (the previous agent said it had just started a 3-point C1 correction). If found, inspect the exact diff and run `git diff`; do not push blindly. If the workspace is not accessible, start from the remote `src/engine.js` blob `cb3f00729440fa5f621358e1a0ededd274736bc4`. Do not invent the missing three edits.
-2. Continue C1 correction using F2 hairline evidence: Ref04 bright band is y=852-854; x=465 has a strong luma feature near y=852-853, absent in engine t=2.40 but present in engine t=2.44. Inspect `f2_hairline_zoom_ref04_e2.40_e2.44_e2.50.jpg` and make the smallest timing/geometry correction only if the visual comparison supports it. Also inspect `f2_wedge_e1.96_e2.04_e2.12.jpg` to resolve the x=140 observation. Preserve the 542-frame local/CI parity claim by reproducing it before trusting local render iterations.
-3. The F2 hairline output is diagnostic, not a pass/fail gate. Do not claim C1 accepted until the actual panels and visual result have been reviewed.
-4. Repair the F2 flap-contour detector before C2: it currently reports crest y=400 for every reference and engine frame, which is false. Build a geometrically constrained flap mask/ROI, validate its contour against Ref04/05 and overlays, then use it to guide C2. Never base C2 on the current F2 contour summary.
-5. C2 geometry remains unresolved (original verified mismatch about 21-26 px at x=465). Keep any correction localized to the open-flap phase or `_drawFlap`; preserve closed pose, Ref01-03, seal anchor, `FLAP_DEPTH`, Ref08 cache, and exact Ref06/07/08 regression frames.
-6. Only after C1 and C2 are reviewed, proceed to C3 QA retarget and new Ref04 hairline/monotonic-reveal gates. Never weaken thresholds.
-7. At every checkpoint, update this file, commit/push one file at a time, verify remote SHA and CI. If quota is low, stop engineering and persist the exact state first. Do not repeat C0/P1 or the already completed F1/F2 runs.
+1. C1 v2 probe run `48899863107`: SUCCESS, `probe status: ok`, `f2 status: ok`, `page_errors: []`; evidence is committed at `qa/evidence/task1k-probe/48899863107-1/`.
+2. C1 v2 asset-build run `48899863094`: `setup_workspace`, `analyze_b1_inputs`, `check_flap_geometry`, `capture_frames`, `build_standalone`, and `run_baseline_checks` all rc=0. Exactly two expected B1 gates fail:
+   - `card-exposure-centerline-matches-05`: expected at t=2.40 because C1 intentionally conceals the card for Ref04; retarget this only in C3.
+   - `ref05-ref06-ref07-pixel-identical-to-approved-baseline`: t=2.40 changed 63,393 px intentionally; t=6.38, 7.15, 7.20 are still pixel-identical (0 changed px).
+   All other B1 checks PASS, including Ref06/07/08 geometry, seal, closed pose, and no page errors. Do not weaken thresholds or try to force this run green before C3.
+3. Next engineering task: repair `probes/task1k_f2.py` flap-contour detector. Its current algorithm selects a false burgundy run at y=400 for every frame. Constrain the ROI and segmentation to the actual moving flap, and produce overlays for Ref04, Ref05, and engine t=2.40/2.70. Validate that the measured contour follows the visible flap, not static background. Keep the detector read-only.
+4. Only after the new contour metric is demonstrably valid, start C2: correct open-flap crest/shoulder geometry (original verified x=465 crest gap about 21-26 px). Keep the correction local to the opening phase or `_drawFlap`; preserve the closed pose, Ref01-03, seal anchor, `FLAP_DEPTH`, Ref08 cache, and pixel-identical Ref06/07/08 frames.
+5. After C2 is validated, do C3: retarget the Ref05 gate, add a Ref04 hairline gate and monotonic-reveal gate. Never reduce existing thresholds.
+6. At each checkpoint: update this handover, commit/push one file at a time, verify the remote HEAD and CI. If usage is nearly exhausted, stop engineering and persist the current diff + handover before the limit. Do not repeat C0, P1, F1, F2, or C1 v2.
 
 ## 10. Resume instruction
 
@@ -258,9 +259,9 @@ Not available: `docs/B1_RESULTS.md` full table was not read; the video was not p
 ### Exact next checkpoint
 Wait for the user's decision (section 9). Next engineering step after approval: C2 (open flap geometry), as a separate instruction. Do not start C2 or C3 without it.
 
-## 13. C1 v2 — session 2026-12-12 (pushed as `0f5985a`, CI pending)
+## 13. C1 v2 — session 2026-12-12 (pushed as `0f5985a`, CI reviewed)
 
-STATUS: implemented, measured locally against `3bd3487`, and pushed as `0f5985a3c801a3b91f07bba0afc99a621f059b94` (`src/engine.js` only; blob `1e6b142d...` verified equal to the tested local file, which also carries an updated C1 comment block). NOT yet CI-verified. Environment: the prior workspace was gone; `git clone` worked, Playwright Chromium launched, local render 5.7 s; the GitHub connector was enabled mid-session for the push.
+STATUS: implemented, measured locally, committed, pushed, and CI-reviewed. Source commit `0f5985a3c801a3b91f07bba0afc99a621f059b94` changes `src/engine.js` only (+10/-6; blob `1e6b142dea77521b0134f865b4b01695565b380e`). Probe `48899863107` SUCCESS; B1 asset-build `48899863094` has only the two expected Ref04/Ref05 mapping failures described below.
 
 ### Local render parity (verified before trusting local iterations)
 Local engine vs committed approved frames `qa/evidence/b1-runs/48828300009-1/engine_t*.png`: t=6.38, 7.15, 7.20 are 0 px different; t=2.40 is 63447 px different, exactly the figure CI reported for C1 (`901e8eb`). (t=10.80 differs by 1.55 M px because that old run predates Ref08 work; not a regression.) The earlier "542-frame parity" claim was NOT re-run.
@@ -289,7 +290,7 @@ Local engine vs committed approved frames `qa/evidence/b1-runs/48828300009-1/eng
 5. Not run locally: `run_baseline_checks`, `b1_checks`, video capture. CI must confirm; the same two gates stay red by design until C3 (`card-exposure-centerline-matches-05`, t2.40 part of `ref05-ref06-ref07-pixel-identical-to-approved-baseline`).
 6. Not started: repair of the F2 contour detector, C2, C3, C4, C5.
 
-### Exact next action
-1. Read the Actions runs triggered by `0f5985a` (commit message has no `[skip ci]`, so both the probe and the asset-build start). Verify the tip first; bot commits land there.
-2. Read the new probe evidence (`compact.json`, panel `ref04_vs_engine_t2.40.jpg`) and the B1 log; expect only the two by-design failures.
-3. Then repair the F2 contour detector (constrain ROI to the envelope flap, validate with overlays), then C2.
+### CI result and exact next action
+- Probe `48899863107`: SUCCESS; `probe status: ok`, `f2 status: ok`, no page errors; evidence commit `c6d676d81407e088426715d70849e702e9afaa27`.
+- Asset-build `48899863094`: failed only at `b1_checks`; the two FAIL gates are the expected C1/Ref04-vs-Ref05 mapping conflicts. The preparation, render, build and baseline steps all passed. All other B1 gates pass.
+- Continue at Section 9, starting with repair of the invalid F2 flap-contour detector.
