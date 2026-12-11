@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "10791fafaec6c7772ad63408a4976e78297c1d93",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48657263174",
- "generated_at": "2026-12-10T22:00:15Z",
+ "source_sha": "30be0bdecd0d8f214d16567e83331bbd3fca192a",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48680306674",
+ "generated_at": "2026-12-11T00:19:35Z",
  "all_pass": false,
  "tests": [
   {
@@ -356,7 +356,7 @@
   {
    "name": "settled-frame-vs-02-envelope-interior",
    "result": "PASS",
-   "mean_abs_luma": 6.0,
+   "mean_abs_luma": 4.97,
    "note": "keyframe-to-keyframe baseline is 5.7..13.2"
   },
   {
@@ -875,69 +875,69 @@
    "engine_frames": {
     "t0.78": {
      "pose": {
-      "x": 469.0,
-      "y": 1149.0,
+      "x": 470.0,
+      "y": 1150.0,
       "rot": 0.0,
-      "sx": 1.0,
-      "sy": 1.0,
+      "sx": 1.0658,
+      "sy": 1.0658,
       "shadow": 0.0,
       "attached": 1.0
      },
      "pixels": {
       "bbox": [
-       408,
-       1090,
-       120,
-       118
+       405,
+       1087,
+       128,
+       126
       ],
       "center": [
-       467.5,
-       1148.5
+       468.5,
+       1149.5
       ],
       "pixel_centroid": [
-       468.11,
-       1149.02
+       468.96,
+       1149.93
       ],
-      "area": 10793,
-      "aspect": 1.017
+      "area": 12248,
+      "aspect": 1.016
      }
     },
     "t0.90": {
      "pose": {
-      "x": 469.5764,
-      "y": 1151.0175,
+      "x": 470.2882,
+      "y": 1151.7293,
       "rot": 0.0,
-      "sx": 1.0432,
-      "sy": 1.0432,
+      "sx": 1.0901,
+      "sy": 1.0901,
       "shadow": 0.0,
       "attached": 1.0
      },
      "pixels": {
       "bbox": [
-       406,
-       1090,
-       125,
-       123
+       404,
+       1087,
+       131,
+       129
       ],
       "center": [
-       468.0,
+       469.0,
        1151.0
       ],
       "pixel_centroid": [
-       468.61,
-       1151.01
+       469.35,
+       1151.72
       ],
-      "area": 11761,
+      "area": 12834,
       "aspect": 1.016
      }
     },
     "t1.48": {
      "pose": {
-      "x": 470.8945,
-      "y": 1155.6843,
+      "x": 470.9473,
+      "y": 1155.737,
       "rot": 0.0,
-      "sx": 1.1421,
-      "sy": 1.1421,
+      "sx": 1.1456,
+      "sy": 1.1456,
       "shadow": 0.0,
       "attached": 1.0
      },
@@ -953,20 +953,20 @@
        1155.0
       ],
       "pixel_centroid": [
-       469.87,
-       1155.66
+       470.0,
+       1155.76
       ],
-      "area": 14092,
+      "area": 14164,
       "aspect": 1.022
      }
     },
     "t1.70": {
      "pose": {
-      "x": 470.9886,
-      "y": 1159.7238,
+      "x": 470.9943,
+      "y": 1159.7295,
       "rot": 0.0,
-      "sx": 1.1491,
-      "sy": 1.1491,
+      "sx": 1.1495,
+      "sy": 1.1495,
       "shadow": 0.0,
       "attached": 1.0
      },
@@ -982,10 +982,10 @@
        1159.5
       ],
       "pixel_centroid": [
-       469.96,
-       1159.64
+       469.97,
+       1159.65
       ],
-      "area": 14268,
+      "area": 14279,
       "aspect": 1.015
      }
     },
