@@ -1,0 +1,78 @@
+name: B1 Task1K probe
+
+# Read-only measurement run for Task 1K. Renders the real engine over a time sweep and commits small JSON + JPEG evidence to
+# qa/evidence/task1k-probe/<run>/ on this branch, whether the probe passes or fails. Never modifies engine, assets or QA code.
+# Anti-recursion: skipped for github-actions[bot] pushes and "[skip ci]" messages; the evidence commit carries "[skip ci]"
+# and touches only qa/evidence/** which is not in this path filter.
+on:
+  push:
+    branches:
+      - b1/scene-static-reconstruction
+    paths:
+      - probes/**
+      - src/**
+      - .github/workflows/b1-task1k-probe.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-task1k-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    env:
+      BRANCH: b1/scene-static-reconstruction
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      EVIDENCE_DIR: qa/evidence/task1k-probe/${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b1/scene-static-reconstruction
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Record source commit
+        run: |
+          mkdir -p "$EVIDENCE_DIR/logs"
+          echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-b1.txt
+
+      - name: Dependencies and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-b1.txt
+          python -m playwright install --with-deps chromium
+
+      # Mirrors the asset-build pipeline so the probe renders exactly what b1_checks.py renders.
+      - name: Rebuild assets and workspace (same as asset-build)
+        continue-on-error: true
+        run: |
+          set +e
+          python prepare_assets_b1.py 2>&1 | tee "$EVIDENCE_DIR/logs/prepare_assets_b1.log"; echo "prepare_assets_b1 rc=${PIPESTATUS[0]}" >> "$EVIDENCE_DIR/logs/summary.txt"
+          python setup_workspace.py 2>&1 | tee "$EVIDENCE_DIR/logs/setup_workspace.log"; echo "setup_workspace rc=${PIPESTATUS[0]}" >> "$EVIDENCE_DIR/logs/summary.txt"
+
+      - name: Probe sweep
+        id: probe
+        continue-on-error: true
+        run: |
+          set +e
+          python probes/task1k_probe.py run "$EVIDENCE_DIR" 2>&1 | tee "$EVIDENCE_DIR/logs/probe.log"
+          exit ${PIPESTATUS[0]}
+
+      - name: Publish probe evidence (pass or fail)
+        if: always()
+        run: python probes/task1k_probe.py publish "$EVIDENCE_DIR"
+
+      - name: Fail the job if the probe failed
+        if: steps.probe.outcome == 'failure'
+        run: exit 1
