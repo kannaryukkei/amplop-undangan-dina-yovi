@@ -36,7 +36,7 @@ PAGE_JS = """async (t) => {
 }"""
 
 def render_frames():
-    srv, base = serve(); errs = []; frames = {}; poses = {}
+    srv, base = serve(); errs = []; frames = {}; poses = {}; card_registration = {}
     with sync_playwright() as pw:
         b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
@@ -49,10 +49,14 @@ def render_frames():
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
             if isinstance(t, (int, float)):
                 poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
+                card_registration[key] = p.evaluate('(t) => window.__e.sample(t).cardArtwork', t)
         probe_url = p.evaluate("""() => {const e=window.__e,draw=e._drawPocket;e._drawPocket=()=>{};e.render(6.38);const url=e.canvas.toDataURL('image/png');e._drawPocket=draw;e.render(6.38);return url;}""")
         frames['t6.38-no-pocket'] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(probe_url.split(',')[1]))).convert('RGB'))
+        card_alpha = p.evaluate("""() => {const e=window.__e;e.render(6.38);const source=document.createElement('canvas');source.width=e.assets.card.naturalWidth;source.height=e.assets.card.naturalHeight;const g=source.getContext('2d');g.drawImage(e.assets.card,0,0);const a=g.getImageData(0,0,source.width,source.height).data,b=e._cardArtworkCanvas.getContext('2d').getImageData(0,0,source.width,source.height).data;let changed=0;for(let i=3;i<a.length;i+=4)if(a[i]!==b[i])changed++;return{size:[source.width,source.height],changed_alpha_pixels:changed};}""")
+        silhouette_url = p.evaluate("""() => {const e=window.__e,c=document.createElement('canvas');c.width=941;c.height=1672;const g=c.getContext('2d');const s=e.sample(6.38);s.cardShadow=0;e._drawCard(g,s,6.38);return c.toDataURL('image/png');}""")
+        silhouette = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(silhouette_url.split(',')[1]))).convert('RGBA'))[..., 3]
         b.close()
-    srv.shutdown(); return frames, errs, poses
+    srv.shutdown(); return frames, errs, poses, card_registration, card_alpha, silhouette
 
 # Phase 1B boundary diagnostic. The engine takes the settling-plane path while settle < 1-1e-8 and the direct attached path otherwise;
 # settle converges to 1 so quickly that this switch happens at t* ~ 0.77894, i.e. BEFORE 0.7799. t* is found at run time by bisection.
@@ -221,7 +225,20 @@ def main():
     rec('body-bottom-edge-is-velvet', dark < 0.01, near_black_frac=round(dark, 4), px=int(len(px)))
 
     # ---- 4 real engine renders + reference comparison
-    fr, errs, poses = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
+    fr, errs, poses, card_registration, card_alpha, card_silhouette = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
+    art_ref = card_registration['t6.38']; art_before = card_registration['t2.40']; art_after = card_registration['t7.15']; art_stable = card_registration['t7.20']
+    peak_step = max(abs(card_registration['t6.38'][k] - card_registration['t6.379'][k]) for k in ('dx', 'dy'))
+    return_step = max(abs(card_registration['t6.381'][k] - card_registration['t6.38'][k]) for k in ('dx', 'dy'))
+    envelope_ok = (abs(art_ref['dx'] - 4.0) <= 1e-9 and abs(art_ref['dy'] + 8.58) <= 1e-9 and art_ref['weight'] == 1
+                   and all(v['weight'] == 0 and v['dx'] == 0 and v['dy'] == 0 for v in (art_before, art_after, art_stable))
+                   and 0 < card_registration['t4.40']['weight'] < 1 and 0 < card_registration['t6.80']['weight'] < 1
+                   and peak_step < .001 and return_step < .001)
+    rec('ref06-artwork-registration-envelope', envelope_ok,
+        target_at_t6_38=art_ref, zero_offsets={'t2.40':art_before,'t7.15':art_after,'t7.20':art_stable},
+        intermediate_weights={'t4.40':card_registration['t4.40']['weight'],'t6.80':card_registration['t6.80']['weight']},
+        near_peak_max_axis_change_px={'6.379_to_6.380':round(peak_step,9),'6.380_to_6.381':round(return_step,9)})
+    rec('ref06-artwork-alpha-mask-preserved', card_alpha['size'] == [684,598] and card_alpha['changed_alpha_pixels'] == 0,
+        size=card_alpha['size'], changed_alpha_pixels=card_alpha['changed_alpha_pixels'])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
     stable_delta = np.abs(fr['t7.15'].astype(np.int16) - fr['t7.20'].astype(np.int16))
     stable_max_delta = int(stable_delta.max())
@@ -285,6 +302,109 @@ def main():
     check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.40'], 760, 1001, tol=6)
     check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
+
+    # Ref06 pose registration is measured independently from the pocket profile below.
+    # Reference top-edge position uses its strongest vertical luminance edge; the engine
+    # uses the transformed card alpha silhouette so a shifted interior print edge cannot
+    # be mistaken for the physical card boundary. Side positions use sustained gradients.
+    def card_top_fit(image):
+        gray = luma(image)
+        xs = np.arange(250, 700); ys = []; strengths = []
+        for x in xs:
+            delta = np.abs(np.diff(gray[660:690, x]))
+            k = int(delta.argmax()); ys.append(660 + k); strengths.append(float(delta[k]))
+        xs = xs[np.asarray(strengths) > 80]; ys = np.asarray(ys)[np.asarray(strengths) > 80]
+        if len(xs) < 300: return None
+        slope, intercept = np.linalg.lstsq(np.c_[xs, np.ones(len(xs))], ys, rcond=None)[0]
+        return {'slope':float(slope), 'angle_deg':float(np.degrees(np.arctan(slope))),
+                'y_at_x465':float(slope * 465 + intercept), 'support':int(len(xs))}
+    def card_alpha_top_fit(alpha):
+        xs=np.arange(250,700);ys=[]
+        for x in xs:
+            hit=np.flatnonzero(alpha[650:710,x] > 254)
+            ys.append(650 + int(hit[0]) if len(hit) else np.nan)
+        ys=np.asarray(ys,dtype=np.float32);valid=np.isfinite(ys);xs=xs[valid];ys=ys[valid]
+        if len(xs) < 300: return None
+        slope,intercept=np.linalg.lstsq(np.c_[xs,np.ones(len(xs))],ys,rcond=None)[0]
+        return {'slope':float(slope),'angle_deg':float(np.degrees(np.arctan(slope))),
+                'y_at_x465':float(slope*465+intercept),'support':int(len(xs)),'alpha_threshold':254}
+    ref_top = card_top_fit(K06); got_top = card_alpha_top_fit(card_silhouette)
+    top_center_error = abs(got_top['y_at_x465'] - ref_top['y_at_x465']) if ref_top and got_top else 999
+    top_angle_error = abs(got_top['angle_deg'] - ref_top['angle_deg']) if ref_top and got_top else 999
+    rec('ref06-card-top-boundary-registration',
+        bool(ref_top and got_top) and top_center_error <= 1.0 and top_angle_error <= .08,
+        reference=ref_top, engine=got_top, center_error_px=round(top_center_error, 3),
+        angle_error_deg=round(top_angle_error, 4), tolerance_px=1.0, tolerance_deg=.08)
+
+    def card_side_edges(image):
+        gx = np.abs(np.diff(luma(image), axis=1))
+        left = gx[710:860, 100:145].mean(0); right = gx[710:860, 780:820].mean(0)
+        return {'left_x':int(100 + left.argmax()), 'right_edge_x':int(780 + right.argmax() + 1)}
+    ref_sides = card_side_edges(K06); got_sides = card_side_edges(fr['t6.38'])
+    left_side_error = abs(got_sides['left_x'] - ref_sides['left_x'])
+    right_side_error = abs(got_sides['right_edge_x'] - ref_sides['right_edge_x'])
+    rec('ref06-card-left-right-boundaries', left_side_error <= 1 and right_side_error <= 1,
+        reference=ref_sides, engine=got_sides, left_error_px=left_side_error,
+        right_error_px=right_side_error, tolerance_px=1)
+
+    def paper_bottom_profile(image, y0=650, y1=1000, x0=100, x1=825):
+        roi = image[y0:y1, x0:x1].astype(np.int16)
+        r, g, b = roi[..., 0], roi[..., 1], roi[..., 2]
+        paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+        closed = ndi.binary_closing(paper, structure=np.ones((3, 3), dtype=bool))
+        labels, count = ndi.label(closed)
+        if not count: return None
+        sizes = ndi.sum(paper, labels, range(1, count + 1))
+        component = labels == (1 + int(np.argmax(sizes)))
+        edge = np.full(x1 - x0, np.nan, dtype=np.float32)
+        for local_x in range(edge.size):
+            ys = np.flatnonzero(paper[:, local_x] & component[:, local_x])
+            if len(ys): edge[local_x] = float(y0 + ys[-1])
+        valid = np.isfinite(edge)
+        if int(valid.sum()) < edge.size * .8: return None
+        edge = np.interp(np.arange(edge.size), np.flatnonzero(valid), edge[valid]).astype(np.float32)
+        return ndi.median_filter(edge, size=31)
+    def visible_card_ink_bbox(image, region, edge):
+        x0, y0, x1, y1 = region
+        if edge is None: return None
+        roi = image[y0:y1, x0:x1].astype(np.int16)
+        ink = (roi[..., 0] < 130) & (roi[..., 1] < 95) & (roi[..., 2] < 75) & ((roi[..., 0] - roi[..., 1]) > 8)
+        xs = np.arange(x0, x1); ys = np.arange(y0, y1)
+        in_card = ys[:, None] <= edge[(xs - 100)[None, :]]
+        yy, xx = np.where(ink & in_card)
+        return [int(x0 + xx.min()), int(y0 + yy.min()), int(x0 + xx.max() + 1), int(y0 + yy.max() + 1)] if len(xx) else None
+    def component_ink_bbox(image, region):
+        x0, y0, x1, y1 = region
+        roi = image[y0:y1, x0:x1].astype(np.int16)
+        ink = (roi[..., 0] < 130) & (roi[..., 1] < 95) & (roi[..., 2] < 75) & ((roi[..., 0] - roi[..., 1]) > 8)
+        labels, count = ndi.label(ink, structure=np.ones((3, 3), dtype=bool))
+        if not count: return None
+        sizes = ndi.sum(ink, labels, range(1, count + 1))
+        keep = np.isin(labels, [i + 1 for i, size in enumerate(sizes) if size >= 5])
+        yy, xx = np.where(keep)
+        return [int(x0 + xx.min()), int(y0 + yy.min()), int(x0 + xx.max() + 1), int(y0 + yy.max() + 1)] if len(xx) else None
+    ref_card_edge = paper_bottom_profile(K06); got_card_edge = paper_bottom_profile(fr['t6.38'])
+    ref_art = {
+        'dz_monogram':component_ink_bbox(K06, (420, 700, 515, 815)),
+        'headline':visible_card_ink_bbox(K06, (325, 805, 625, 855), ref_card_edge),
+        'wordmark_visible':visible_card_ink_bbox(K06, (220, 845, 750, 960), ref_card_edge)}
+    got_art = {
+        'dz_monogram':component_ink_bbox(fr['t6.38'], (420, 700, 515, 815)),
+        'headline':visible_card_ink_bbox(fr['t6.38'], (325, 805, 625, 855), got_card_edge),
+        'wordmark_visible':visible_card_ink_bbox(fr['t6.38'], (220, 845, 750, 960), got_card_edge)}
+    for key, tol in (('dz_monogram', 3), ('headline', 3), ('wordmark_visible', 3)):
+        rb, gb = ref_art[key], got_art[key]
+        if rb and gb:
+            center_delta = [round((gb[i] + gb[i + 2] - rb[i] - rb[i + 2]) / 2, 2) for i in (0, 1)]
+            bound_delta = [gb[i] - rb[i] for i in range(4)]
+            anchor_error = max(abs(v) for v in center_delta)
+            rec(f'ref06-{key.replace("_", "-")}-registration', anchor_error <= tol,
+                reference_bbox=rb, engine_bbox=gb, center_delta_xy=center_delta,
+                bounds_delta_xyxy=bound_delta, max_axis_center_error_px=anchor_error,
+                tolerance_px=tol)
+        else:
+            rec(f'ref06-{key.replace("_", "-")}-registration', False,
+                reference_bbox=rb, engine_bbox=gb, reason='could not isolate ink on visible card surface')
 
     # Compare Ref06's visible lower edge to the pocket-occlusion onset. The no-pocket probe
     # preserves the actual card artwork but removes only the pocket draw, so dark lettering
