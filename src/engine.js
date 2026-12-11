@@ -5,6 +5,11 @@ const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,
 const SETTLE_SOURCE_QUAD=Object.freeze([[83.4,804.5],[852.9,803.2],[864.7,1415.2],[87.3,1416.4]]);
 const SETTLE_TARGET_QUAD=Object.freeze([[71.5,857.0],[830.7,793.6],[909.5,1386.7],[111.3,1453.2]]);
 const TIMELINE=Object.freeze({duration:10.8,objectSettle:[0,.78],sealPeel:[1.90,2.02],sealFall:[2.02,2.40],flapOpen:[1.42,2.82],cardExtract:[1.92,6.38],fullReveal:[6.1,7.15],pushIn:[8.05,10.8]});
+// Attached-seal calibration (Phase 1A). Anchor = flap tip at theta 0 + (4,-9): the Ref01-calibrated plane-space seal position.
+// SEAL_SETTLED is the seal pose at t=0.78 (Ref02), measured from the reference: scale from the gold-area ratio (12261 / 10793 at scale 1),
+// offsets from the gold-centroid delta. The settle path and the attached path both read it, so they agree at the t=0.78 handoff.
+// SEAL_SETTLE_START is the existing Ref01 pose at t=0 and is unchanged.
+const SEAL_ANCHOR=Object.freeze({x:469,y:1149}),SEAL_SETTLED=Object.freeze({scale:1.0658,dx:1,dy:1}),SEAL_SETTLE_START=Object.freeze({scale:1.05,dx:8.5,dy:3});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,segment=(t,a,b)=>clamp((t-a)/Math.max(.0001,b-a),0,1);
 const easeInOut=t=>{const x=clamp(t,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;},easeOut=t=>1-Math.pow(1-clamp(t,0,1),3),easeOutBack=t=>{const x=clamp(t,0,1),c1=1.05,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
 const DEFAULTS={assetBase:'assets/',assetMap:null,onComplete:null,onProgress:null,onStateChange:null};
@@ -69,7 +74,7 @@ _drawLip(ctx,theta){const k=Math.cos(theta);if(k<=0)return;ctx.drawImage(this.as
 _sealPose(t){
  const attach=(at)=>{
   const motion=this.sample(at),tip=this._flapPoint(CX,motion.flapAngle),u=easeOut(segment(at,.78,TIMELINE.sealPeel[0]));
-  return{x:tip.x+lerp(4,6,u),y:tip.y+lerp(-9,-2,u),rot:0,sx:lerp(1,1.15,u),sy:lerp(1,1.15,u),shadow:0,attached:true};
+  return{x:tip.x+lerp(4+SEAL_SETTLED.dx,6,u),y:tip.y+lerp(-9+SEAL_SETTLED.dy,-2,u),rot:0,sx:lerp(SEAL_SETTLED.scale,1.15,u),sy:lerp(SEAL_SETTLED.scale,1.15,u),shadow:0,attached:true};
  };
  const release=attach(TIMELINE.sealPeel[0]),land={x:474,y:1401};
  if(t<=TIMELINE.sealPeel[0])return attach(t);
@@ -140,13 +145,15 @@ _settleHomography(settle){
  return homographyFromQuads(SETTLE_SOURCE_QUAD,dst);
 }
 _drawSealOnSettlingPlane(ctx,m,settle){
- const amount=1-clamp(settle,0,1),p=this._sealPose(0);
+ // The seal rides the settling plane at a fixed anchor. Its scale and offset blend from the Ref01 pose (amount=1) to the Ref02 pose (amount=0),
+ // which is exactly _sealPose(0.78). The shadow keeps its original scale law (1.05 -> 1.0), so it still meets the unscaled attached-path shadow.
+ const amount=1-clamp(settle,0,1),p={x:SEAL_ANCHOR.x,y:SEAL_ANCHOR.y,shadow:0};
  const center=projectHomography(m,p.x,p.y),px=projectHomography(m,p.x+1,p.y),py=projectHomography(m,p.x,p.y+1);
- const scale=1+.05*amount,a=(px.x-center.x)*scale,b=(px.y-center.y)*scale,c=(py.x-center.x)*scale,d=(py.y-center.y)*scale;
- const cx=center.x+8.5*amount,cy=center.y+3*amount,e=cx-a*p.x-c*p.y,f=cy-b*p.x-d*p.y;
- ctx.save();ctx.transform(a,b,c,d,e,f);ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';
+ const cx=center.x+lerp(SEAL_SETTLED.dx,SEAL_SETTLE_START.dx,amount),cy=center.y+lerp(SEAL_SETTLED.dy,SEAL_SETTLE_START.dy,amount);
+ const plane=(scale)=>{const a=(px.x-center.x)*scale,b=(px.y-center.y)*scale,c=(py.x-center.x)*scale,d=(py.y-center.y)*scale;return[a,b,c,d,cx-a*p.x-c*p.y,cy-b*p.x-d*p.y];};
+ ctx.save();ctx.transform(...plane(1+.05*amount));ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';
  ctx.beginPath();ctx.ellipse(p.x+3,p.y+8,52,16,0,0,Math.PI*2);ctx.fill();ctx.restore();
- ctx.save();ctx.transform(a,b,c,d,e,f);ctx.drawImage(this.assets.seal,p.x-73,p.y-73,146,146);ctx.restore();
+ ctx.save();ctx.transform(...plane(lerp(SEAL_SETTLED.scale,SEAL_SETTLE_START.scale,amount)));ctx.drawImage(this.assets.seal,p.x-73,p.y-73,146,146);ctx.restore();
 }
 _drawSettlingPose(ctx,settle){
  const m=this._settleHomography(settle);drawPerspectiveMesh(ctx,this.settleComposite,m);this._drawSealOnSettlingPlane(ctx,m,settle);
