@@ -1,9 +1,9 @@
 {
  "milestone": "B1",
- "source_sha": "ff6adc731ae84c04ee4a67ade580ad6f12659781",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48873458408",
- "generated_at": "2026-12-11T20:55:26Z",
- "all_pass": true,
+ "source_sha": "901e8eb829c51a10c11c876a851718bd04279108",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48892786742",
+ "generated_at": "2026-12-11T22:53:39Z",
+ "all_pass": false,
  "tests": [
   {
    "name": "detached-seal-isolated-alpha",
@@ -255,21 +255,13 @@
   },
   {
    "name": "card-exposure-centerline-matches-05",
-   "result": "PASS",
-   "ref_bounds_y_count": [
+   "result": "FAIL",
+   "ref_bounds": [
     802,
     884,
     58
    ],
-   "engine_bounds_y_count": [
-    805,
-    889,
-    73
-   ],
-   "start_error_px": 3,
-   "end_error_px": 5,
-   "pixel_count_ratio": 1.259,
-   "note": "pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes"
+   "engine_bounds": null
   },
   {
    "name": "card-exposure-centerline-matches-06",
@@ -808,12 +800,12 @@
   },
   {
    "name": "ref05-ref06-ref07-pixel-identical-to-approved-baseline",
-   "result": "PASS",
+   "result": "FAIL",
    "baseline_run": "48828300009-1",
    "frames": {
     "t2.40": {
-     "pixel_identical": true,
-     "changed_px": 0
+     "pixel_identical": false,
+     "changed_px": 63447
     },
     "t6.38": {
      "pixel_identical": true,
@@ -2826,21 +2818,21 @@
      },
      "pixels": {
       "bbox": [
-       350,
-       900,
-       250,
-       309
+       405,
+       1074,
+       137,
+       135
       ],
       "center": [
-       474.5,
-       1054.0
+       473.0,
+       1141.0
       ],
       "pixel_centroid": [
-       472.84,
-       1022.08
+       473.14,
+       1141.44
       ],
-      "area": 52569,
-      "aspect": 0.809
+      "area": 14102,
+      "aspect": 1.015
      }
     },
     "t2.40": {
