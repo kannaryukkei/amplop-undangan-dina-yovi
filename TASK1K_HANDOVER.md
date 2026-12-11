@@ -162,9 +162,10 @@ Note: `qa/evidence/task1k-probe/48889913234-1/logs/prepare_assets_b1.log` etc. w
 6. Flap crest (rendered, x=465, first burgundy row / strongest step): Ref04 454/452, Ref05 454/452. Engine 480/478 @2.40, 473/471 @2.50-2.56, 476/474 @2.68, 476/475 from 2.78 to 3.00. Gap about 21-26 px at every t, also when the flap parameter is 1.0 -> geometry defect (RC5), not timing. The rendered crest is about 10 px lower than the analytic handover figures (468.7 @2.40, 465.19 from 2.82): the two metrics differ and the cause is unresolved; use the rendered metric for acceptance. Panel `ref05_vs_engine_t2.70.jpg` (inspected): the reference flap apex is visibly higher and the shoulders wider and rounder; the engine flap is a narrower triangle. The Ref05 card band position and ornaments line up closely with the engine at t=2.70 (card width looks similar).
 7. Probe limitation: crest columns x=300 and x=640 are NOT valid. The engine values there are constant over time (476/475 and 394), i.e. static scene features, while the references have strong edges at y=572 (x=300, step 35-38) and 577 (x=640, step 18-21) that the engine lacks (steps 9 and 5). This is consistent with a narrower engine flap but is not proof; C2 needs a better flap-contour metric.
 
-### Follow-ups for the probe (optional, small, one commit)
-- F1: also write a compact `summary.csv`/`compact.json` (t, card top/bottom/count at x=465, crest, cardOffset, extraction, flap, lip.center, pocket_onset x=465) so the next session need not read the 6k-line `probe.json`.
-- F2: add a Ref04-capable card-hairline metric (not a threshold change to the existing one) and a valid flap-contour metric for C2.
+### Follow-ups for the probe
+
+- F1 DONE: commit `32502882efb617535fdb40d674e15824a03e8141` adds `compact.json` generation to `probes/task1k_probe.py`. It keeps the full `probe.json` unchanged and writes 56 compact sweep rows with t, card bounds/count at x=465, flap crest at x=465, cardOffset, extraction, flap, pocket-lip centre and pocket onset at x=465, plus Ref04/Ref05 metrics and summary. Probe run `48894799217` was triggered by this commit; evidence publication/result is pending at the time of this handover update.
+- F2 NOT STARTED: add a Ref04-capable card-hairline metric (without changing the existing card-column threshold) and a valid flap-contour metric for C2. Keep this as a separate scope from C1/C2 engine changes.
 
 ## 12. C1 — Ref04 card concealment and pocket correction (session of 2026-12-12)
 
