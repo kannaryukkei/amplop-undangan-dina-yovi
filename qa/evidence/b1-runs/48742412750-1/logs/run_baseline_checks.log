@@ -1,0 +1,111 @@
+{
+  "milestone": "B1",
+  "runner": "qa/run_baseline_checks.py",
+  "source_sha": "1a9ed5e0d2bbd11ebcc8e26ee0131de7e78d4f86",
+  "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48742412750",
+  "standalone_sha256": "29190c334235baa1126abdea9def7a8e003d5a43cc57a70b549316e747ba5544",
+  "tests": [
+    {
+      "name": "full-playback",
+      "result": "PASS",
+      "state": "complete"
+    },
+    {
+      "name": "playback-video-valid",
+      "result": "PASS"
+    },
+    {
+      "name": "rectangular-card",
+      "result": "FAIL"
+    },
+    {
+      "name": "continuous-card-extraction",
+      "result": "PASS"
+    },
+    {
+      "name": "object-only-settle",
+      "result": "PASS"
+    },
+    {
+      "name": "reduced-motion",
+      "result": "PASS",
+      "state": "complete"
+    }
+  ],
+  "viewports": [
+    {
+      "size": "320x640",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "390x844",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "430x932",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "768x1365",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "1440x900",
+      "result": "PASS",
+      "overflow": false
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "playback": {
+    "file": "B1-current-playback.mp4",
+    "capture": "Canvas captureStream + MediaRecorder",
+    "bytes": 1312836,
+    "duration_s": 10.916667,
+    "r_frame_rate": "24/1",
+    "avg_frame_rate": "24/1",
+    "frames": 262,
+    "captured_frames": 95
+  },
+  "invariants": {
+    "card": [
+      684,
+      598
+    ],
+    "extraction": [
+      238,
+      158.69832284705075,
+      116
+    ],
+    "settle": [
+      0,
+      0.5374837741701649,
+      1
+    ],
+    "camera": [
+      1,
+      1
+    ],
+    "cameraPos": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "homographyIdentityErrorSettled": 0,
+    "homographyDeltaAtStart": 146.59919608627476,
+    "renderMeanAbsDiff": {
+      "wallTop": 0,
+      "envelope": 5.594954367666232
+    }
+  },
+  "all_pass": false
+}

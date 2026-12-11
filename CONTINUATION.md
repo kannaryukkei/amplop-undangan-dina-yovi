@@ -18,7 +18,7 @@
 **Next task:** continue B1 visual review of the remaining open issues recorded in `docs/B1_RESULTS.md`, beginning with the t=1.90 flap-opening comparison against its correct keyframe and the pale cream strips near t=7.2/10. Keep B2 out of scope and do not open a PR or merge.
 <!-- B1-AUTO-BEGIN -->
 <!-- B1-LATEST-RUN-BEGIN -->
-> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48726394666 (source `ed92306a321f7a63bb28797eb0414e125bd3cb6f`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
+> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48742412750 (source `1a9ed5e0d2bbd11ebcc8e26ee0131de7e78d4f86`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
 <!-- B1-LATEST-RUN-END -->
 
 ## B1 status: IMPLEMENTED, all 41 B1 checks and the project pipeline PASS (auto-generated)

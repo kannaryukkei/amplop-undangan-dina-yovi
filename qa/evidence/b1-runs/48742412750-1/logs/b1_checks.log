@@ -1,0 +1,8 @@
+PASS  detached-seal-isolated-alpha {'size': [156, 156], 'center_alpha': 255, 'corner_alpha_max': 0, 'inner_disc_opaque_ratio': 1.0, 'alpha_bbox': [14, 14, 128, 128], 'alpha_aspect': 1.0}
+Traceback (most recent call last):
+  File "/home/runner/work/amplop-undangan-dina-yovi/amplop-undangan-dina-yovi/qa/b1_checks.py", line 595, in <module>
+    main()
+  File "/home/runner/work/amplop-undangan-dina-yovi/amplop-undangan-dina-yovi/qa/b1_checks.py", line 123, in main
+    edge_error = np.abs(actual_edge - expected_edge)
+                        ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (684,) (670,) 
