@@ -86,7 +86,7 @@ with report(), sync_playwright() as pw:
                and settle['camera'][0]==settle['camera'][1] and settle['cameraPos'][0]==settle['cameraPos'][1]
                and settle['homographyIdentityErrorSettled']<1e-6 and settle['homographyDeltaAtStart']>1e-3
                and settle['renderMeanAbsDiff']['envelope']>SETTLE_ENVELOPE_MIN and settle['renderMeanAbsDiff']['wallTop']<SETTLE_WALL_MAX)
-    results['tests'] += [{'name':'rectangular-card','result':'PASS' if invariant['card']==[670,598] else 'FAIL'},{'name':'continuous-card-extraction','result':'PASS' if invariant['extraction'][0]>invariant['extraction'][1]>invariant['extraction'][2] else 'FAIL'},{'name':'object-only-settle','result':'PASS' if settle_ok else 'FAIL'}]
+    results['tests'] += [{'name':'rectangular-card','result':'PASS' if invariant['card']==[684,598] else 'FAIL'},{'name':'continuous-card-extraction','result':'PASS' if invariant['extraction'][0]>invariant['extraction'][1]>invariant['extraction'][2] else 'FAIL'},{'name':'object-only-settle','result':'PASS' if settle_ok else 'FAIL'}]
     page.close()
     for w,h in [(320,640),(390,844),(430,932),(768,1365),(1440,900)]:
         q=watch(browser.new_page(viewport={'width':w,'height':h})); q.set_content(html,wait_until='load'); wait_ready(q,f'viewport {w}x{h}')

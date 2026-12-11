@@ -14,6 +14,7 @@ from _browser import launch, serve
 from playwright.sync_api import sync_playwright
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'qa' / 'evidence' / 'b1'; OUT.mkdir(parents=True, exist_ok=True)
+CARD_X0, CARD_Y0, CARD_X1, CARD_Y1 = 120, 560, 804, 1158
 AS = ROOT / 'assets'; results = []
 def rec(name, ok, **kw): results.append(dict(name=name, result='PASS' if ok else 'FAIL', **kw)); print(('PASS ' if ok else 'FAIL '), name, kw)
 def rgba(n): return np.asarray(Image.open(AS / f'{n}.webp').convert('RGBA'))
@@ -43,7 +44,7 @@ def render_frames():
         for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9),
                        ('t1.48', 1.48), ('t1.70', 1.70), ('t1.90', 1.9), ('t2.10', 2.10),
                        ('t2.40', 2.4), ('t2.72', 2.72), ('t2.82', 2.82), ('t3.05', 3.05),
-                       ('t6.38', 6.38), ('t7.15', 7.15), ('t10.80', 10.8), ('plate_only', 'plate_only')):
+                       ('t6.38', 6.38), ('t7.15', 7.15), ('t7.20', 7.2), ('t10.80', 10.8), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
             if isinstance(t, (int, float)):
                 poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
@@ -102,7 +103,7 @@ def main():
         corner_alpha_max=int(seal_coin[[0, 0, -1, -1], [0, -1, 0, -1], 3].max()),
         inner_disc_opaque_ratio=round(inside_opaque, 4), alpha_bbox=coin_bbox, alpha_aspect=round(coin_aspect, 3))
     # Card alpha must follow the actual paper outline from ref07, not its old opaque cream matte.
-    card_crop = K07[560:1158, 120:790]
+    card_crop = K07[CARD_Y0:CARD_Y1, CARD_X0:CARD_X1]
     r, g, b = card_crop[..., 0].astype(np.int16), card_crop[..., 1].astype(np.int16), card_crop[..., 2].astype(np.int16)
     paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
     closed = ndi.binary_closing(paper, structure=np.ones((3, 3), dtype=bool))
@@ -114,19 +115,25 @@ def main():
         ys = np.flatnonzero(card_component[:, x])
         if len(ys): expected_edge[x] = float(ys[-1])
     valid = np.isfinite(expected_edge)
-    if count and int(valid.sum()) >= int(card_crop.shape[1] * 0.98):
+    if count and card_crop.shape[:2] == (598, 684) and int(valid.sum()) >= int(card_crop.shape[1] * 0.98):
         expected_edge = np.interp(np.arange(len(expected_edge)), np.flatnonzero(valid), expected_edge[valid]).astype(np.float32)
         expected_edge = ndi.median_filter(expected_edge, size=31)
         actual_edge = np.array([np.flatnonzero(card_asset[:, x, 3] > 127)[-1]
                                 if np.any(card_asset[:, x, 3] > 127) else -1
                                 for x in range(card_asset.shape[1])], dtype=np.float32)
-        edge_error = np.abs(actual_edge - expected_edge)
-        alpha_match = card_asset.shape[:2] == (598, 670) and float(edge_error.max()) <= 2.0
-        max_edge_error = round(float(edge_error.max()), 2)
+        edge_lengths_match = expected_edge.shape == actual_edge.shape
+        if edge_lengths_match:
+            edge_error = np.abs(actual_edge - expected_edge)
+            max_edge_error = round(float(edge_error.max()), 2)
+        else:
+            max_edge_error = None
+        alpha_match = (card_asset.shape[:2] == (598, 684) and edge_lengths_match
+                       and max_edge_error is not None and max_edge_error <= 2.0)
     else:
-        alpha_match = False; max_edge_error = None
+        edge_lengths_match = False; alpha_match = False; max_edge_error = None
     rec('card-alpha-matches-ref07-silhouette', alpha_match,
-        size=list(card_asset.shape[:2]), max_edge_error_px=max_edge_error,
+        size=list(card_asset.shape[:2]), crop_size=list(card_crop.shape[:2]),
+        edge_lengths_match=edge_lengths_match, max_edge_error_px=max_edge_error,
         opaque_px=int((card_asset[..., 3] > 127).sum()))
     lower_corners_clear = (int(card_asset[-8:, :24, 3].max()) == 0 and int(card_asset[-8:, -24:, 3].max()) == 0)
     rec('card-lower-corners-transparent', lower_corners_clear,
@@ -213,6 +220,24 @@ def main():
     # ---- 4 real engine renders + reference comparison
     fr, errs, poses = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     for k, a in fr.items(): save(a, f'engine_{k}.png')
+    stable_delta = np.abs(fr['t7.15'].astype(np.int16) - fr['t7.20'].astype(np.int16))
+    stable_max_delta = int(stable_delta.max())
+    rec('card-stable-between-7.15-and-7.20', stable_max_delta == 0,
+        max_channel_delta=stable_max_delta, changed_px=int(np.any(stable_delta > 0, axis=2).sum()))
+    asset_x = np.flatnonzero(np.any(card_asset[..., 3] > 127, axis=0))
+    asset_extent = [CARD_X0 + int(asset_x.min()), CARD_X0 + int(asset_x.max()) + 1] if len(asset_x) else None
+    ref_strip = K07[CARD_Y0:CARD_Y0 + 24, CARD_X0:CARD_X1].astype(np.int16)
+    strip_matches = []
+    for dx in range(-16, 17):
+        candidate = fr['t7.15'][CARD_Y0:CARD_Y0 + 24, CARD_X0 + dx:CARD_X1 + dx].astype(np.int16)
+        if candidate.shape == ref_strip.shape:
+            strip_matches.append((float(np.abs(candidate - ref_strip).mean()), dx))
+    strip_error, strip_shift = min(strip_matches) if strip_matches else (float('inf'), None)
+    extent_ok = asset_extent == [CARD_X0, CARD_X1] and strip_shift == 0 and strip_error <= 0.5
+    rec('card-horizontal-extent-matches-ref07', extent_ok,
+        reference_extent=[CARD_X0, CARD_X1], asset_extent=asset_extent,
+        engine_strip_best_shift_px=strip_shift,
+        engine_strip_mean_abs_rgb_error=round(strip_error, 4) if np.isfinite(strip_error) else None)
     for key in ('t1.90', 't2.10', 't2.40', 't2.72', 't2.82'):
         save(fr[key][1280:1600, 350:600], f'seal_roi_engine_{key[1:]}.png')
     # Match the exposed card strip at the centerline of ref05, not the old V-shaped reveal.
@@ -247,7 +272,7 @@ def main():
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
     profile_x = (140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420,
-                 500, 540, 580, 620, 660, 700, 740, 780)
+                 500, 540, 580, 620, 660, 700, 740, 780, 790, 800)
     for x in profile_x:
         ref_col = card_column_bounds(K07, 760, 1250, x=x)
         got_col = card_column_bounds(fr['t7.15'], 760, 1250, x=x)
