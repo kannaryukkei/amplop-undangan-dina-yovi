@@ -18,6 +18,7 @@ GitHub is the source of truth. Chat history and session memory are not.
 | P1 handover update | `aa4d970fd3e85ed4830a6a2e95c5200d81bdfaa3` | VERIFIED |
 | P1 workflow (trigger) | `4de358431466d2eb5835582a2a2a87032ea96f63` (`.github/workflows/b1-task1k-probe.yml`, 2895 bytes) | VERIFIED. This push started Actions run 48889913234 |
 | P1 baseline evidence (bot) | `bb4e6561892f5f03a5628da3e47800e04a73361d` `evidence(task1k): probe run 48889913234 [skip ci]`, files under `qa/evidence/task1k-probe/48889913234-1/` | VERIFIED via `get_commit` (13 files added, nothing else) and by reading `probe.json` and two panels |
+| P1 handover (baseline results) | `d2c6c7d74190feef273643e04a071c352e97d30b` | VERIFIED as branch tip at the start of the C1 session (2026-12-12) |
 | Source baseline | `ff6adc731ae84c04ee4a67ade580ad6f12659781` (`src/engine.js` blob `60e28cb8`) | VERIFIED. `src/engine.js`, assets and `qa/**` are UNTOUCHED by this task so far |
 | Working tree | none: this session has no local clone | LIMITATION |
 
@@ -25,7 +26,7 @@ GitHub is the source of truth. Chat history and session memory are not.
 
 | Capability | Result |
 |---|---|
-| `git clone` | BLOCKED: no DNS for github.com in the sandbox |
+| `git clone` | BLOCKED: no DNS for github.com in the sandbox (earlier session). C1 session: `gh` has no repository access either (token invalid / repo not enabled) |
 | Playwright + Chromium, Python numpy/PIL/cv2/scipy, FFmpeg 6.1.1, Node 22 | present; Chromium launches and has Canvas 2D |
 | Rendering the real engine locally | BLOCKED: binary assets/references cannot reach the sandbox disk. Large GitHub results are saved only as a 726-byte pointer to a raw download URL, which needs network |
 | Viewing images | WORKS through `get_file_contents` for small images (the 30 KB probe panels display inline). A 1.25 MB PNG does NOT |
@@ -112,13 +113,13 @@ Existing gate state at HEAD: 100% PASS in `qa/b1-results.json` (run 48873458408)
 | Read-only investigation 1 and 2 | DONE |
 | P1 probe infrastructure (new files only) | DONE and VERIFIED end to end by run 48889913234 (`status: ok`, no page errors) |
 | Baseline probe evidence (no engine change) | DONE (section 11) |
-| C1 Ref04 card and pocket correction | NOT STARTED |
+| C1 Ref04 card and pocket correction | IN PROGRESS (plan and preflight in section 12; source not yet pushed) |
 | C2 open flap geometry | NOT STARTED |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-No engine, asset or QA code has been modified. The asset-build / `b1_checks` gates were not re-run by this task (none was triggered: only `probes/**`, the probe workflow and docs changed). All gate numbers quoted from `qa/b1-results.json` are from committed run 48873458408.
+No engine, asset or QA code has been modified yet. The asset-build / `b1_checks` gates were not re-run by this task (none was triggered: only `probes/**`, the probe workflow and docs changed). All gate numbers quoted from `qa/b1-results.json` are from committed run 48873458408.
 
 ## 9. Exact next action
 
@@ -155,3 +156,25 @@ Note: `qa/evidence/task1k-probe/48889913234-1/logs/prepare_assets_b1.log` etc. w
 ### Follow-ups for the probe (optional, small, one commit)
 - F1: also write a compact `summary.csv`/`compact.json` (t, card top/bottom/count at x=465, crest, cardOffset, extraction, flap, lip.center, pocket_onset x=465) so the next session need not read the 6.7k-line `probe.json`.
 - F2: add a Ref04-capable card-hairline metric (not a threshold change to the existing one) and a valid flap-contour metric for C2.
+
+## 12. C1 — start status, plan and analytic preflight (session of 2026-12-12)
+
+Status at start: remote tip `d2c6c7d74190feef273643e04a071c352e97d30b`, `src/engine.js` blob `60e28cb8ead9d70c36f1aa43d46a908d6b61f136`, no C1 source change on the branch (VERIFIED from the commit list). No local workspace from the previous session exists; this session also has no clone (gh has no access), so the source is changed through the connector, one file per commit.
+
+### Plan (modify `src/engine.js` only; time-local corrections in `sample().cardOffset` and `_pocketLip`)
+Constants: window start 1.92 (card begins drawing), flat hold to 2.40, blend end 2.70 (provisional engineering endpoint, NOT a Ref05 retarget), card offset hold 287 (Ref04 top about 852), lip hold 854.
+- Card offset: for 1.92 <= t <= 2.40 return 287. For 2.40 < t < 2.70 blend from 287 to the old curve with smoothStep5 (exactly 0 correction at 2.70; first and second derivative of the weight are zero at both ends). For t < 1.92 and t >= 2.70 the old expression is used unchanged.
+- Pocket lip, 1.92 <= t < 2.40: sides ease from the old value to 854 with smoothStep5 over 1.92-1.99. The lip centre keeps the old V shape but is clamped to the flap tip (`_flapPoint(CX, flapAngle(t)).y` plus a closing gap `(1158 - tip(1.92)) * (1 - s)`), so the V lies behind the still-closing front flap and is flat (854) before the flap/pocket draw-order switch at t=2.129. The card is therefore never seen through a V.
+- 2.40 <= t < 2.70: left=centre=right blend from 854 to the old curve with smoothStep5.
+- t < 1.92 and t >= 2.70: old code path, byte-identical expressions.
+- Not touched: flap geometry, `FLAP_DEPTH`, seal, closed pose, Ref01-03, Ref06-08 logic, QA thresholds, assets, references, `_drawPocket` (it reads `_pocketLip`) and `_drawCard`.
+
+### Analytic preflight (Node, pure functions copied from engine.js; NOT a render)
+- New == old for every t in 0..10.8 step 0.0001 outside [1.92, 2.70): 0 mismatches. Exact equality at t=1.90, 2.70, 3.0, 6.38, 7.15, 7.20, 10.8.
+- Largest change per 0.0001 s inside the window: card offset 0.032 px, lip sides 0.023 px, lip centre 0.26 px (no jump).
+- Card exposure (left lip minus estimated card top, top estimated as 560+offset+5.4 from the Task 7 calibration) is non-decreasing for t >= 2.12 (0 violations); hairline 1.6 px held over 2.00-2.40; 19.7 px at 2.50, 85.6 px at 2.65, 89.2 px at 2.70.
+- Estimated card top 852.4 at t=2.40 (target about 852), lip 854 flat (target about 854).
+- UNVERIFIED until a CI render: real card top pixel position, hairline appearance, the 2.40-2.70 reveal look and the flap/lip interaction. The analytic card-top estimate comes from a single Task 7 calibration point.
+
+### Next after the source push
+Read the new `qa/evidence/task1k-probe/<run>-1/` panels `ref04_vs_engine_t2.40.jpg` and `ref05_vs_engine_t2.70.jpg` (and neighbours), extract only the compact rows from `probe.json`, read `qa/b1-results.json` and `qa/b1-run-status.json`. Then update this section with the source SHA, run IDs and measurements.
