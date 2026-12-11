@@ -1,7 +1,7 @@
 (() => {
 'use strict';
-const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200;
-const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:670,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
+const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200,CARD_PIVOT_X=335,CARD_PIVOT_Y=299;
+const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:684,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
 const SETTLE_SOURCE_QUAD=Object.freeze([[83.4,804.5],[852.9,803.2],[864.7,1415.2],[87.3,1416.4]]);
 const SETTLE_TARGET_QUAD=Object.freeze([[71.5,857.0],[830.7,793.6],[909.5,1386.7],[111.3,1453.2]]);
 const TIMELINE=Object.freeze({duration:10.8,objectSettle:[0,.78],sealPeel:[1.90,2.02],sealFall:[2.02,2.40],flapOpen:[1.42,2.82],cardExtract:[1.92,6.38],fullReveal:[6.1,7.15],pushIn:[8.05,10.8]});
@@ -95,7 +95,7 @@ _sealPose(t){
  };
 }
 _drawSeal(ctx,t){const p=this._sealPose(t);ctx.save();ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';ctx.beginPath();ctx.ellipse(p.x+3,p.y+8,52,16,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(p.sx,p.sy);ctx.drawImage(p.attached?this.assets.seal:this.assets.sealCoin,-73,-73,146,146);ctx.restore();}
-_drawCard(ctx,s,t){if(t<TIMELINE.cardExtract[0])return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=easeOut(segment(t,TIMELINE.cardExtract[0],TIMELINE.cardExtract[1]));ctx.save();ctx.translate(x+b.w/2,y+b.h/2);ctx.rotate(s.cardTilt);ctx.scale(s.cardScale,lerp(.975,1,progress));ctx.translate(-b.w/2,-b.h/2);ctx.save();ctx.globalAlpha=s.cardShadow;ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.card,2,3,b.w,b.h);ctx.restore();ctx.drawImage(this.assets.card,0,0,b.w,b.h);ctx.restore();}
+_drawCard(ctx,s,t){if(t<TIMELINE.cardExtract[0])return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=easeOut(segment(t,TIMELINE.cardExtract[0],TIMELINE.cardExtract[1]));ctx.save();ctx.translate(x+CARD_PIVOT_X,y+CARD_PIVOT_Y);ctx.rotate(s.cardTilt);ctx.scale(s.cardScale,lerp(.975,1,progress));ctx.translate(-CARD_PIVOT_X,-CARD_PIVOT_Y);ctx.save();ctx.globalAlpha=s.cardShadow;ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.card,2,3,b.w,b.h);ctx.restore();ctx.drawImage(this.assets.card,0,0,b.w,b.h);ctx.restore();}
 _pocketLip(t){
  let left=850,center=1158,right=850;
  if(t<2.4){const u=easeInOut(segment(t,1.92,2.4));left=lerp(850,890,u);center=lerp(1158,890,u);right=lerp(850,890,u);}
