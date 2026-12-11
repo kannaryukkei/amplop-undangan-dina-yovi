@@ -17,14 +17,10 @@
 ## Exact next task
 **Next task:** continue B1 visual review of the remaining open issues recorded in `docs/B1_RESULTS.md`, beginning with the t=1.90 flap-opening comparison against its correct keyframe and the pale cream strips near t=7.2/10. Keep B2 out of scope and do not open a PR or merge.
 <!-- B1-AUTO-BEGIN -->
-<!-- B1-LATEST-RUN-BEGIN -->
-> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48784694905 (source `2802e52597f56a75b5885704ae3b696864c1c61e`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
-<!-- B1-LATEST-RUN-END -->
-
-## B1 status: IMPLEMENTED, all 41 B1 checks and the project pipeline PASS (auto-generated)
-- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48625651182 (source `044f6e29e4ad0bb749939d3d54e119d16b0e443d`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1/`.
+## B1 status: IMPLEMENTED, all 49 B1 checks and the project pipeline PASS (auto-generated)
+- Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48795666271 (source `7a8d097e54cc16f443c80b512c0c84807cb64a89`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1-runs/48795666271-1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
-- Not run: `prepare_assets_r5.py` (lossy plate). Milestone A baseline files were restored after `run_baseline_checks.py`; the B1 copy is `qa/evidence/b1/baseline-results.json`.
+- Not run: `prepare_assets_r5.py` (lossy plate). `run_baseline_checks.py` writes only B1 output (`qa/evidence/b1-runs/48795666271-1/baseline-results.json`, `B1-current-playback.mp4`); Milestone A baseline files are not touched.
 - Remaining defects: see `docs/B1_RESULTS.md`.
 - Nothing merged and no PR exists. Do not open a PR or merge without the owner's explicit authorization.
 <!-- B1-AUTO-END -->

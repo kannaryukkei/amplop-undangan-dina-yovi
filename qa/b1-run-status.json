@@ -1,29 +1,14 @@
 {
- "status": "failed",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48784694905",
- "source_sha": "2802e52597f56a75b5885704ae3b696864c1c61e",
- "run_started_at": "2026-12-11T12:41:30Z",
- "recorded_at": "2026-12-11T12:43:25Z",
- "failed_steps": [
-  "b1_checks"
- ],
+ "status": "passed",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48795666271",
+ "source_sha": "7a8d097e54cc16f443c80b512c0c84807cb64a89",
+ "run_started_at": "2026-12-11T13:48:23Z",
+ "recorded_at": "2026-12-11T13:50:05Z",
+ "failed_steps": [],
  "evidence": {
-  "artifact": "b1-evidence-48784694905",
-  "directory": "qa/evidence/b1-runs/48784694905-1",
-  "committed_to_branch": [
-   "logs/analyze_b1_inputs.log",
-   "logs/b1_checks.log",
-   "logs/build_standalone.log",
-   "logs/capture_frames.log",
-   "logs/check_flap_geometry.log",
-   "logs/run_baseline_checks.log",
-   "logs/setup_workspace.log",
-   "logs/summary.txt",
-   "baseline-results.json"
-  ]
+  "artifact": "b1-evidence-48795666271",
+  "directory": "qa/evidence/b1-runs/48795666271-1",
+  "committed_to_branch": "all"
  },
- "b1_results": "current",
- "failed_checks": [
-  "card-exposure-centerline-matches-06"
- ]
+ "b1_results": "current"
 }
