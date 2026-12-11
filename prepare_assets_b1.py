@@ -55,10 +55,10 @@ def rebuild_card_from_ref07(K07, rep):
     They were rendered as two pale wedges beside the exposed card. Ref07 gives the intended paper
     boundary in the final pose; preserve its actual texture and discard everything outside that edge.
     """
-    x0, y0, x1, y1 = 120, 560, 790, 1158
+    x0, y0, x1, y1 = 120, 560, 804, 1158
     crop = K07[y0:y1, x0:x1].copy()
     h, w = crop.shape[:2]
-    if (w, h) != (670, 598):
+    if (w, h) != (684, 598):
         raise ValueError(f"Unexpected ref07 card crop size: {(w, h)}")
     r, g, b = crop[..., 0].astype(np.int16), crop[..., 1].astype(np.int16), crop[..., 2].astype(np.int16)
     paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
@@ -89,7 +89,7 @@ def rebuild_card_from_ref07(K07, rep):
         'crop': [x0, y0, x1, y1], 'size': [w, h],
         'opaque_px': int((alpha > .5).sum()),
         'edge_samples': {str(x): round(float(edge[x]), 1)
-                         for x in (0, 5, 20, 100, 220, 300, 335, 380, 420, 500, 580, 650, 669)}
+                         for x in (0, 5, 20, 100, 220, 300, 342, 380, 420, 500, 580, 650, 669, 680, 683)}
     }
 
 def rebuild_detached_seal(rep):
