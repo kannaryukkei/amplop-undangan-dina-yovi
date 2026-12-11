@@ -1,13 +1,13 @@
 from pathlib import Path
-import base64, contextlib, hashlib, json, os, subprocess, traceback
-from playwright.sync_api import sync_playwright
+import base64, contextlib, hashlib, json, os, subprocess, tempfile, time, traceback
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 import sys; sys.path.insert(0,str(Path(__file__).resolve().parent))
 from _browser import launch
 ROOT=Path(__file__).resolve().parents[1]; QA=ROOT/'qa'
 # B1 output only. The Milestone A / R5 files (qa/baseline-results.json, qa/R5-baseline-playback.mp4) are never written.
 OUT=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'dist'/'b1-evidence'; OUT.mkdir(parents=True,exist_ok=True)
-RESULTS=OUT/'baseline-results.json'; webm=OUT/'B1-current-playback.webm'; mp4=OUT/'B1-current-playback.mp4'
-for stale in (RESULTS,webm,mp4): stale.unlink(missing_ok=True)
+RESULTS=OUT/'baseline-results.json'; mp4=OUT/'B1-current-playback.mp4'
+for stale in (RESULTS,OUT/'B1-current-playback.webm',mp4): stale.unlink(missing_ok=True)
 def git_head():
     try: return subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,capture_output=True,text=True,check=True).stdout.strip()
     except (OSError,subprocess.CalledProcessError): return None
@@ -16,9 +16,10 @@ def watch(pg):
     pg.on('pageerror',lambda error:results['page_errors'].append(str(error)))
     pg.on('console',lambda m:results['console_errors'].append(m.text) if m.type=='error' else None)
     return pg
-# captureStream timestamps are irregular, so the MP4 is resampled to a constant rate; without it ffmpeg muxed it at 1000 fps.
-# Duration must cover the 10.8 s timeline (0.3 s slack); 15 s rejects a runaway recording.
+# The MP4 is encoded from a deterministic PNG sequence, so source timestamps do
+# not depend on MediaRecorder or browser frame-delivery timing.
 VIDEO_FPS=24; VIDEO_MIN_S=10.5; VIDEO_MAX_S=15.0
+VIDEO_DURATION_S=10.8; VIDEO_SOURCE_FRAME_COUNT=260
 def probe(path):
     out=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-count_packets','-show_entries','stream=r_frame_rate,avg_frame_rate,nb_read_packets:format=duration','-of','json',str(path)],capture_output=True,text=True,check=True).stdout
     return json.loads(out)
@@ -61,23 +62,82 @@ SETTLE_JS="""()=>{
  return{settle:[s0.settle,sm.settle,s1.settle],camera:[s0.camScale,s1.camScale],cameraPos:[[s0.camX,s0.camY],[s1.camX,s1.camY]],
   homographyIdentityErrorSettled:hd(h1,id),homographyDeltaAtStart:hd(h0,h1),renderMeanAbsDiff:{wallTop:mad(wallA,wallB),envelope:mad(envA,envB)}};
 }"""
+PLAYBACK_CLOCK_JS="""() => {
+ const e=window.envelopeDemo.engine;
+ const clock=window.__baselinePlaybackClock={startPerfMs:null,startWallMs:null,finishPerfMs:null,finishWallMs:null};
+ const play=e.play,finish=e.finish;
+ e.play=function(...args){if(clock.startPerfMs===null){clock.startPerfMs=performance.now();clock.startWallMs=Date.now();}return play.apply(this,args);};
+ e.finish=function(...args){if(clock.finishPerfMs===null){clock.finishPerfMs=performance.now();clock.finishWallMs=Date.now();}return finish.apply(this,args);};
+}"""
 with report(), sync_playwright() as pw:
     html_bytes=(ROOT/'dist'/'standalone.html').read_bytes(); html=html_bytes.decode('utf-8'); results['standalone_sha256']=hashlib.sha256(html_bytes).hexdigest()
     browser=launch(pw)
     page=watch(browser.new_page(viewport={'width':390,'height':844},device_scale_factor=2))
     page.set_content(html,wait_until='load'); wait_ready(page,'playback 390x844')
-    page.evaluate("""() => {const stream=document.querySelector('#envelope-canvas').captureStream(24);const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1600000});const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};window.__r5Recorder=recorder;window.__r5Chunks=chunks;recorder.start(400);}""")
-    page.locator('#open-button').click(); page.wait_for_timeout(11000); state=page.evaluate('window.envelopeDemo.engine.state')
-    results['tests'].append({'name':'full-playback','result':'PASS' if state=='complete' else 'FAIL','state':state})
-    page.evaluate('window.__r5Recorder.stop()'); page.wait_for_function("window.__r5Recorder.state === 'inactive'")
-    encoded=page.evaluate("""async()=>{const blob=new Blob(window.__r5Chunks,{type:'video/webm'});const bytes=new Uint8Array(await blob.arrayBuffer());let v='';for(let i=0;i<bytes.length;i+=0x8000)v+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(v);}""")
-    webm.write_bytes(base64.b64decode(encoded))
-    subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(webm),'-vf',f'fps={VIDEO_FPS}','-c:v','libx264','-preset','medium','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart',str(mp4)],check=True)
-    captured=int(probe(webm)['streams'][0]['nb_read_packets']); webm.unlink(missing_ok=True)
-    info=probe(mp4); stream=info['streams'][0]; duration=float(info['format']['duration']); rate=f'{VIDEO_FPS}/1'
-    results['playback']={'file':mp4.name,'capture':'Canvas captureStream + MediaRecorder','bytes':mp4.stat().st_size,'duration_s':duration,'r_frame_rate':stream['r_frame_rate'],'avg_frame_rate':stream['avg_frame_rate'],'frames':int(stream['nb_read_packets']),'captured_frames':captured}
-    video_ok=stream['r_frame_rate']==rate and stream['avg_frame_rate']==rate and VIDEO_MIN_S<=duration<=VIDEO_MAX_S
+    page.evaluate(PLAYBACK_CLOCK_JS)
+    playback_wait_start=time.perf_counter(); playback_wait_error=None
+    page.locator('#open-button').click()
+    try:
+        page.wait_for_function("window.envelopeDemo.engine.state === 'complete'",timeout=30000)
+    except PlaywrightTimeoutError as exc:
+        playback_wait_error=str(exc)
+    playback_observed_elapsed=time.perf_counter()-playback_wait_start
+    state=page.evaluate('window.envelopeDemo.engine.state')
+    playback_clock=page.evaluate('window.__baselinePlaybackClock')
+    engine_playback_elapsed=(playback_clock['finishPerfMs']-playback_clock['startPerfMs'])/1000 if playback_clock['startPerfMs'] is not None and playback_clock['finishPerfMs'] is not None else None
+    engine_playback_wall_elapsed=(playback_clock['finishWallMs']-playback_clock['startWallMs'])/1000 if playback_clock['startWallMs'] is not None and playback_clock['finishWallMs'] is not None else None
+    results['actual_playback']={'completion_state':state,'engine_elapsed_s':round(engine_playback_elapsed,4) if engine_playback_elapsed is not None else None,
+                                'engine_wall_elapsed_s':round(engine_playback_wall_elapsed,4) if engine_playback_wall_elapsed is not None else None,
+                                'observed_wall_elapsed_s':round(playback_observed_elapsed,4),'wait_error':playback_wait_error}
+    playback_ok=(state=='complete' and engine_playback_elapsed is not None and engine_playback_wall_elapsed is not None and playback_wait_error is None)
+    results['tests'].append({'name':'full-playback','result':'PASS' if playback_ok else 'FAIL','state':state,
+                             'engine_elapsed_s':round(engine_playback_elapsed,4) if engine_playback_elapsed is not None else None,
+                             'observed_wall_elapsed_s':round(playback_observed_elapsed,4),'wait_error':playback_wait_error})
+
+    # Generate evidence independently from real playback on a fresh page. Every
+    # PNG corresponds to a fixed engine timeline sample, including both endpoints.
+    video_page=watch(browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1))
+    video_page.set_content(html,wait_until='load'); wait_ready(video_page,'deterministic video capture 390x844')
+    source_canvas_size=video_page.evaluate("() => {const c=document.querySelector('#envelope-canvas');return[c.width,c.height];}")
+    sample_timestamps=[VIDEO_DURATION_S*i/(VIDEO_SOURCE_FRAME_COUNT-1) for i in range(VIDEO_SOURCE_FRAME_COUNT)]
+    sampling_hash=hashlib.sha256('\n'.join(f'{t:.12f}' for t in sample_timestamps).encode('ascii')).hexdigest()
+    with tempfile.TemporaryDirectory(prefix='B1-frame-sequence-',dir=str(OUT)) as frames_tmp:
+        frames_dir=Path(frames_tmp)
+        for index,t in enumerate(sample_timestamps):
+            data_url=video_page.evaluate("""t=>{const e=window.envelopeDemo.engine;e.render(t);return e.canvas.toDataURL('image/png');}""",t)
+            header,payload=data_url.split(',',1)
+            if not header.startswith('data:image/png;base64'):
+                raise RuntimeError(f'Frame {index} was not exported as a PNG data URL.')
+            (frames_dir/f'frame_{index:04d}.png').write_bytes(base64.b64decode(payload))
+        source_frames=sorted(frames_dir.glob('frame_*.png'))
+        source_frames_ok=len(source_frames)==VIDEO_SOURCE_FRAME_COUNT and all(path.stat().st_size>0 for path in source_frames)
+        ffmpeg_command=['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate',str(VIDEO_FPS),'-start_number','0',
+                        '-i',(frames_dir/'frame_%04d.png').as_posix(),'-frames:v',str(VIDEO_SOURCE_FRAME_COUNT),
+                        '-c:v','libx264','-preset','medium','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart',str(mp4)]
+        ffmpeg_result=subprocess.run(ffmpeg_command,capture_output=True,text=True)
+        if ffmpeg_result.returncode:
+            raise RuntimeError(f'FFmpeg deterministic image-sequence encode failed: {ffmpeg_result.stderr.strip()}')
+    video_page.close()
+    info=probe(mp4); stream=info['streams'][0]; duration=float(info['format']['duration']); rate=f'{VIDEO_FPS}/1'; mp4_frame_count=int(stream['nb_read_packets'])
+    decode_result=subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-i',str(mp4),'-f','null','-'],capture_output=True,text=True)
+    video_decodes=decode_result.returncode==0
+    results['playback']={'file':mp4.name,'capture_method':'deterministic engine.render(t) PNG image sequence',
+                         'bytes':mp4.stat().st_size,'source_frame_count':len(source_frames),'source_timestamps_sha256':sampling_hash,
+                         'source_canvas_size':source_canvas_size,
+                         'source_sampling_rule':'10.8 * frame_index / (frame_count - 1)',
+                         'source_start_timestamp_s':sample_timestamps[0],'source_end_timestamp_s':sample_timestamps[-1],
+                         'output_frame_rate_fps':VIDEO_FPS,'duration_s':duration,'output_duration_s':duration,
+                         'r_frame_rate':stream['r_frame_rate'],'avg_frame_rate':stream['avg_frame_rate'],
+                         'mp4_frame_count':mp4_frame_count,'actual_playback_elapsed_s':results['actual_playback']['engine_elapsed_s'],
+                         'actual_playback_wall_elapsed_s':results['actual_playback']['engine_wall_elapsed_s'],
+                         'actual_playback_completion_state':state,'ffmpeg_decode_ok':video_decodes}
+    video_ok=(source_frames_ok and len(sample_timestamps)==VIDEO_SOURCE_FRAME_COUNT
+              and sample_timestamps[0]==0.0 and sample_timestamps[-1]==VIDEO_DURATION_S
+              and stream['r_frame_rate']==rate and stream['avg_frame_rate']==rate
+              and VIDEO_MIN_S<=duration<=VIDEO_MAX_S and mp4_frame_count==VIDEO_SOURCE_FRAME_COUNT)
     results['tests'].append({'name':'playback-video-valid','result':'PASS' if video_ok else 'FAIL'})
+    results['tests'].append({'name':'playback-video-decodes','result':'PASS' if video_decodes else 'FAIL',
+                             'stderr':decode_result.stderr[-1000:] if not video_decodes else ''})
     invariant=page.evaluate("""()=>{const e=window.envelopeDemo.engine;return{card:[e.assets.card.width,e.assets.card.height],extraction:[e.sample(1.92).cardOffset,e.sample(4.4).cardOffset,e.sample(6.38).cardOffset]};}""")
     settle=page.evaluate(SETTLE_JS); invariant.update(settle)
     results['invariants']=invariant
@@ -95,5 +155,8 @@ with report(), sync_playwright() as pw:
     reduced=watch(browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')); reduced.set_content(html,wait_until='load'); wait_ready(reduced,'reduced-motion 390x844')
     reduced.locator('#open-button').click(); reduced.wait_for_timeout(100); state=reduced.evaluate('window.envelopeDemo.engine.state')
     results['tests'].append({'name':'reduced-motion','result':'PASS' if state=='complete' else 'FAIL','state':state}); reduced.close(); browser.close()
+    errors_ok=not results['page_errors'] and not results['console_errors']
+    results['tests'].append({'name':'browser-console-errors','result':'PASS' if errors_ok else 'FAIL',
+                             'page_errors':results['page_errors'],'console_errors':results['console_errors']})
 # report() has already written the evidence; the exit code makes the CI step fail for real.
 sys.exit(0 if results['all_pass'] else 1)

@@ -36,7 +36,7 @@ PAGE_JS = """async (t) => {
 }"""
 
 def render_frames():
-    srv, base = serve(); errs = []; frames = {}; poses = {}; card_registration = {}
+    srv, base = serve(); errs = []; frames = {}; poses = {}; card_registration = {}; scene_states = {}
     with sync_playwright() as pw:
         b = launch(pw); p = b.new_page(viewport={'width': 941, 'height': 1672}, device_scale_factor=1)
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
@@ -45,18 +45,23 @@ def render_frames():
                        ('t1.48', 1.48), ('t1.70', 1.70), ('t1.90', 1.9), ('t2.10', 2.10),
                        ('t2.40', 2.4), ('t2.72', 2.72), ('t2.82', 2.82), ('t3.05', 3.05), ('t4.40', 4.4),
                        ('t6.379', 6.379), ('t6.38', 6.38), ('t6.381', 6.381), ('t6.80', 6.8),
-                       ('t7.15', 7.15), ('t7.20', 7.2), ('t10.80', 10.8), ('plate_only', 'plate_only')):
+                       ('t7.15', 7.15), ('t7.20', 7.2), ('t8.05', 8.05), ('t8.50', 8.5),
+                       ('t9.00', 9.0), ('t9.50', 9.5), ('t10.00', 10.0), ('t10.40', 10.4),
+                       ('t10.80', 10.8), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
             if isinstance(t, (int, float)):
                 poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
                 card_registration[key] = p.evaluate('(t) => window.__e.sample(t).cardArtwork', t)
+                scene_states[key] = p.evaluate("""t => {const s=window.__e.sample(t);return{push:s.push,camScale:s.camScale,camX:s.camX,camY:s.camY,cardFraming:s.cardFraming,sealFraming:s.sealFraming,sceneBlur:s.sceneBlur,bodyHeight:646+58*s.push};}""", t)
         probe_url = p.evaluate("""() => {const e=window.__e,draw=e._drawPocket;e._drawPocket=()=>{};e.render(6.38);const url=e.canvas.toDataURL('image/png');e._drawPocket=draw;e.render(6.38);return url;}""")
         frames['t6.38-no-pocket'] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(probe_url.split(',')[1]))).convert('RGB'))
         card_alpha = p.evaluate("""() => {const e=window.__e;e.render(6.38);const source=document.createElement('canvas');source.width=e.assets.card.naturalWidth;source.height=e.assets.card.naturalHeight;const g=source.getContext('2d');g.drawImage(e.assets.card,0,0);const a=g.getImageData(0,0,source.width,source.height).data,b=e._cardArtworkCanvas.getContext('2d').getImageData(0,0,source.width,source.height).data;let changed=0;for(let i=3;i<a.length;i+=4)if(a[i]!==b[i])changed++;return{size:[source.width,source.height],changed_alpha_pixels:changed};}""")
         silhouette_url = p.evaluate("""() => {const e=window.__e,c=document.createElement('canvas');c.width=941;c.height=1672;const g=c.getContext('2d');const s=e.sample(6.38);s.cardShadow=0;e._drawCard(g,s,6.38);return c.toDataURL('image/png');}""")
         silhouette = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(silhouette_url.split(',')[1]))).convert('RGBA'))[..., 3]
+        silhouette08_url = p.evaluate("""() => {const e=window.__e,c=document.createElement('canvas');c.width=941;c.height=1672;const g=c.getContext('2d');const s=e.sample(10.8);s.cardShadow=0;e._sceneTransform(g,941,1672,s);e._drawCard(g,s,10.8);return c.toDataURL('image/png');}""")
+        silhouette08 = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(silhouette08_url.split(',')[1]))).convert('RGBA'))[..., 3]
         b.close()
-    srv.shutdown(); return frames, errs, poses, card_registration, card_alpha, silhouette
+    srv.shutdown(); return frames, errs, poses, card_registration, scene_states, card_alpha, silhouette, silhouette08
 
 # Phase 1B boundary diagnostic. The engine takes the settling-plane path while settle < 1-1e-8 and the direct attached path otherwise;
 # settle converges to 1 so quickly that this switch happens at t* ~ 0.77894, i.e. BEFORE 0.7799. t* is found at run time by bisection.
@@ -83,7 +88,7 @@ def render_boundary_frames():
     srv.shutdown(); return frames, info, tstar
 
 def main():
-    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp')
+    K01 = load_rgb(REF / '01.webp'); K02 = load_rgb(REF / '02.webp'); K03 = load_rgb(REF / '03.webp'); K04 = load_rgb(REF / '04.webp'); K05 = load_rgb(REF / '05.webp'); K06 = load_rgb(REF / '06.webp'); K07 = load_rgb(REF / '07.webp'); K08 = load_rgb(REF / '08.webp')
     save(K03, 'reference03.png'); save(K07, 'reference07.png')
     # Small visual crops allow a direct review of the coin isolation and landing pose.
     for label, image in (('04', K04), ('05', K05), ('06', K06), ('07', K07)):
@@ -225,7 +230,7 @@ def main():
     rec('body-bottom-edge-is-velvet', dark < 0.01, near_black_frac=round(dark, 4), px=int(len(px)))
 
     # ---- 4 real engine renders + reference comparison
-    fr, errs, poses, card_registration, card_alpha, card_silhouette = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
+    fr, errs, poses, card_registration, scene_states, card_alpha, card_silhouette, card_silhouette08 = render_frames(); rec('engine-no-page-errors', not errs, errors=errs[:3])
     art_ref = card_registration['t6.38']; art_before = card_registration['t2.40']; art_after = card_registration['t7.15']; art_stable = card_registration['t7.20']
     peak_step = max(abs(card_registration['t6.38'][k] - card_registration['t6.379'][k]) for k in ('dx', 'dy'))
     return_step = max(abs(card_registration['t6.381'][k] - card_registration['t6.38'][k]) for k in ('dx', 'dy'))
@@ -474,7 +479,206 @@ def main():
         len(side_profile) == len(profile_x) and profile_max_error <= 3,
         points=len(side_profile), max_abs_bottom_delta_px=profile_max_error,
         tolerance_px=3)
-    diagnostics = {'ref06_card_side_profile': ref06_profile, 'ref07_card_side_profile': side_profile}
+
+    # Ref08 final-push gates. Fit the visible flap/seal anchors independently from
+    # the card, and use the isolated transformed alpha for the physical card edge.
+    ref08_state = scene_states['t10.80']
+    early_states = [scene_states[k] for k in ('t7.15', 't7.20', 't8.05')]
+    late_states = [scene_states[k] for k in ('t8.50', 't9.00', 't9.50', 't10.00', 't10.40', 't10.80')]
+    def ref08_state_matches(s):
+        p = s['push']
+        return (abs(s['camScale'] - (1 + .514 * p)) < 1e-9
+                and abs(s['camX']) < 1e-9 and abs(s['camY'] + 123 * p) < 1e-9
+                and abs(s['cardFraming']['scaleX'] - (1 + .089 * p)) < 1e-9
+                and abs(s['cardFraming']['scaleY'] - (1 + .12 * p)) < 1e-9
+                and abs(s['cardFraming']['dx'] - 2 * p) < 1e-9
+                and abs(s['cardFraming']['dy'] - 53.32 * p) < 1e-9
+                and abs(s['sealFraming']['scale'] - (1 + .19 * p)) < 1e-9
+                and abs(s['sealFraming']['dy'] - 11.32 * p) < 1e-9
+                and abs(s['sceneBlur'] - 5 * p) < 1e-9
+                and abs(s['bodyHeight'] - (646 + 58 * p)) < 1e-9)
+    late_push = [s['push'] for s in late_states]
+    ref08_camera_ok = (all(ref08_state_matches(s) for s in scene_states.values())
+                       and all(s['push'] == 0 and s['camScale'] == 1 and s['camX'] == 0 and s['camY'] == 0
+                               and s['sceneBlur'] == 0 and s['bodyHeight'] == 646
+                               and s['cardFraming'] == {'scaleX': 1, 'scaleY': 1, 'dx': 0, 'dy': 0}
+                               and s['sealFraming'] == {'scale': 1, 'dx': 0, 'dy': 0} for s in early_states)
+                       and late_push == sorted(late_push) and late_push[-1] == 1)
+    rec('ref08-camera-card-seal-and-body-transform-envelope', ref08_camera_ok,
+        final_state=ref08_state, zero_states={k: scene_states[k] for k in ('t7.15', 't7.20', 't8.05')},
+        monotonic_late_push=late_push == sorted(late_push))
+
+    def ref08_top_fit(image):
+        gray = luma(image); xs = np.arange(200, 741); ys = []; strengths = []
+        for x in xs:
+            delta = np.abs(np.diff(gray[300:345, x])); k = int(delta.argmax())
+            ys.append(300 + k); strengths.append(float(delta[k]))
+        keep = np.asarray(strengths) > 50; xs = xs[keep]; ys = np.asarray(ys)[keep]
+        if len(xs) < 400: return None
+        slope, intercept = np.linalg.lstsq(np.c_[xs, np.ones(len(xs))], ys, rcond=None)[0]
+        return {'slope':float(slope), 'angle_deg':float(np.degrees(np.arctan(slope))),
+                'y_at_x465':float(slope * 465 + intercept), 'support':int(len(xs))}
+    def alpha_top_fit(alpha):
+        xs = np.arange(200, 741); ys = []
+        for x in xs:
+            hit = np.flatnonzero(alpha[300:345, x] > 254)
+            ys.append(300 + int(hit[0]) if len(hit) else np.nan)
+        ys = np.asarray(ys, dtype=np.float32); valid = np.isfinite(ys); xs = xs[valid]; ys = ys[valid]
+        if len(xs) < 400: return None
+        slope, intercept = np.linalg.lstsq(np.c_[xs, np.ones(len(xs))], ys, rcond=None)[0]
+        return {'slope':float(slope), 'angle_deg':float(np.degrees(np.arctan(slope))),
+                'y_at_x465':float(slope * 465 + intercept), 'support':int(len(xs)), 'alpha_threshold':254}
+    ref08_top = ref08_top_fit(K08); eng08_top = alpha_top_fit(card_silhouette08)
+    top08_error = abs(eng08_top['y_at_x465'] - ref08_top['y_at_x465']) if ref08_top and eng08_top else 999
+    angle08_error = abs(eng08_top['angle_deg'] - ref08_top['angle_deg']) if ref08_top and eng08_top else 999
+    left_alpha_support = float(np.mean(card_silhouette08[350:1250, 0] > 0))
+    right_alpha_support = float(np.mean(card_silhouette08[350:1250, -1] > 0))
+    ref08_paper = (K08[..., 0] > 150) & (K08[..., 1] > 125) & (K08[..., 2] > 90) & ((K08[..., 1] - K08[..., 2]) > 10)
+    left_ref_support = float(np.mean(ref08_paper[350:1250, 0])); right_ref_support = float(np.mean(ref08_paper[350:1250, -1]))
+    side_clip_ok = (left_alpha_support > .65 and right_alpha_support > .65
+                    and abs(left_alpha_support - left_ref_support) < .15
+                    and abs(right_alpha_support - right_ref_support) < .15)
+    rec('ref08-card-physical-boundary-registration',
+        bool(ref08_top and eng08_top) and top08_error <= 2 and angle08_error <= .08 and side_clip_ok,
+        reference_top=ref08_top, engine_alpha_top=eng08_top,
+        center_error_px=round(top08_error, 3), angle_error_deg=round(angle08_error, 4),
+        tolerance_px=2, viewport_edge_alpha_support=[round(left_alpha_support, 3), round(right_alpha_support, 3)],
+        reference_paper_support=[round(left_ref_support, 3), round(right_ref_support, 3)],
+        sides_intentionally_cropped=True)
+
+    ref08_art_edge = paper_bottom_profile(K08, y0=600, y1=1100, x0=100, x1=850)
+    got08_art_edge = paper_bottom_profile(fr['t10.80'], y0=600, y1=1100, x0=100, x1=850)
+    ref08_art = {
+        'dz_monogram':component_ink_bbox(K08, (420, 430, 530, 530)),
+        'headline':component_ink_bbox(K08, (270, 565, 680, 620)),
+        'wordmark':visible_card_ink_bbox(K08, (120, 640, 850, 815), ref08_art_edge)}
+    got08_art = {
+        'dz_monogram':component_ink_bbox(fr['t10.80'], (420, 430, 530, 530)),
+        'headline':component_ink_bbox(fr['t10.80'], (270, 565, 680, 620)),
+        'wordmark':visible_card_ink_bbox(fr['t10.80'], (120, 640, 850, 815), got08_art_edge)}
+    ref08_art_deltas = {}
+    for key, rb in ref08_art.items():
+        gb = got08_art[key]
+        if rb and gb:
+            delta = [round((gb[i] + gb[i + 2] - rb[i] - rb[i + 2]) / 2, 2) for i in (0, 1)]
+            ref08_art_deltas[key] = {'delta_xy':delta,'reference_bbox':rb,'engine_bbox':gb,
+                                     'width_delta_px':(gb[2]-gb[0])-(rb[2]-rb[0]),
+                                     'height_delta_px':(gb[3]-gb[1])-(rb[3]-rb[1])}
+        else: ref08_art_deltas[key] = None
+    ref08_art_errors = [abs(v) for item in ref08_art_deltas.values() if item for v in item['delta_xy']]
+    rec('ref08-card-artwork-anchor-registration',
+        len(ref08_art_deltas) == 3 and all(ref08_art_deltas[k] is not None for k in ref08_art_deltas)
+        and max(ref08_art_errors, default=999) <= 4
+        and max(abs(ref08_art_deltas[k][metric]) for k in ref08_art_deltas
+                for metric in ('width_delta_px', 'height_delta_px')) <= 8,
+        anchors=ref08_art_deltas, max_axis_center_error_px=round(max(ref08_art_errors, default=999), 2),
+        center_tolerance_px=4, dimension_tolerance_px=8)
+
+    def coin_rim_bbox(image):
+        roi = image[1450:1672, 330:620].astype(np.int16); r, g, b = roi[..., 0], roi[..., 1], roi[..., 2]
+        mask = (r > 115) & (g > 50) & (r > g * 1.2) & (g > b * 1.15) & (b < 190)
+        labels, count = ndi.label(mask)
+        if not count: return None
+        sizes = ndi.sum(mask, labels, range(1, count + 1)); idx = 1 + int(np.argmax(sizes))
+        yy, xx = np.where(labels == idx)
+        return [int(xx.min()+330), int(yy.min()+1450), int(xx.max()+331), int(yy.max()+1451)] if len(xx) else None
+    ref08_coin = coin_rim_bbox(K08); eng08_coin = coin_rim_bbox(fr['t10.80'])
+    coin_delta = ([eng08_coin[i] - ref08_coin[i] for i in range(4)]
+                  if ref08_coin and eng08_coin else [999] * 4)
+    ref_flap_x = 465
+    def flap_crest_y(image):
+        # Ignore the darker background above the flap and locate the burgundy
+        # fabric crest within its measured Ref08 vertical band.
+        col = image[165:240, ref_flap_x].astype(np.int16); r, g, b = col.T
+        hits = np.flatnonzero((r < 130) & (g < 80) & (b < 95) & (r > g * 1.15) & (r > b * .6))
+        return int(165 + hits[0]) if len(hits) else None
+    ref08_flap_y = flap_crest_y(K08); eng08_flap_y = flap_crest_y(fr['t10.80'])
+    anchor_scene_ok = (ref08_flap_y is not None and eng08_flap_y is not None
+                       and abs(eng08_flap_y - ref08_flap_y) <= 3
+                       and ref08_coin is not None and eng08_coin is not None
+                       and max(abs(v) for v in coin_delta[:3]) <= 3)
+    rec('ref08-flap-and-seal-scene-anchor-registration', anchor_scene_ok,
+        flap_crest_x=ref_flap_x, reference_flap_y=ref08_flap_y, engine_flap_y=eng08_flap_y,
+        reference_seal_rim_bbox=ref08_coin, engine_seal_rim_bbox=eng08_coin,
+        seal_bbox_delta_xyxy=coin_delta, tolerance_px=3,
+        note='Seal lower edge is frame-cropped in both images; compare left, top, and right rim bounds.')
+
+    # Sample the shoulder separately from the crest anchor at x=465. Extending
+    # leftward captures the broad rounded profile rather than only its apex.
+    flap_profile_x = tuple(range(260, 451, 10))
+    def flap_profile(image):
+        result = {}
+        for x in flap_profile_x:
+            col = image[160:360, x].astype(np.int16); r, g, b = col.T
+            hit = np.flatnonzero((r < 130) & (g < 80) & (b < 95) & (r > g * 1.15) & (r > b * .6))
+            if len(hit): result[x] = int(160 + hit[0])
+        return result
+    ref08_flap_profile = flap_profile(K08); eng08_flap_profile = flap_profile(fr['t10.80'])
+    flap_profile_delta = {x:eng08_flap_profile[x]-ref08_flap_profile[x]
+                          for x in flap_profile_x if x in ref08_flap_profile and x in eng08_flap_profile}
+    flap_profile_max = max((abs(v) for v in flap_profile_delta.values()), default=999)
+    rec('ref08-flap-shoulder-contour-registration',
+        len(flap_profile_delta) == len(flap_profile_x) and flap_profile_max <= 5,
+        reference=ref08_flap_profile, engine=eng08_flap_profile,
+        delta_px=flap_profile_delta, max_abs_contour_error_px=flap_profile_max,
+        tolerance_px=5)
+
+    def ref08_pocket_profile(image):
+        gray = luma(image); profile = {}
+        for x in range(0, 921, 40):
+            col = gray[:, max(0, x-3):min(941, x+4)].mean(1); onset = None
+            y0 = 980 if 220 <= x <= 720 else 840
+            for y in range(y0, 1450):
+                if y + 7 < 1450 and np.all(col[y:y+7] < 115): onset = y; break
+            if onset is not None: profile[x] = onset
+        return profile
+    ref08_lip = ref08_pocket_profile(K08); eng08_lip = ref08_pocket_profile(fr['t10.80'])
+    ref08_lip_deltas = {x:eng08_lip[x]-ref08_lip[x] for x in ref08_lip if x in eng08_lip}
+    ref08_lip_max = max((abs(v) for v in ref08_lip_deltas.values()), default=999)
+    rec('ref08-pocket-lower-boundary-profile',
+        len(ref08_lip_deltas) == len(range(0, 921, 40)) and ref08_lip_max <= 4,
+        reference=ref08_lip, engine=eng08_lip, delta_px=ref08_lip_deltas,
+        max_abs_profile_error_px=ref08_lip_max, tolerance_px=4)
+
+    # Regressions: compare the approved task-1H checkpoint PNGs byte-for-pixel.
+    baseline_dir = ROOT / 'qa' / 'evidence' / 'b1-runs' / '48828300009-1'
+    baseline_identity = {}
+    for key in ('t2.40', 't6.38', 't7.15', 't7.20'):
+        baseline_path = baseline_dir / f'engine_{key}.png'
+        if baseline_path.exists():
+            baseline_frame = np.asarray(Image.open(baseline_path).convert('RGB'))
+            baseline_identity[key] = {'pixel_identical':bool(np.array_equal(fr[key], baseline_frame)),
+                                      'changed_px':int(np.any(fr[key] != baseline_frame, axis=2).sum())}
+        else: baseline_identity[key] = {'pixel_identical':False, 'reason':'approved baseline frame missing'}
+    baseline_identity_ok = all(v['pixel_identical'] for v in baseline_identity.values())
+    rec('ref05-ref06-ref07-pixel-identical-to-approved-baseline', baseline_identity_ok,
+        baseline_run='48828300009-1', frames=baseline_identity)
+    ref08_transition_ok = (all(scene_states[k]['push'] == 0 for k in ('t2.40', 't6.38', 't7.15', 't7.20', 't8.05'))
+                           and late_push == sorted(late_push)
+                           and all(scene_states[k]['sceneBlur'] == 0 and scene_states[k]['bodyHeight'] == 646
+                                   for k in ('t7.15', 't7.20', 't8.05'))
+                           and np.array_equal(fr['t7.15'], fr['t7.20']))
+    rec('ref08-transition-zero-endpoints-and-monotonic-push', ref08_transition_ok,
+        push_samples={k:scene_states[k]['push'] for k in ('t7.15','t7.20','t8.05','t8.50','t9.00','t9.50','t10.00','t10.40','t10.80')},
+        unchanged_endpoint_pose_samples=['t2.40','t6.38','t7.15','t7.20'],
+        t7_15_t7_20_pixel_delta_max=int(np.abs(fr['t7.15'].astype(np.int16)-fr['t7.20'].astype(np.int16)).max()))
+
+    body_bottom_scene = 812 + (622 / 646) * ref08_state['bodyHeight']
+    body_bottom_screen = 835 + ref08_state['camY'] + ref08_state['camScale'] * (body_bottom_scene - 835)
+    ref08_body_ok = body_bottom_screen >= 1672 and ref08_state['bodyHeight'] == 704
+    rec('ref08-lower-envelope-covers-frame-edge', ref08_body_ok,
+        source_alpha_bottom_scene_px=round(body_bottom_scene, 2), projected_alpha_bottom_screen_px=round(body_bottom_screen, 2),
+        frame_bottom_px=1672, body_height=ref08_state['bodyHeight'])
+
+    diagnostics = {'ref06_card_side_profile': ref06_profile, 'ref07_card_side_profile': side_profile,
+                   'ref08_transform_samples': scene_states, 'ref08_card_artwork_anchors': ref08_art_deltas,
+                   'ref08_pocket_profile_delta': ref08_lip_deltas,
+                   'ref08_anchor_measurements': {'flap_y':{'reference':ref08_flap_y,'engine':eng08_flap_y},
+                                                  'flap_contour':{'reference':ref08_flap_profile,'engine':eng08_flap_profile,
+                                                                  'delta_px':flap_profile_delta},
+                                                  'seal_bbox':{'reference':ref08_coin,'engine':eng08_coin},
+                                                  'card_top':{'reference':ref08_top,'engine':eng08_top}},
+                   'ref08_body_alpha_bottom_screen_px':body_bottom_screen}
     save(np.hstack([K03, fr['t1.90']]), 'compare_t1.90_ref03.png')
 
     # Initial closed pose must register to ref01, not merely look plausible by eye.
