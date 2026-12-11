@@ -2,6 +2,10 @@
 'use strict';
 const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200,CARD_PIVOT_X=335,CARD_PIVOT_Y=299;
 const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:684,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
+// Ref06 lower card/pocket boundary measured from the visible cream-card component.
+// Samples are 8 scene px apart (plus the measured ends); linear segments preserve the
+// measured rounded side transitions without spline overshoot.
+const REF06_POCKET_PROFILE=Object.freeze([[80,890],[120,895],[128,862],[136,881],[144,888],[152,896],[160,903],[168,911],[176,918],[184,926],[192,933],[200,938],[208,938],[216,938],[224,938],[232,938],[240,938],[248,938],[256,937],[264,938],[272,938],[280,938],[288,938],[296,937],[304,938],[312,937],[320,937],[328,937],[336,937],[344,937],[352,937],[360,937],[368,937],[376,937],[384,937],[392,936],[400,936],[408,936],[416,936],[424,936],[432,936],[440,936],[448,936],[456,936],[464,936],[472,936],[480,936],[488,936],[496,936],[504,936],[512,935],[520,935],[528,935],[536,935],[544,935],[552,935],[560,935],[568,935],[576,935],[584,935],[592,935],[600,935],[608,935],[616,935],[624,935],[632,935],[640,935],[648,934],[656,935],[664,934],[672,934],[680,934],[688,934],[696,934],[704,934],[712,934],[720,934],[728,934],[736,934],[744,930],[752,922],[760,913],[768,905],[776,899],[784,891],[792,884],[796,876],[804,895],[852,890]]);
 const SETTLE_SOURCE_QUAD=Object.freeze([[83.4,804.5],[852.9,803.2],[864.7,1415.2],[87.3,1416.4]]);
 const SETTLE_TARGET_QUAD=Object.freeze([[71.5,857.0],[830.7,793.6],[909.5,1386.7],[111.3,1453.2]]);
 const TIMELINE=Object.freeze({duration:10.8,objectSettle:[0,.78],sealPeel:[1.90,2.02],sealFall:[2.02,2.40],flapOpen:[1.42,2.82],cardExtract:[1.92,6.38],fullReveal:[6.1,7.15],pushIn:[8.05,10.8]});
@@ -106,17 +110,28 @@ _pocketLip(t){
 _drawPocket(ctx,t){
  const lip=this._pocketLip(t);
  // Ref07's card lower edge is a rounded V, not a straight two-segment V.
- // Morph from the measured shallow-V pose at 6.38s to the 23-point ref07 contour by 7.15s.
+ // Ref06 uses its own measured, nearly level lower exposure before morphing to Ref07.
  const target=[[80,850],[120,877],[140,888],[160,906],[180,923],[200,940],[220,957],[240,974],[260,991],[280,1008],[300,1025],[320,1042],[340,1059],[360,1076],[380,1094],[400,1111],[420,1129],[440,1146],[460,1157],[480,1156],[500,1155],[540,1123],[580,1086],[620,1049],[660,1012],[700,975],[740,939],[780,902],[852,850]];
- const blend=easeInOut(segment(t,6.38,7.15));
- const yAt=(x)=>{
-  const base=x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
-  let i=0;while(i<target.length-2&&target[i+1][0]<x)i++;
-  const a=target[i],b=target[i+1],u=clamp((x-a[0])/(b[0]-a[0]),0,1);
-  return lerp(base,lerp(a[1],b[1],u),blend);
+ const profileAt=(points,x)=>{
+  let lo=0,hi=points.length-1;
+  while(hi-lo>1){const mid=(lo+hi)>>1;if(points[mid][0]<=x)lo=mid;else hi=mid;}
+  const a=points[lo],b=points[hi],u=clamp((x-a[0])/(b[0]-a[0]),0,1);
+  return lerp(a[1],b[1],u);
  };
+ const baseAt=(x)=>x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
+ const ref06Blend=easeInOut(segment(t,2.4,6.38)),ref07Blend=easeInOut(segment(t,6.38,7.15));
+ const yAt=(x)=>{
+  if(t<=2.4)return baseAt(x);
+  if(t>=7.15)return profileAt(target,x);
+  const measured=profileAt(REF06_POCKET_PROFILE,x);
+  if(t<6.38)return lerp(baseAt(x),measured,ref06Blend);
+  return lerp(measured,profileAt(target,x),ref07Blend);
+ };
+ // Add the dense Ref06 samples while either transition is active. Keep the original
+ // Ref05 and Ref07 vertex sets at their exact endpoints for byte-stable keyframes.
+ const pathX=(t<=2.4||t>=7.15)?target.map(([x])=>x):[...new Set([...target.map(([x])=>x),...REF06_POCKET_PROFILE.map(([x])=>x)])].sort((a,b)=>a-b);
  ctx.save();ctx.beginPath();ctx.moveTo(80,yAt(80));
- for(const [x] of target.slice(1))ctx.lineTo(x,yAt(x));
+ for(const x of pathX.slice(1))ctx.lineTo(x,yAt(x));
  ctx.lineTo(900,1500);ctx.lineTo(60,1500);ctx.closePath();ctx.clip();
  ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);ctx.restore();
 }

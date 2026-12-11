@@ -43,11 +43,14 @@ def render_frames():
         p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
         for key, t in (('t0.00', 0.0), ('t0.45', 0.45), ('t0.78', 0.78), ('t0.90', 0.9),
                        ('t1.48', 1.48), ('t1.70', 1.70), ('t1.90', 1.9), ('t2.10', 2.10),
-                       ('t2.40', 2.4), ('t2.72', 2.72), ('t2.82', 2.82), ('t3.05', 3.05),
-                       ('t6.38', 6.38), ('t7.15', 7.15), ('t7.20', 7.2), ('t10.80', 10.8), ('plate_only', 'plate_only')):
+                       ('t2.40', 2.4), ('t2.72', 2.72), ('t2.82', 2.82), ('t3.05', 3.05), ('t4.40', 4.4),
+                       ('t6.379', 6.379), ('t6.38', 6.38), ('t6.381', 6.381), ('t6.80', 6.8),
+                       ('t7.15', 7.15), ('t7.20', 7.2), ('t10.80', 10.8), ('plate_only', 'plate_only')):
             url = p.evaluate(PAGE_JS, t); frames[key] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
             if isinstance(t, (int, float)):
                 poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
+        probe_url = p.evaluate("""() => {const e=window.__e,draw=e._drawPocket;e._drawPocket=()=>{};e.render(6.38);const url=e.canvas.toDataURL('image/png');e._drawPocket=draw;e.render(6.38);return url;}""")
+        frames['t6.38-no-pocket'] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(probe_url.split(',')[1]))).convert('RGB'))
         b.close()
     srv.shutdown(); return frames, errs, poses
 
@@ -244,15 +247,29 @@ def main():
     def card_column_bounds(image, y0, y1, x=465):
         col = image[y0:y1, x].astype(np.int16)
         cream = (col[:, 0] > 150) & (col[:, 1] > 125) & (col[:, 2] > 90) & ((col[:, 1] - col[:, 2]) > 10)
-        labels, count = ndi.label(cream)
-        if not count: return None
-        sizes = ndi.sum(cream, labels, range(1, count + 1))
-        # Ignore isolated 1–2 px cream background flecks above/below the physical card edge.
-        keep = [i + 1 for i, size in enumerate(sizes) if size >= 10]
-        valid = np.isin(labels, keep)
-        ys = np.flatnonzero(valid)
-        if not len(ys): return None
-        return [int(y0 + ys[0]), int(y0 + ys[-1]), int(valid.sum())]
+        pixels = np.flatnonzero(cream)
+        if not len(pixels): return None
+        cuts = np.flatnonzero(np.diff(pixels) > 1)
+        spans = []
+        start = 0
+        for end in np.r_[cuts, len(pixels) - 1]:
+            spans.append((int(pixels[start]), int(pixels[end]), int(end - start + 1)))
+            start = int(end + 1)
+        # Join only short print gaps between substantial original cream runs. Endpoints
+        # remain original threshold pixels, while isolated <6 px flecks stay separate.
+        groups = []
+        for span in spans:
+            if (groups and span[0] - groups[-1][-1][1] - 1 <= 6
+                    and span[2] >= 6 and groups[-1][-1][2] >= 6):
+                groups[-1].append(span)
+            else:
+                groups.append([span])
+        keep = [group for group in groups if sum(span[2] for span in group) >= 10]
+        if not keep: return None
+        first = min(span[0] for group in keep for span in group)
+        last = max(span[1] for group in keep for span in group)
+        count = sum(span[2] for group in keep for span in group)
+        return [int(y0 + first), int(y0 + last), int(count)]
     def check_card_match(name, reference, render, y0, y1, tol=8):
         ref_card = card_column_bounds(reference, y0, y1)
         got_card = card_column_bounds(render, y0, y1)
@@ -268,6 +285,55 @@ def main():
     check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.40'], 760, 1001, tol=6)
     check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
+
+    # Compare Ref06's visible lower edge to the pocket-occlusion onset. The no-pocket probe
+    # preserves the actual card artwork but removes only the pocket draw, so dark lettering
+    # cannot masquerade as a higher lower edge. In the reference, 3x3 component closing
+    # connects nearby paper around print strokes; edge samples come only from original cream
+    # pixels in the main card component, then a 7-column median suppresses artwork noise.
+    ref06_profile = {}
+    ref06_y0, ref06_x0, ref06_x1 = 800, 100, 825
+    ref06_roi = K06[ref06_y0:1000, ref06_x0:ref06_x1].astype(np.int16)
+    rr, gg, bb = ref06_roi[..., 0], ref06_roi[..., 1], ref06_roi[..., 2]
+    ref06_cream = (rr > 150) & (gg > 125) & (bb > 90) & ((gg - bb) > 10)
+    ref06_closed = ndi.binary_closing(ref06_cream, structure=np.ones((3, 3), dtype=bool))
+    ref06_labels, ref06_count = ndi.label(ref06_closed)
+    if ref06_count:
+        ref06_sizes = ndi.sum(ref06_cream, ref06_labels, range(1, ref06_count + 1))
+        ref06_component = ref06_labels == (1 + int(np.argmax(ref06_sizes)))
+        ref06_edge = np.full(ref06_x1 - ref06_x0, np.nan, dtype=np.float32)
+        for local_x in range(ref06_edge.size):
+            ys = np.flatnonzero(ref06_cream[:, local_x] & ref06_component[:, local_x])
+            if len(ys): ref06_edge[local_x] = float(ref06_y0 + ys[-1])
+        valid_ref06 = np.isfinite(ref06_edge)
+        ref06_edge = np.interp(np.arange(ref06_edge.size), np.flatnonzero(valid_ref06), ref06_edge[valid_ref06]).astype(np.float32)
+        ref06_edge = ndi.median_filter(ref06_edge, size=7)
+        ref06_xs = np.arange(ref06_x0, ref06_x1)
+        left_ref06 = ref06_xs <= 200
+        ref06_edge[left_ref06] = np.maximum.accumulate(ref06_edge[left_ref06])
+        right_ref06 = np.flatnonzero(ref06_xs >= 740)
+        ref06_edge[right_ref06] = np.minimum.accumulate(ref06_edge[right_ref06])
+    else:
+        ref06_edge = np.full(ref06_x1 - ref06_x0, np.nan, dtype=np.float32)
+    ref06_profile_x = tuple(range(128, 793, 8))
+    pocket_delta = np.abs(fr['t6.38'].astype(np.int16) - fr['t6.38-no-pocket'].astype(np.int16)).max(axis=2) > 8
+    for x in ref06_profile_x:
+        ref_bottom = float(ref06_edge[x - ref06_x0])
+        occluded = np.flatnonzero(pocket_delta[800:1000, x])
+        if np.isfinite(ref_bottom) and len(occluded):
+            onset = 800 + int(occluded[0])
+            ref06_profile[str(x)] = {
+                'ref_bottom_px': round(ref_bottom, 2), 'engine_occlusion_y': onset,
+                'onset_delta_px': round(onset - (ref_bottom + 1), 2)
+            }
+    ref06_profile_errors = [abs(v['onset_delta_px']) for v in ref06_profile.values()]
+    ref06_profile_max_error = max(ref06_profile_errors) if ref06_profile_errors else 999
+    REF06_PROFILE_TOL = 3
+    rec('card-pocket-edge-matches-ref06-profile',
+        len(ref06_profile) == len(ref06_profile_x) and ref06_profile_max_error <= REF06_PROFILE_TOL,
+        points=len(ref06_profile), expected_points=len(ref06_profile_x),
+        max_abs_occlusion_onset_error_px=ref06_profile_max_error,
+        tolerance_px=REF06_PROFILE_TOL)
 
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
@@ -288,7 +354,7 @@ def main():
         len(side_profile) == len(profile_x) and profile_max_error <= 3,
         points=len(side_profile), max_abs_bottom_delta_px=profile_max_error,
         tolerance_px=3)
-    diagnostics = {'ref07_card_side_profile': side_profile}
+    diagnostics = {'ref06_card_side_profile': ref06_profile, 'ref07_card_side_profile': side_profile}
     save(np.hstack([K03, fr['t1.90']]), 'compare_t1.90_ref03.png')
 
     # Initial closed pose must register to ref01, not merely look plausible by eye.
