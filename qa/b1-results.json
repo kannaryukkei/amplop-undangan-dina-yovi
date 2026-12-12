@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "e12d34ed8758aed481411a25e63d50c37189cbcb",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48904092068",
- "generated_at": "2026-12-12T00:15:29Z",
+ "source_sha": "a2d88f5afe5ebffedad17d2eb5cc8eec74b9e81c",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48906049802",
+ "generated_at": "2026-12-12T00:30:42Z",
  "all_pass": false,
  "tests": [
   {
@@ -303,14 +303,14 @@
    "name": "ref06-card-top-boundary-registration",
    "result": "PASS",
    "reference": {
-    "slope": -0.008029537594424641,
-    "angle_deg": -0.4600487287922249,
+    "slope": -0.008029537594424816,
+    "angle_deg": -0.46004872879223496,
     "y_at_x465": 674.7073917182582,
     "support": 450
    },
    "engine": {
-    "slope": -0.008825064156695765,
-    "angle_deg": -0.5056258040413858,
+    "slope": -0.00882506415669594,
+    "angle_deg": -0.5056258040413958,
     "y_at_x465": 674.0616158872663,
     "support": 450,
     "alpha_threshold": 254
@@ -527,9 +527,9 @@
     "support": 491
    },
    "engine_alpha_top": {
-    "slope": 1.4611715451618657e-16,
-    "angle_deg": 8.371896268238407e-15,
-    "y_at_x465": 322.0,
+    "slope": 3.0402060306877325e-16,
+    "angle_deg": 1.741909744086275e-14,
+    "y_at_x465": 321.99999999999994,
     "support": 541,
     "alpha_threshold": 254
    },
@@ -805,19 +805,19 @@
    "frames": {
     "t2.40": {
      "pixel_identical": false,
-     "changed_px": 225227
+     "changed_px": 217758
     },
     "t6.38": {
      "pixel_identical": false,
-     "changed_px": 72836
+     "changed_px": 70551
     },
     "t7.15": {
      "pixel_identical": false,
-     "changed_px": 26632
+     "changed_px": 24345
     },
     "t7.20": {
      "pixel_identical": false,
-     "changed_px": 26632
+     "changed_px": 24345
     }
    }
   },
@@ -2522,9 +2522,9 @@
      "support": 491
     },
     "engine": {
-     "slope": 1.4611715451618657e-16,
-     "angle_deg": 8.371896268238407e-15,
-     "y_at_x465": 322.0,
+     "slope": 3.0402060306877325e-16,
+     "angle_deg": 1.741909744086275e-14,
+     "y_at_x465": 321.99999999999994,
      "support": 541,
      "alpha_threshold": 254
     }
