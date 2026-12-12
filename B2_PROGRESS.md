@@ -253,3 +253,115 @@ Consequence: card-bottom and gap magnitudes for t=1.92–4.40 are lower bounds (
 Not modified: `src/engine.js`, `assets/`, `reference/`, `qa/`, `.github/workflows/`, the probe script, B1, production.
 
 Next: probe-only correction (card search window to canvas height, report clamped-column count, add "no clamped columns" precondition; thresholds unchanged) and one re-run, **then** B2-CP1B3 — consolidated geometry diagnosis and correction specification. CP1B3 work limited to t≥6.38 / Ref07 may proceed on the present evidence.
+
+
+## CP1B2B2B — Card-edge search correction and verified rerun
+
+Date: 2026-12-12. Documentation only (task CP1B2B2C, Checkpoint 3). This records the probe correction recommended by the "B2-CP1B2B2B — Runtime probe review" entry above, and its rerun.
+
+### A. Root cause
+
+- The card-bottom measurement used `lowest_half_row`, whose search stopped at row 1299.
+- Where the card extends below that row, the window limit was returned as if it were a card edge. Baseline and 5 px-shifted measurements then both read the limit, which produced a delta of 0 in those columns and failed the card-shift positive control at t=4.40 (p95 and max error 5.0 px).
+- This was a probe defect, not an engine geometry finding: the artificial bottom came from the measurement window. No engine, asset or reference change follows from it.
+
+### B. Correction (commit `77e864c81922ae3f6974e6265a59629c57950fa9`)
+
+- The card-bottom search now spans rows 600–1671 (canvas height).
+- Each column is reported as `ok`, `missing` (no row reaches O≥0.5) or `clamped` (O≥0.5 at the last searched row). Missing and clamped columns get no edge value.
+- Diagnostics record sampled, found, clamped and missing column counts, clamped column coordinates, and the status of every sampled column.
+- The card-shift control requires a valid, unclamped edge in both baseline and shifted measurements for every column where the card is present; otherwise it is invalid and no displacement is computed.
+- Acceptance thresholds are unchanged: more than 300 columns, |median − shift| < 0.3 px, p95 error < 0.6 px.
+- `vis_row` keeps the original 600–1299 window; columns reaching that limit are now listed.
+- Files: `measure_runtime_pocket.py` and the new `test_measure_runtime_pocket.py`.
+
+### C. Offline validation
+
+- **Reported by the previous session:** 17 offline unit tests passed. This session did not run them; the workflow does not run them, and no remote record of a pass was checked.
+- The committed test file defines 17 tests. They use synthetic card-alpha maps and a fake probe to reproduce the row-1299 failure signature, recover edges below row 1299, verify a 5 px shift, and check missing-edge and canvas-clamping handling.
+- Offline tests do not prove browser runtime behaviour.
+
+### D. Runtime verification
+
+| Item | Value |
+|---|---|
+| Workflow run | `48994500052` — https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48994500052 |
+| Source SHA | `77e864c81922ae3f6974e6265a59629c57950fa9` |
+| Output commit | `13e8a8c0dfbbb60cf390e415ea1bb732af859dcb` |
+| Probe exit code | 0; `ok: true` |
+| Coverage | 14 timestamps, 214 captures |
+| Runtime | 34.6 s |
+| Browser errors | 0 page errors; `page_console_report.json` records 0 events and 0 errors |
+| Positive controls | 16/16 passed (`controls_all_pass: true`) |
+
+Run success is supported by the committed `RUN_STATUS.json` and output files. The Actions run page was not independently verified, and neither was the workflow artifact's name or contents.
+
+### E. Card-shift positive control (`card_shift_5px_edge_follows`)
+
+| Metric | t=4.40 | t=7.15 |
+|---|---|---|
+| Valid / passed | yes / yes | yes / yes |
+| Clamped columns (baseline / shifted) | 0 / 0 | 0 / 0 |
+| Missing columns (baseline / shifted) | 94 / 94 | 88 / 88 |
+| Found columns (baseline / shifted) | 678 / 678 | 684 / 684 |
+| Columns compared | 678 | 684 |
+| Median displacement | 5.0 px | 5.0 px |
+| p95 absolute error | 0.0 px | 0.0 px |
+| Maximum absolute error | 0.009 px | 0.0 px |
+| Threshold (unchanged) | p95 < 0.6 px | p95 < 0.6 px |
+
+The other 14 controls (determinism, pocket shifts of 6.0 px and 0.5 px for pixel edge and instrumented clip, pocket and card missing-boundary negatives, at both times) also passed.
+
+### F. Diagnostics
+
+Checked in `card_pocket_alignment.json` at `13e8a8c`:
+
+- Zero clamped card-edge columns at all 14 timestamps, in both the card-alpha and shadow-pass measurements.
+- `vis_row_columns_at_window_limit` is empty at all 14 timestamps.
+- t=1.90 has no card edge in any of the 772 sampled columns. The other 13 timestamps have 667–684 card-alpha edge columns.
+- The output directory holds 44 diagnostic PNGs. They are inherited from the previous output commit (`08e7e5f`): the run 3 output commit changed none of them. They were not newly committed by run 3 and were not visually inspected.
+
+### G. Comparison with historical runs
+
+- Run 1 (`48978020642`, output `1f8f3ddca1ce598972c8b1aedff43a0fd0e67fc7`) and run 2 (`48978452684`, output `08e7e5fe9638cbd50d30a62412705b2903f40f65`) remain in Git history as historical evidence. Both exited 2 with 15/16 controls.
+- Run 2 card-bottom results at t=1.92–4.40 were affected by the row-1299 window. Run 3 provides full-height card-bottom measurements, validated by the controls at t=4.40 and t=7.15.
+- A field-by-field comparison of `card_pocket_alignment.json` (run 2 vs run 3) shows changes to `card_bottom_y`, the two gap arrays and their derived summaries only at t=1.92–4.40. The changed stored samples are those previously at exactly 1300.0, plus a few neighbouring samples whose old value lay between 1299.5 and 1300.0.
+- At t=1.90 and t≥6.38, no previously recorded field changed (the `card_edge_search` diagnostics are new). The Ref07 comparison at t=7.14–7.20 is unchanged.
+- `visible_card_lowest_row` and the pocket edge samples are unchanged at all 14 timestamps. `runtime_edge_measurements.json` (clip and pocket edges) was not changed by the run 3 output commit.
+
+Corrected values where run 2 was window-limited (scene px; gap < 0 means the card is tucked under the pocket):
+
+| t | Lowest card-bottom sample | Median gap, x=440..510: run 2 → run 3 |
+|---|---|---|
+| 1.92 | 1417.0 | −185.651 → −302.651 |
+| 2.04 | 1417.0 | −144.629 → −261.629 |
+| 2.10 | 1417.0 | −144.629 → −261.629 |
+| 2.166 | 1417.0 | −144.629 → −261.629 |
+| 2.40 | 1417.0 | −144.629 → −261.629 |
+| 2.72 | 1387.573 | −144.629 → −231.807 |
+| 3.55 | 1368.434 | −144.629 → −212.674 |
+| 4.40 | 1313.362 | −144.629 → −157.529 |
+
+These are measurement corrections, not geometry defects or approval to change anything.
+
+### H. Remaining limitations
+
+- Probe frames disable the seal, plants and flap/lip for isolated geometry measurements.
+- Opacity maps assume source-over compositing.
+- The O=0.5 edge convention has about 0.1–0.5 px uncertainty.
+- Diagnostic overlays do not show the corrected parts of the card bottom at t≤4.40: the previously clamped edges lie at y≥1300, below the overlay crops.
+- The PNGs were counted, not individually inspected.
+- The workflow artifact's name and contents were not verified.
+
+### I. Checkpoint ledger (task CP1B2B2)
+
+These labels belong to this task. "CP0" here is not the B2-CP0 branch-setup milestone at the top of this file.
+
+| Checkpoint | Record |
+|---|---|
+| This task's baseline (runtime review commit) | `d2a35d0e0a98d17cc150461d967bf28bc803a7a8` |
+| CP1 — probe correction | `77e864c81922ae3f6974e6265a59629c57950fa9` |
+| CP2 — runtime rerun | run `48994500052`, source `77e864c81922ae3f6974e6265a59629c57950fa9`, output `13e8a8c0dfbbb60cf390e415ea1bb732af859dcb`, success (per committed outputs) |
+| CP3 — documentation | the commit introducing this section; SHA recorded in the final handover |
+
+Not modified by this checkpoint: the probe, tests, workflows, engine, assets, references, QA, B1 and production. CP1B3 has not started.
