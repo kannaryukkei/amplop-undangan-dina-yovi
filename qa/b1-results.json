@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "48181f3a6cf2e1609adfab7951629a3f60757260",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48915618499",
- "generated_at": "2026-12-12T01:56:42Z",
+ "source_sha": "7aae34389895b7593d5f1501471fe7ec546eef3d",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917315220",
+ "generated_at": "2026-12-12T02:10:30Z",
  "all_pass": false,
  "tests": [
   {
@@ -192,11 +192,11 @@
   },
   {
    "name": "ref06-artwork-registration-envelope",
-   "result": "PASS",
+   "result": "FAIL",
    "target_at_t6_38": {
     "weight": 1,
-    "dx": 4,
-    "dy": -8.58
+    "dx": 1.75,
+    "dy": -8.08
    },
    "zero_offsets": {
     "t2.40": {
@@ -221,7 +221,7 @@
    },
    "near_peak_max_axis_change_px": {
     "6.379_to_6.380": 1e-09,
-    "6.380_to_6.381": 1.88e-07
+    "6.380_to_6.381": 1.77e-07
    }
   },
   {
@@ -285,12 +285,12 @@
    ],
    "engine_bounds_y_count": [
     674,
-    1008,
-    284
+    1012,
+    299
    ],
    "expected_mid_v_bottom_px": 1013.91,
    "start_error_px": 2,
-   "mid_v_end_error_px": 5.91,
+   "mid_v_end_error_px": 1.91,
    "tolerance_px": 8,
    "note": "Ref06 remains the card-top/base pose; its lower edge is intentionally advanced 35% toward the Ref07 V profile."
   },
@@ -316,14 +316,14 @@
    "name": "ref06-card-top-boundary-registration",
    "result": "PASS",
    "reference": {
-    "slope": -0.008029537594424641,
-    "angle_deg": -0.4600487287922249,
+    "slope": -0.008029537594424816,
+    "angle_deg": -0.46004872879223496,
     "y_at_x465": 674.7073917182582,
     "support": 450
    },
    "engine": {
-    "slope": -0.008825064156695765,
-    "angle_deg": -0.5056258040413858,
+    "slope": -0.00882506415669594,
+    "angle_deg": -0.5056258040413958,
     "y_at_x465": 674.0616158872663,
     "support": 450,
     "alpha_threshold": 254
@@ -358,22 +358,22 @@
     783
    ],
    "engine_bbox": [
-    436,
+    434,
     731,
-    496,
-    782
+    494,
+    783
    ],
    "center_delta_xy": [
-    0.5,
-    -1.0
+    -1.5,
+    -0.5
    ],
    "bounds_delta_xyxy": [
-    2,
+    0,
     -1,
-    -1,
-    -1
+    -3,
+    0
    ],
-   "max_axis_center_error_px": 1.0,
+   "max_axis_center_error_px": 1.5,
    "tolerance_px": 3
   },
   {
@@ -386,27 +386,27 @@
     830
    ],
    "engine_bbox": [
-    356,
+    354,
     818,
-    584,
+    582,
     832
    ],
    "center_delta_xy": [
-    0.5,
+    -1.5,
     1.0
    ],
    "bounds_delta_xyxy": [
-    1,
+    -1,
     0,
-    0,
+    -2,
     2
    ],
-   "max_axis_center_error_px": 1.0,
+   "max_axis_center_error_px": 1.5,
    "tolerance_px": 3
   },
   {
    "name": "ref06-wordmark-visible-registration",
-   "result": "FAIL",
+   "result": "PASS",
    "reference_bbox": [
     261,
     859,
@@ -414,22 +414,22 @@
     930
    ],
    "engine_bbox": [
-    266,
+    264,
     863,
-    691,
+    690,
     930
    ],
    "center_delta_xy": [
-    4.0,
+    2.5,
     2.0
    ],
    "bounds_delta_xyxy": [
-    5,
-    4,
     3,
+    4,
+    2,
     0
    ],
-   "max_axis_center_error_px": 4.0,
+   "max_axis_center_error_px": 2.5,
    "tolerance_px": 3
   },
   {
@@ -450,61 +450,61 @@
      "bounds": {
       "300": [
        794,
-       927,
-       133
+       950,
+       156
       ],
       "465": [
        795,
-       963,
-       154
+       985,
+       176
       ],
       "640": [
        794,
-       928,
-       134
+       950,
+       156
       ]
      },
-     "center_v_depth_px": 35.5
+     "center_v_depth_px": 35.0
     },
     "t4.40": {
      "bounds": {
       "300": [
        760,
-       951,
-       188
+       963,
+       200
       ],
       "465": [
-       761,
-       1005,
-       198
+       760,
+       1012,
+       225
       ],
       "640": [
        760,
-       955,
-       188
+       954,
+       186
       ]
      },
-     "center_v_depth_px": 52.0
+     "center_v_depth_px": 53.5
     },
     "t6.38": {
      "bounds": {
       "300": [
        760,
        967,
-       198
+       196
       ],
       "465": [
        765,
-       1008,
-       209
+       1012,
+       224
       ],
       "640": [
        760,
        967,
-       193
+       190
       ]
      },
-     "center_v_depth_px": 41.0
+     "center_v_depth_px": 45.0
     }
    },
    "required_min_depth_px": {
@@ -614,9 +614,9 @@
     "support": 491
    },
    "engine_alpha_top": {
-    "slope": 1.4611715451618657e-16,
-    "angle_deg": 8.371896268238407e-15,
-    "y_at_x465": 322.0,
+    "slope": 3.0402060306877325e-16,
+    "angle_deg": 1.741909744086275e-14,
+    "y_at_x465": 321.99999999999994,
     "support": 541,
     "alpha_threshold": 254
    },
@@ -2000,33 +2000,33 @@
      ],
      [
       800,
-      894,
-      95
+      897,
+      98
      ],
      [
       799,
-      902,
-      104
-     ],
-     [
-      798,
-      908,
+      909,
       111
      ],
      [
+      798,
+      920,
+      123
+     ],
+     [
       797,
-      914,
-      118
+      930,
+      134
      ],
      [
       796,
-      919,
-      124
+      938,
+      143
      ],
      [
       795,
-      923,
-      129
+      944,
+      150
      ]
     ],
     "465": [
@@ -2059,33 +2059,33 @@
      ],
      [
       801,
-      893,
-      89
-     ],
-     [
-      801,
-      914,
-      102
+      902,
+      95
      ],
      [
       800,
-      926,
-      114
+      921,
+      110
+     ],
+     [
+      800,
+      938,
+      126
      ],
      [
       799,
-      938,
-      125
-     ],
-     [
-      798,
-      947,
+      948,
       135
      ],
      [
+      798,
+      966,
+      153
+     ],
+     [
       797,
-      956,
-      146
+      976,
+      164
      ]
     ],
     "640": [
@@ -2118,33 +2118,33 @@
      ],
      [
       800,
-      894,
-      93
+      897,
+      95
      ],
      [
       799,
-      902,
-      101
+      909,
+      108
      ],
      [
       798,
-      909,
-      110
+      920,
+      121
      ],
      [
       797,
-      915,
-      117
+      929,
+      131
      ],
      [
       796,
-      920,
-      123
+      938,
+      142
      ],
      [
       795,
-      924,
-      128
+      944,
+      148
      ]
     ]
    },
@@ -2157,7 +2157,7 @@
     1,
     2,
     1,
-    2,
+    1,
     2,
     2,
     2,
@@ -2172,27 +2172,32 @@
   },
   {
    "name": "unrelated-regions-unchanged-vs-approved-baseline",
-   "result": "PASS",
+   "result": "FAIL",
    "baseline_run": "48828300009-1",
    "frames": {
     "t6.38": {
-     "ok": true,
+     "ok": false,
      "allowed_zone_xyxy": [
       60,
       440,
       880,
       820
      ],
-     "changed_px_total": 94600,
-     "changed_px_in_zone": 70551,
-     "changed_px_unexplained_outside": 0,
+     "changed_px_total": 259382,
+     "changed_px_in_zone": 165322,
+     "changed_px_unexplained_outside": 19248,
      "changed_bbox_xyxy": [
       80,
       452,
       859,
       1014
      ],
-     "unexplained_bbox_xyxy": null,
+     "unexplained_bbox_xyxy": [
+      123,
+      820,
+      797,
+      850
+     ],
      "residuals": [
       {
        "name": "owner-directed-mid-extraction-pocket-v",
@@ -2202,12 +2207,12 @@
         861,
         1020
        ],
-       "changed_px": 24049,
+       "changed_px": 74812,
        "max_px": 26000,
-       "max_level_seen": 231,
+       "max_level_seen": 234,
        "max_level_allowed": 255,
        "px_over_level": 0,
-       "ok": true
+       "ok": false
       }
      ]
     },
@@ -2934,9 +2939,9 @@
     "ref06_bottom_px": 936.0,
     "target_v_bottom_px": 1155.2,
     "expected_v_extension_px": 76.37,
-    "actual_v_extension_px": 76.0,
-    "engine_occlusion_y": 1013,
-    "profile_error_px": -0.37
+    "actual_v_extension_px": 75.0,
+    "engine_occlusion_y": 1012,
+    "profile_error_px": -1.37
    },
    "504": {
     "ref06_bottom_px": 936.0,
@@ -4266,9 +4271,9 @@
      "support": 491
     },
     "engine": {
-     "slope": 1.4611715451618657e-16,
-     "angle_deg": 8.371896268238407e-15,
-     "y_at_x465": 322.0,
+     "slope": 3.0402060306877325e-16,
+     "angle_deg": 1.741909744086275e-14,
+     "y_at_x465": 321.99999999999994,
      "support": 541,
      "alpha_threshold": 254
     }
