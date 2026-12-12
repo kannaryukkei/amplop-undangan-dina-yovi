@@ -365,3 +365,34 @@ These labels belong to this task. "CP0" here is not the B2-CP0 branch-setup mile
 | CP3 — documentation | the commit introducing this section; SHA recorded in the final handover |
 
 Not modified by this checkpoint: the probe, tests, workflows, engine, assets, references, QA, B1 and production. CP1B3 has not started.
+
+
+## B2-CP1B3 — Consolidated geometry diagnosis and correction specification
+
+Date: 2026-12-13. Diagnosis and specification only; **no geometry or rendering correction was implemented**.
+
+Reports:
+- `forensics/b2/envelope/CP1B3_CONSOLIDATED_GEOMETRY_DIAGNOSIS.md`
+- `forensics/b2/envelope/CP1B3_CORRECTION_SPECIFICATION.md`
+
+Earlier CP1B3 checkpoints: `ac379bacd7389b49924f73fad30572fbbee2d83f` (notes, composite script) and `263e05860bd002b3c684860f5d21fecb231a7d6c` (region measurements). This entry was written on top of `263e058`.
+
+### Checks made for this entry
+- Remote B2 HEAD `263e058`, B1 `d50b28c` at start; `src/`, `assets/`, `reference/`, `qa/` identical between them.
+- `measure_visual_regions.py` re-run on a scratch copy: output byte-identical to the committed JSON.
+- Runtime run `48994500052`: 16/16 controls in the committed JSON; card/pocket gap statistics recomputed from the per-column arrays.
+
+### Result
+- Confirmed, visible at 1x: the Ref07 card tip is flat and 8–9 px short (card alpha 1156.5, pocket clip 1157, reference 1162–1164), with a dark crescent and second rim from the baked pocket notch (≈1177 vs Ref07 ≈1166).
+- Rule conflict: the card asset has a baked V (`CLAUDE_START_HERE.md` item 5); B1 QA asserts it.
+- Latent: black under alpha=0 in the artwork canvas.
+- QA blind spot: the Ref07 contour gate samples no column between 420 and 500; centreline gates expect 1156.75.
+- Ranking: P0 rounded clip apex + card extension (blocked on owner approval); P1 edge replication; P2 silhouette shadow; HOLD complete rectangle, notch retouch, edge matting, shoulders/wings, lip and flap highlights, outer rim, body bottom.
+
+### Owner decisions open
+D1 change the approved V contour at the apex and retarget the affected gates (tolerances unchanged). D2 complete rectangular card or baked V. D3 whether the pocket rim at the hold follows Ref07. The C7 decision (keep the V until Ref07) is unchanged.
+
+### Correction to the "CP1B2B2B — Card-edge search correction" section above
+Section G lists 1417.0 as the corrected lowest card-bottom at t=1.92–2.40 and section F reads as full-height measurement. 1417.0 is the engine's own `ENV_BOTTOM` clip, not a card edge (the card is near y≈1440 there), so gaps at those times remain lower bounds; their sign is valid. Values from t=2.72 are real card edges. The history above is left as written.
+
+Not modified: `src/`, `assets/`, `reference/`, `qa/`, `.github/workflows/`, B1, production. Implementation (CP2 onwards) has not started.
