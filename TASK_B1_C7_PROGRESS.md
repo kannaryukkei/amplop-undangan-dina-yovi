@@ -83,3 +83,12 @@ progress at t=2.82 -> 0.50 (V about 37 px, was 24), t=3.00 -> 0.93, t=3.05 -> 0.
 | CP1 script | `e5274a617b061e044b999c1a50a5137c19efbcd2` | | DONE |
 | CP1 report | this commit | | DONE, awaiting owner decisions above |
 | CP2-CP5 | not started | | WAITING on CP1 decisions |
+
+---
+
+## CP1b-addendum — Owner decision (appended 2026-12-12; historical CP1/CP1b content above and in `forensics/c7/cp1b_owner_target.md` is preserved)
+The owner selected **Option A — keep the V until Ref07** (final; not to be asked again) and stated the envelope lid visually starts opening at about t=2.0 s. Targets (owner-directed, to be verified by rendering): t=1.90 closed/paper concealed; t~2.00 exposure begins; t~2.10 cream paper clearly appearing; t~2.40 recognizable inverted-triangle snippet; t=2.72 paper visibly inserted; t=2.82 no delayed reveal; t>=3.05 natural extraction; t=7.15 exact Ref07; t=10.80 Ref08 protected. The white area in the owner screenshot marks the silhouette only; real cream artwork must be used. This supersedes the 'Decisions needed from the owner' list above; the C-A/C-B constraints are now treated as historical expectations to be retargeted in CP3 (no threshold weakening, no deleted tests).
+
+## CP2-pre — V2 prototype verification (2026-12-12; engine NOT modified)
+Run of `forensics/c7/c7_proto.py` @ `e8203db2aa443f35093b9bbb310c5cbbe9728b41`; results and visual review in `forensics/c7/v2_run/V2_VERIFICATION.md`, raw data in `forensics/c7/v2_run/metrics.json` and `gate_summary.json`.
+Summary: no page errors; V2 frames at t=1.90, 7.15, 10.80 identical to the current engine; V2 == V1 from t=2.04; silhouette IoU vs owner annotation 0.881 at t=2.40; 7 of 75 B1 gates fail under V2 (same 7 as V1, to be retargeted in CP3). Remaining visual risk: paper fully exposed at t=2.00-2.10 while the flap is only partly lifted. `src/engine.js` still blob `8f2bd2b52f619c28952c5acb59462c3ceeee9898`. Status: V2 geometry/timing verified by execution and inspection; AWAITING go-ahead for CP2 engine implementation. Owner visual approval NOT given.
