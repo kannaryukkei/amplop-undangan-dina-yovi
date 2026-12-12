@@ -171,7 +171,7 @@ _drawPocket(ctx,t){
  // Owner-directed correction: the pocket V must become visible during card extraction, not wait until the final reveal.
  // Keep Ref05 exactly mapped at t=2.72; deepen progressively toward 35% of the Ref07 silhouette by Ref06/t=6.38,
  // then continue monotonically into the unchanged Ref07 endpoint. The invitation card itself remains rectangular.
- const MID_EXTRACTION_V_FRACTION=.35,midExtractionV=easeOut(segment(t,2.72,6.38))*MID_EXTRACTION_V_FRACTION;
+ const MID_EXTRACTION_V_FRACTION=.35,midExtractionV=easeOut(segment(t,2.72,3.55))*MID_EXTRACTION_V_FRACTION;
  const yAt=(x)=>{
   if(t<=2.4)return c1Edge?Math.max(lip.left,Math.min(baseAt(x),c1Edge(x))):baseAt(x);
   if(t>=7.15)return ref08Blend>0?lerp(profileAt(target,x),profileAt(REF08_POCKET_PROFILE,x)+12/1.514,ref08Blend):profileAt(target,x);
