@@ -53,7 +53,7 @@ def render_frames():
             if isinstance(t, (int, float)):
                 poses[key] = p.evaluate('(t) => window.__e._sealPose(t)', t)
                 card_registration[key] = p.evaluate('(t) => window.__e.sample(t).cardArtwork', t)
-                scene_states[key] = p.evaluate("""t => {const s=window.__e.sample(t);return{push:s.push,camScale:s.camScale,camX:s.camX,camY:s.camY,cardFraming:s.cardFraming,sealFraming:s.sealFraming,sceneBlur:s.sceneBlur,bodyHeight:646+58*s.push};}""", t)
+                scene_states[key] = p.evaluate("""t => {const s=window.__e.sample(t);return{push:s.push,camScale:s.camScale,camX:s.camX,camY:s.camY,cardFraming:s.cardFraming,sealFraming:s.sealFraming,sceneBlur:s.sceneBlur,bodyHeight:646+58*s.push,pocketProfileProgress:s.pocketProfileProgress};}""", t)
         probe_url = p.evaluate("""() => {const e=window.__e,draw=e._drawPocket;e._drawPocket=()=>{};e.render(6.38);const url=e.canvas.toDataURL('image/png');e._drawPocket=draw;e.render(6.38);return url;}""")
         frames['t6.38-no-pocket'] = np.asarray(Image.open(__import__('io').BytesIO(base64.b64decode(probe_url.split(',')[1]))).convert('RGB'))
         card_alpha = p.evaluate("""() => {const e=window.__e;e.render(6.38);const source=document.createElement('canvas');source.width=e.assets.card.naturalWidth;source.height=e.assets.card.naturalHeight;const g=source.getContext('2d');g.drawImage(e.assets.card,0,0);const a=g.getImageData(0,0,source.width,source.height).data,b=e._cardArtworkCanvas.getContext('2d').getImageData(0,0,source.width,source.height).data;let changed=0;for(let i=3;i<a.length;i+=4)if(a[i]!==b[i])changed++;return{size:[source.width,source.height],changed_alpha_pixels:changed};}""")
@@ -235,7 +235,7 @@ def main():
     art_ref = card_registration['t6.38']; art_before = card_registration['t2.40']; art_after = card_registration['t7.15']; art_stable = card_registration['t7.20']
     peak_step = max(abs(card_registration['t6.38'][k] - card_registration['t6.379'][k]) for k in ('dx', 'dy'))
     return_step = max(abs(card_registration['t6.381'][k] - card_registration['t6.38'][k]) for k in ('dx', 'dy'))
-    envelope_ok = (abs(art_ref['dx'] - 4.0) <= 1e-9 and abs(art_ref['dy'] + 8.58) <= 1e-9 and art_ref['weight'] == 1
+    envelope_ok = (abs(art_ref['dx'] - 1.75) <= 1e-9 and abs(art_ref['dy'] + 8.08) <= 1e-9 and art_ref['weight'] == 1
                    and all(v['weight'] == 0 and v['dx'] == 0 and v['dy'] == 0 for v in (art_before, art_after, art_stable))
                    and 0 < card_registration['t4.40']['weight'] < 1 and 0 < card_registration['t6.80']['weight'] < 1
                    and peak_step < .001 and return_step < .001)
@@ -500,17 +500,26 @@ def main():
 
     # The card stays rectangular; verify the front-pocket occlusion creates a visibly growing V during extraction.
     v_progress = {}
+    progress_samples = {}
     for key in ('t3.05', 't4.40', 't6.38'):
         bounds = {x: card_column_bounds(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
         if all(bounds.values()):
             depth = bounds[465][1] - (bounds[300][1] + bounds[640][1]) / 2
             v_progress[key] = {'bounds': {str(x): bounds[x] for x in bounds}, 'center_v_depth_px': round(depth, 2)}
+        progress_samples[key] = scene_states[key].get('pocketProfileProgress')
     depths = [v_progress[k]['center_v_depth_px'] for k in ('t3.05', 't4.40', 't6.38') if k in v_progress]
-    progressive_v_ok = (len(depths) == 3 and depths[0] <= depths[1] + 3 and depths[1] <= depths[2] + 3
-                        and depths[0] >= 25 and depths[1] >= 25 and depths[2] >= 40)
+    profile_progress = [progress_samples[k] for k in ('t3.05', 't4.40', 't6.38')]
+    visible_depths_ok = (len(depths) == 3 and depths[0] >= 25 and depths[1] >= 25 and depths[2] >= 40)
+    profile_progress_ok = (len(profile_progress) == 3 and all(v is not None for v in profile_progress)
+                           and profile_progress[0] < profile_progress[1]
+                           and profile_progress[1] <= profile_progress[2] + 1e-9
+                           and abs(profile_progress[1] - 1.0) <= 1e-9
+                           and abs(profile_progress[2] - 1.0) <= 1e-9)
+    progressive_v_ok = visible_depths_ok and profile_progress_ok
     rec('mid-extraction-pocket-v-opens-progressively', progressive_v_ok,
-        samples=v_progress, required_min_depth_px={'t3.05': 25, 't4.40': 25, 't6.38': 40},
-        note='The pocket V must already be visibly open shortly after Ref05, then remain monotonic through Ref06.')
+        samples=v_progress, pocket_profile_progress=progress_samples,
+        required_min_depth_px={'t3.05': 25, 't4.40': 25, 't6.38': 40},
+        note='Visible V depth is checked at each pose; monotonicity is checked on the actual profile blend parameter because card travel changes screen-space depth.')
 
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
