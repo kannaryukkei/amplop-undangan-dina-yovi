@@ -254,7 +254,8 @@ RESIDUALS = {
     't6.38': [
         # Owner-directed progressive V-neck: the front-pocket clip opens farther into the card at mid-extraction.
         # This is an intentional local change only; the flap remains covered by ZONE_MAIN and Ref07 stays the exact endpoint.
-        {'name': 'owner-directed-mid-extraction-pocket-v', 'rect': (850, 1020, 100, 841), 'max_level': 255, 'max_px': 90000}],
+        # The measured t6.38 delta spans x=82..859; include the full observed silhouette, capped at 26,000 changed pixels.
+        {'name': 'owner-directed-mid-extraction-pocket-v', 'rect': (850, 1020, 80, 861), 'max_level': 255, 'max_px': 26000}],
     't2.40': [
         # C1 pocket-line change alters anti-aliasing of the pocket's right silhouette; 75 px measured, max 6/255; layer = _drawPocket
         {'name': 'pocket-right-edge-antialias', 'rect': (905, 985, 850, 866), 'max_level': 6, 'max_px': 100},
