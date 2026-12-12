@@ -1,29 +1,14 @@
 {
- "status": "failed",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48908421388",
- "source_sha": "3d3bdcb2fc8ce8e104c777530784cb7bc8cdb121",
- "run_started_at": "2026-12-12T00:48:29Z",
- "recorded_at": "2026-12-12T00:50:20Z",
- "failed_steps": [
-  "b1_checks"
- ],
+ "status": "passed",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48910810535",
+ "source_sha": "2a8b17e773642bc1ce7ff0a74244355de482de8d",
+ "run_started_at": "2026-12-12T01:08:58Z",
+ "recorded_at": "2026-12-12T01:11:10Z",
+ "failed_steps": [],
  "evidence": {
-  "artifact": "b1-evidence-48908421388",
-  "directory": "qa/evidence/b1-runs/48908421388-1",
-  "committed_to_branch": [
-   "logs/analyze_b1_inputs.log",
-   "logs/b1_checks.log",
-   "logs/build_standalone.log",
-   "logs/capture_frames.log",
-   "logs/check_flap_geometry.log",
-   "logs/run_baseline_checks.log",
-   "logs/setup_workspace.log",
-   "logs/summary.txt",
-   "baseline-results.json"
-  ]
+  "artifact": "b1-evidence-48910810535",
+  "directory": "qa/evidence/b1-runs/48910810535-1",
+  "committed_to_branch": "all"
  },
- "b1_results": "current",
- "failed_checks": [
-  "flap-contour-matches-ref07-visible-rows"
- ]
+ "b1_results": "current"
 }
