@@ -164,3 +164,29 @@ Method: run status read from the GitHub Actions API; counts read from the commit
 
 ### Scope of this step
 Documentation only (`TASK_B1_C7_PROGRESS.md`). No change to `src/`, `qa/`, assets, references or application code. Production repository not accessed.
+
+---
+
+## Correction — C7 paper-reveal visual acceptance: APPROVED (appended 2026-12-12; earlier entries preserved unchanged)
+
+This supersedes every "owner visual acceptance PENDING / NOT given" statement above, including CP5 "Remaining work" item 1. Those entries were outdated.
+
+Per the owner's task message of 2026-12-12 17:42 (Asia/Bangkok), the owner had already reviewed the V2 frames and explicitly approved this sequence:
+- t=2.00: initial partial cream-paper reveal.
+- t=2.10: recognizable invitation artwork.
+- t=2.40: clear inverted-triangle silhouette.
+- V contour held until Ref07 at t=7.15.
+
+The engine matches the V2 prototype with 0 differing pixels at 21 timestamps (CP2 record above), so the approval applies to the implemented frames.
+
+**Scope:** C7 paper reveal only. It is not approval of unrelated animation features or of the invitation project as a whole.
+
+## QA cleanup — stale mid-extraction gate replaced (appended 2026-12-12; closes CP5 "Remaining work" item 2)
+
+- `mid-extraction-pocket-v-opens-progressively` -> **`mid-extraction-pocket-v-held-at-approved-depth`** (moved from `qa/b1_checks.py` to `qa/b1_c3.py`). The `pocketProfileProgress` test is gone.
+- Measures rendered frames: lowest visible cream-paper pixel around 14 columns at t=2.72, 2.82, 3.05, 3.55, 4.40, 5.50, 6.38, 6.80 (deepest contour-relative point within +/-10 px, so card print cannot shorten a column). Checks the contour against the approved Ref07 V (2 px), V depth at x=465 against shoulders 300/640 (approved 129.0 px, 2 px) and stability per column (2 px). Tolerances are the existing C7 ones.
+- Measured locally: depth 129.00–129.29 px, worst contour error 1.5 px, max drift 0.33 px.
+- Not a duplicate of `c7-v-contour-held-2.04-7.15`: that gate measures the pocket-occlusion edge (with/without `_drawPocket`); this one checks that paper is actually visible down to that edge, and also samples t=3.05.
+- New `mid-extraction-pocket-v-held-positive-control`: five faults injected into the real engine are each rejected for the intended reason (progressive opening, 4 px late drift, 5 % shallower V, 5 px uniform shift, no card paper). The new gate also rejects the pre-C7 engine `bec7ae5` (depth -6.4..96.4 px).
+- Local run of the CI pipeline steps: B1 89/89 PASS (was 88/88 before the change; no other gate's result changed), `qa/test_ci_publish.py` 8 passed, baseline runner `all_pass=true` with no page or console errors.
+- No change to `src/engine.js`, assets or references; no engine defect was found. CI result for this commit: `qa/b1-run-status.json`.

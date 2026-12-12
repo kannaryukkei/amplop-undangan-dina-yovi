@@ -512,28 +512,7 @@ def main():
         c7_retarget='expected occlusion onset = approved Ref07 V contour (full V held from t=2.04); the 35 % mid-extraction profile is superseded; tolerance tightened 5 -> 2 px',
         note='At t=6.38 the pocket edge is the held Ref07 V (owner Option A).')
 
-    # The card stays rectangular; verify the front-pocket occlusion creates a visibly growing V during extraction.
-    v_progress = {}
-    progress_samples = {}
-    for key in ('t3.05', 't4.40', 't6.38'):
-        bounds = {x: card_column_bounds(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
-        if all(bounds.values()):
-            depth = bounds[465][1] - (bounds[300][1] + bounds[640][1]) / 2
-            v_progress[key] = {'bounds': {str(x): bounds[x] for x in bounds}, 'center_v_depth_px': round(depth, 2)}
-        progress_samples[key] = scene_states[key].get('pocketProfileProgress')
-    depths = [v_progress[k]['center_v_depth_px'] for k in ('t3.05', 't4.40', 't6.38') if k in v_progress]
-    profile_progress = [progress_samples[k] for k in ('t3.05', 't4.40', 't6.38')]
-    visible_depths_ok = (len(depths) == 3 and depths[0] >= 25 and depths[1] >= 25 and depths[2] >= 40)
-    profile_progress_ok = (len(profile_progress) == 3 and all(v is not None for v in profile_progress)
-                           and profile_progress[0] < profile_progress[1]
-                           and profile_progress[1] <= profile_progress[2] + 1e-9
-                           and abs(profile_progress[1] - 1.0) <= 1e-9
-                           and abs(profile_progress[2] - 1.0) <= 1e-9)
-    progressive_v_ok = visible_depths_ok and profile_progress_ok
-    rec('mid-extraction-pocket-v-opens-progressively', progressive_v_ok,
-        samples=v_progress, pocket_profile_progress=progress_samples,
-        required_min_depth_px={'t3.05': 25, 't4.40': 25, 't6.38': 40},
-        note='Visible V depth is checked at each pose; monotonicity is checked on the actual profile blend parameter because card travel changes screen-space depth.')
+    # The mid-extraction V gate (held at the approved depth, measured from rendered paper) lives in qa/b1_c3.py: mid_extraction_v_gates.
 
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}

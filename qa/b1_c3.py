@@ -590,6 +590,96 @@ def c7_gates(ctx):
     rec('c7-no-browser-errors-in-c7-series', not errs, errors=errs[:5], frames=len(times))
 
 
+# ----------------------------------------------------------------------------------------------------------------------------------------
+# Mid-extraction V (replaces 'mid-extraction-pocket-v-opens-progressively', whose progression test read `pocketProfileProgress`, a variable that no
+# longer drives the pocket). Owner Option A holds the V constant, so this measures the VISIBLE cream paper in the final composited frame: its lower
+# contour, its V depth and their stability while the card travels. It complements c7-v-contour-held, which measures the pocket-occlusion edge
+# (with/without _drawPocket) and therefore does not show that paper is visible above that edge.
+# ----------------------------------------------------------------------------------------------------------------------------------------
+MID_V_TIMES = (2.72, 2.82, 3.05, 3.55, 4.40, 5.50, 6.38, 6.80)   # includes the old gate's 3.05 / 4.40 / 6.38
+MID_V_HALF_WIN = 10   # px: print on the card can only end the cream EARLY in a single column, so take the deepest contour-relative point in x-10..x+10
+MID_V_SHOULDERS = (300, 640); MID_V_APEX = 465   # the old gate's three columns
+MID_V_XS = tuple(sorted(set(C7_XS) | {*MID_V_SHOULDERS, MID_V_APEX}))
+# Tolerances are the existing C7_V_TOL / C7_V_HOLD_TOL (2 px). Measured on the approved engine: |error| <= 1.5 px, drift <= 0.33 px.
+
+# Fault injection into the real engine for the positive controls (instance overrides, removed after each render).
+MID_V_FAULT_JS = """async ([t, fault]) => {
+  if (!window.__e) {const c=document.createElement('canvas'); c.style.cssText='position:fixed;left:0;top:0;width:941px;height:1672px';document.body.appendChild(c);
+    window.__e=new window.DZEnvelopeEngine(c,{assetBase:'assets/'}); await window.__e.preload();}
+  const e=window.__e, draw=e._drawPocket;
+  const warp=(dy,sy)=>{e._drawPocket=function(g,tt){g.save();g.translate(0,850+dy);g.scale(1,sy);g.translate(0,-850);draw.call(this,g,tt);g.restore();};};
+  const u=Math.min(1,Math.max(0,(t-2.72)/(3.55-2.72)));
+  if(fault==='progressive-opening') warp(0,0.5+0.5*u);
+  if(fault==='drift-4px-late') warp(t>=4.4?4:0,1);
+  if(fault==='shallow-5pct') warp(0,0.95);
+  if(fault==='uniform-shift-5px') warp(5,1);
+  if(fault==='no-paper') e._drawCard=()=>{};
+  e.render(t); const url=e.canvas.toDataURL('image/png'); delete e._drawPocket; delete e._drawCard; return url;}"""
+
+
+def paper_bottom(img, x, y0=760, y1=1200):
+    """Last cream pixel in the column (card_column_bounds' threshold, without its run filter, which drops short paper slivers at the V edge)."""
+    col = img[y0:y1, x].astype(np.int16)
+    ys = np.flatnonzero((col[:, 0] > 150) & (col[:, 1] > 125) & (col[:, 2] > 90) & ((col[:, 1] - col[:, 2]) > 10))
+    return int(y0 + ys[-1]) if len(ys) else None
+
+
+def mid_v_measure(img):
+    """Visible-paper lower edge per column, as {x: (edge_y, error vs approved contour)} or None where no paper is visible."""
+    out = {}
+    for x in MID_V_XS:
+        errs = []
+        for c in range(x - MID_V_HALF_WIN, x + MID_V_HALF_WIN + 1):
+            y = paper_bottom(img, c)
+            if y is not None: errs.append(y - c7_v_at(c))
+        out[x] = (round(c7_v_at(x) + max(errs), 2), round(float(max(errs)), 2)) if errs else None
+    return out
+
+
+def mid_v_eval(measured):
+    """measured: {t: mid_v_measure(...)}. Problems are tagged missing / contour / depth / drift so each control can require the intended failure."""
+    approved = c7_v_at(MID_V_APEX) - sum(c7_v_at(x) for x in MID_V_SHOULDERS) / 2
+    problems = []; depths = {}; per_col = {}; worst = 0.0
+    for t, cols in measured.items():
+        for x, v in cols.items():
+            if v is None: problems.append(('missing', f't={t} x={x}: no visible paper')); continue
+            worst = max(worst, abs(v[1])); per_col.setdefault(x, []).append(v[0])
+            if abs(v[1]) > C7_V_TOL: problems.append(('contour', f't={t} x={x}: paper edge {v[0]} is {v[1]:+.2f} px from the approved V'))
+        if all(cols.get(x) for x in (*MID_V_SHOULDERS, MID_V_APEX)):
+            depths[t] = round(cols[MID_V_APEX][0] - sum(cols[x][0] for x in MID_V_SHOULDERS) / 2, 2)
+            if abs(depths[t] - approved) > C7_V_TOL: problems.append(('depth', f't={t}: V depth {depths[t]} vs approved {approved:.2f}'))
+        else: problems.append(('missing', f't={t}: V depth cannot be measured'))
+    drift = {x: round(max(v) - min(v), 2) for x, v in per_col.items()}
+    for x, d in drift.items():
+        if d > C7_V_HOLD_TOL: problems.append(('drift', f'x={x}: paper edge moves {d} px during extraction'))
+    return dict(ok=not problems, kinds=sorted({k for k, _ in problems}), problems=[m for _, m in problems][:12], approved_depth_px=round(approved, 2),
+                depth_px_by_t={str(t): d for t, d in depths.items()}, worst_abs_err_px=round(worst, 2), max_drift_px=max(drift.values(), default=None))
+
+
+def mid_extraction_v_gates(ctx):
+    rec = ctx['rec']
+    faults = {None: (), 'progressive-opening': ('depth', 'drift'), 'drift-4px-late': ('drift',), 'shallow-5pct': ('depth',),
+              'uniform-shift-5px': ('contour',), 'no-paper': ('missing',)}   # fault -> failure kinds it must raise
+    srv, base = ctx['serve'](); results = {}; errs = []
+    with ctx['sync_playwright']() as pw:
+        b = ctx['launch'](pw); p = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+        p.goto(base + '/index.html'); p.wait_for_function("!!window.DZEnvelopeEngine", timeout=20000)
+        for fault in faults:
+            results[fault] = mid_v_eval({t: mid_v_measure(_png(p.evaluate(MID_V_FAULT_JS, [t, fault]))) for t in MID_V_TIMES})
+        b.close()
+    srv.shutdown()
+    ev = results.pop(None); kinds = ev.pop('kinds'); ok = ev.pop('ok')
+    rec('mid-extraction-pocket-v-held-at-approved-depth', ok and not errs, times=list(MID_V_TIMES), columns=list(MID_V_XS), window_half_px=MID_V_HALF_WIN,
+        tolerance_px=C7_V_TOL, hold_tolerance_px=C7_V_HOLD_TOL, **ev, failure_kinds=kinds, browser_errors=errs[:5],
+        replaces='mid-extraction-pocket-v-opens-progressively',
+        note='visible cream-paper lower contour and V depth in rendered frames vs the approved Ref07 contour; the V is held constant (owner Option A). The former floors (25/25/40 px) are implied by the depth check.')
+    controls = {f: dict(rejected=not r['ok'], failure_kinds=r['kinds'], required_kinds=list(faults[f]), worst_abs_err_px=r['worst_abs_err_px'],
+                        max_drift_px=r['max_drift_px']) for f, r in results.items()}
+    rec('mid-extraction-pocket-v-held-positive-control', all(c['rejected'] and set(c['required_kinds']) <= set(c['failure_kinds']) for c in controls.values()),
+        controls=controls, note='faults injected into the real engine and measured by the same code; each must be rejected for the intended reason')
+
+
 def run(ctx):
     rec = ctx['rec']; fr = ctx['fr']; K = ctx['K']; ccb = ctx['card_column_bounds']
     hairline_gates(rec, ccb, K['04'], fr['t2.40'], fr)
@@ -602,3 +692,4 @@ def run(ctx):
     monotonic_reveal_gate(ctx)
     unrelated_region_gates(rec, fr, ctx['baseline_dir'])
     c7_gates(ctx)
+    mid_extraction_v_gates(ctx)
