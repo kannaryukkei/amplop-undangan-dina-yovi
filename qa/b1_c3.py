@@ -13,7 +13,9 @@ For Ref06/Ref07 and the engine at t=6.38/7.15 the seed lies outside the mask, so
 the selection mode is recorded in every result. Only reference-supported row spans are gated (Ref07: card hides the lower flap).
 
 v2 (run 48907867648 review): hairline band = longest contiguous bright run per column (an isolated 1-px grey-rim row above the hairline split the
-first-run measurement at x=240); unrelated-region zones are now rectangles measured from the C2/C1 change bboxes."""
+first-run measurement at x=240); unrelated-region zones are now rectangles measured from the C2/C1 change bboxes.
+v3 (TASK1K_HANDOVER section 19): per-row flap edges are refined by a mask-independent luma step (the reference colour mask leaked into dark
+foliage); t2.40 unrelated-region zone replaced by a measured main zone + two named, capped, sub-visible residuals; positive controls added."""
 import base64, io
 from pathlib import Path
 import numpy as np
@@ -71,10 +73,32 @@ def extents(comp, y):
     return (int(s[k] + X0), int(e[k] - 1 + X0)) if dist[k] <= 25 and e[k] - s[k] >= MIN_W else None
 
 
+EDGE_WIN = 34          # px, search window for the luma step around the mask edge
+EDGE_MIN_W = 70        # px, rows narrower than this keep the mask edge (the two windows would overlap)
+
+
+def _luma(img):
+    return img[..., :3].astype(np.float32) @ np.array([.299, .587, .114], np.float32)
+
+
+def refine_edge(lum_row, l, r):
+    """Mask-independent edge position. The colour mask in `component` accepts dark, reddish blurred background pixels
+    (dark foliage right of the flap in Ref06/Ref07) and the rim-lit pixels, so its per-row extents can leak outward by
+    5-15 px in the REFERENCES while the engine flap (sharp, no rim light) does not. The true boundary is the steepest
+    dark(flap)->light(rim/background) luma step next to the mask edge; it is applied identically to reference and engine."""
+    row = np.convolve(lum_row, np.ones(3, np.float32) / 3, 'same')
+    xs = np.arange(max(1, r - EDGE_WIN), min(len(row) - 2, r + 2))
+    r2 = int(xs[np.argmax(row[xs + 1] - row[xs])])
+    xs = np.arange(max(1, l - 2), min(len(row) - 2, l + EDGE_WIN))
+    l2 = int(xs[np.argmax(row[xs] - row[xs + 1])]) + 1
+    return l2, r2
+
+
 def flap_contour(img):
     comp, info = component(img)
-    out = {'info': info, 'crest': None, 'apex40': None, 'rows': {}}
+    out = {'info': info, 'crest': None, 'apex40': None, 'rows': {}, 'rows_mask': {}}
     if comp is None: return out
+    lum = _luma(img)
     for y in range(Y_MIN, Y_MAX + 1):
         e = extents(comp, y)
         if e: out['crest'] = [y, e[1] - e[0] + 1]; break
@@ -83,8 +107,26 @@ def flap_contour(img):
         if e and e[1] - e[0] + 1 >= 40: out['apex40'] = [y, e[1] - e[0] + 1]; break
     for y in range(430, Y_MAX + 1, ROW_STEP):
         e = extents(comp, y)
-        if e: out['rows'][y] = e
+        if e:
+            out['rows_mask'][y] = e
+            out['rows'][y] = refine_edge(lum[y], e[0], e[1]) if e[1] - e[0] >= EDGE_MIN_W else e
     return out
+
+
+def contour_stats(ref, eng, y_lo, y_hi):
+    ys = [y for y in sorted(ref['rows']) if y_lo <= y <= y_hi and y in eng['rows']]
+    dl = [eng['rows'][y][0] - ref['rows'][y][0] for y in ys]
+    dr = [eng['rows'][y][1] - ref['rows'][y][1] for y in ys]
+    allabs = [abs(v) for v in dl + dr]
+    ml = [eng['rows_mask'][y][0] - ref['rows_mask'][y][0] for y in ys]
+    mr = [eng['rows_mask'][y][1] - ref['rows_mask'][y][1] for y in ys]
+    return dict(ys=ys, dl=dl, dr=dr, allabs=allabs, mask_dl=ml, mask_dr=mr)
+
+
+def contour_ok(st, crest_err, apex_err, min_rows):
+    a = st['allabs']
+    return bool(a) and (len(st['ys']) >= min_rows and abs(crest_err) <= CREST_TOL and abs(apex_err) <= CREST_TOL
+                        and max(a) <= EDGE_MAX_TOL and float(np.mean(a)) <= EDGE_MEAN_TOL)
 
 
 def contour_gate(rec, name, ref_img, eng_img, y_lo, y_hi, min_rows, ref_label, eng_label):
@@ -92,21 +134,35 @@ def contour_gate(rec, name, ref_img, eng_img, y_lo, y_hi, min_rows, ref_label, e
     if not (ref['crest'] and eng['crest'] and ref['apex40'] and eng['apex40']):
         rec(name, False, reason='contour not found', ref_info=ref['info'], engine_info=eng['info'],
             ref_crest=ref['crest'], engine_crest=eng['crest']); return
-    ys = [y for y in sorted(ref['rows']) if y_lo <= y <= y_hi and y in eng['rows']]
-    dl = [eng['rows'][y][0] - ref['rows'][y][0] for y in ys]
-    dr = [eng['rows'][y][1] - ref['rows'][y][1] for y in ys]
-    allabs = [abs(v) for v in dl + dr]
+    st = contour_stats(ref, eng, y_lo, y_hi); dl, dr, allabs = st['dl'], st['dr'], st['allabs']
     crest_err = eng['crest'][0] - ref['crest'][0]; apex_err = eng['apex40'][0] - ref['apex40'][0]
-    ok = bool(allabs) and (len(ys) >= min_rows and abs(crest_err) <= CREST_TOL and abs(apex_err) <= CREST_TOL
-                           and max(allabs) <= EDGE_MAX_TOL and float(np.mean(allabs)) <= EDGE_MEAN_TOL)
-    rec(name, bool(ok), reference=ref_label, engine=eng_label, rows_compared=len(ys), min_rows=min_rows, row_span=[y_lo, y_hi],
+    ok = contour_ok(st, crest_err, apex_err, min_rows)
+    mask_abs = [abs(v) for v in st['mask_dl'] + st['mask_dr']]
+    rec(name, bool(ok), reference=ref_label, engine=eng_label, rows_compared=len(st['ys']), min_rows=min_rows, row_span=[y_lo, y_hi],
         crest_row={'ref': ref['crest'], 'engine': eng['crest'], 'error_px': crest_err},
         apex40_row={'ref': ref['apex40'], 'engine': eng['apex40'], 'error_px': apex_err},
         left_edge_error_px=dl, right_edge_error_px=dr,
         max_abs_edge_error_px=max(allabs, default=None), mean_abs_edge_error_px=round(float(np.mean(allabs)), 2) if allabs else None,
         mean_signed_left_px=round(float(np.mean(dl)), 2) if dl else None, mean_signed_right_px=round(float(np.mean(dr)), 2) if dr else None,
+        edge_method='luma-step refinement of the mask edge (refine_edge); identical for reference and engine',
+        unrefined_mask_edge_error_px={'left': st['mask_dl'], 'right': st['mask_dr'], 'max_abs': max(mask_abs, default=None)},
         tolerances={'crest_px': CREST_TOL, 'edge_max_px': EDGE_MAX_TOL, 'edge_mean_px': EDGE_MEAN_TOL},
         selection_mode={'ref': ref['info']['selection_mode'], 'engine': eng['info']['selection_mode']})
+
+
+def contour_positive_control(rec, name, ref_img, eng_img, y_lo, y_hi, min_rows, shift_px=14):
+    """The refined gate must still reject a REAL edge error: shift the right half of the engine flap by `shift_px` to the right."""
+    ref = flap_contour(ref_img)
+    ctrl = eng_img.copy(); x0 = SEED[0]
+    ctrl[Y_MIN - 20:Y_MAX + 9, x0 + shift_px:] = eng_img[Y_MIN - 20:Y_MAX + 9, x0:-shift_px]
+    eng = flap_contour(ctrl)
+    st = contour_stats(ref, eng, y_lo, y_hi)
+    crest_err = eng['crest'][0] - ref['crest'][0] if eng['crest'] and ref['crest'] else 0
+    apex_err = eng['apex40'][0] - ref['apex40'][0] if eng['apex40'] and ref['apex40'] else 0
+    would_pass = contour_ok(st, crest_err, apex_err, min_rows)
+    rec(name, not would_pass, shift_px=shift_px, control_gate_result='PASS' if would_pass else 'FAIL (expected)',
+        max_abs_edge_error_px=max(st['allabs'], default=None), mean_abs_edge_error_px=round(float(np.mean(st['allabs'])), 2) if st['allabs'] else None,
+        right_edge_error_px=st['dr'], note='positive control: the contour gate must FAIL when the engine right edge is displaced')
 
 
 def luma(a):
@@ -189,34 +245,70 @@ def monotonic_reveal_gate(ctx):
         tolerances={'top_px': REVEAL_TOP_TOL, 'count_px': REVEAL_COUNT_TOL, 'v_spread_px': V_SPREAD_TOL})
 
 
+# Zones are measured, not guessed (local bisect + layer-stub attribution, TASK1K_HANDOVER section 19).
+# main = rectangle holding the INTENTIONAL change (flap C2 and/or card+pocket C1). Anything outside it must be pixel-identical to the approved
+# baseline, except the named residual rectangles, which are capped in per-pixel level and in pixel count.
+ZONE_MAIN = {'t6.38': (440, 820, 60, 880), 't7.15': (440, 820, 60, 880), 't7.20': (440, 820, 60, 880),
+             't2.40': (440, 895, 60, 880)}   # measured change bbox at t2.40 inside this zone: x67-873, y442-889
+RESIDUALS = {'t2.40': [
+    # C1 pocket-line change alters anti-aliasing of the pocket's right silhouette; 75 px measured, max 6/255; layer = _drawPocket
+    {'name': 'pocket-right-edge-antialias', 'rect': (905, 985, 850, 866), 'max_level': 6, 'max_px': 100},
+    # C1 lowered the card (offset 237->284); card+shadow now reach ENV_BOTTOM-1 (=1416), the last clipped row, and show through the
+    # ~99.6 % opaque pocket edge; 20 px measured, max 1/255; layer = _drawCard
+    {'name': 'card-under-envelope-clip-last-row', 'rect': (1414, 1418, 525, 575), 'max_level': 1, 'max_px': 30}]}
+
+
+def zone_eval(cur, base, key):
+    y0, y1, x0, x1 = ZONE_MAIN[key]
+    diff = np.abs(cur.astype(np.int16) - base.astype(np.int16)).max(axis=2)
+    changed = diff > 0
+    zone = np.zeros_like(changed); zone[y0:y1, x0:x1] = True
+    leftover = changed & ~zone
+    res_info = []
+    for r in RESIDUALS.get(key, []):
+        ry0, ry1, rx0, rx1 = r['rect']
+        box = np.zeros_like(changed); box[ry0:ry1, rx0:rx1] = True
+        inbox = leftover & box
+        too_big = inbox & (diff > r['max_level'])
+        n = int(inbox.sum())
+        res_info.append({'name': r['name'], 'rect_xyxy': [rx0, ry0, rx1, ry1], 'changed_px': n, 'max_px': r['max_px'],
+                         'max_level_seen': int(diff[inbox].max()) if n else 0, 'max_level_allowed': r['max_level'],
+                         'px_over_level': int(too_big.sum()), 'ok': bool(n <= r['max_px'] and not too_big.any())})
+        leftover = leftover & ~box
+    ys, xs = np.where(changed)
+    oys, oxs = np.where(leftover)
+    ok = int(leftover.sum()) == 0 and all(i['ok'] for i in res_info)
+    return dict(ok=bool(ok), allowed_zone_xyxy=[x0, y0, x1, y1], changed_px_total=int(changed.sum()),
+                changed_px_in_zone=int((changed & zone).sum()), changed_px_unexplained_outside=int(leftover.sum()),
+                changed_bbox_xyxy=[int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if len(xs) else None,
+                unexplained_bbox_xyxy=[int(oxs.min()), int(oys.min()), int(oxs.max()) + 1, int(oys.max()) + 1] if len(oxs) else None,
+                residuals=res_info)
+
+
 def unrelated_region_gates(rec, fr, baseline_dir):
-    """Approved baseline (run 48828300009-1) vs the current engine OUTSIDE the corrected zone (rectangle y0..y1 x x0..x1).
-    Zones come from run 48907867648: the C2 flap change at t6.38/7.15/7.20 is confined to bbox x80-852, y452-812 (zone = that bbox + margin);
-    at t2.40 the C1 card/pocket + C2 flap change spans y442-1417 (20 px at y1416-1417 x533-568 beside the landed seal; cause not yet
-    visually confirmed, so the zone ends at 1418 and everything below must stay identical)."""
-    plan = {'t6.38': (440, 820, 60, 880), 't7.15': (440, 820, 60, 880), 't7.20': (440, 820, 60, 880), 't2.40': (380, 1418, 0, W)}
-    frames = {}; ok = True
-    for key, (y0, y1, x0, x1) in plan.items():
+    """Approved baseline (run 48828300009-1) vs the current engine. Outside the measured intentional zone everything must stay
+    pixel-identical, apart from the two named sub-visible residuals at t=2.40 (see ZONE_MAIN / RESIDUALS)."""
+    frames = {}; ok = True; base2_40 = None
+    for key in ZONE_MAIN:
         path = Path(baseline_dir) / f'engine_{key}.png'
         if not path.exists():
             frames[key] = {'ok': False, 'reason': 'approved baseline frame missing'}; ok = False; continue
         base = np.asarray(Image.open(path).convert('RGB'))
-        changed = np.any(fr[key] != base, axis=2)
-        zone = np.zeros_like(changed); zone[y0:y1, x0:x1] = True
-        outside = changed & ~zone
-        inside = int((changed & zone).sum()); out_n = int(outside.sum())
-        ys, xs = np.where(changed)
-        bbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if len(xs) else None
-        oys, oxs = np.where(outside)
-        obbox = [int(oxs.min()), int(oys.min()), int(oxs.max()) + 1, int(oys.max()) + 1] if len(oxs) else None
-        intentional_ok = True if key == 't2.40' else inside >= 1000   # t6.38/7.15/7.20: the C2 flap change must actually be present
-        good = out_n == 0 and intentional_ok
-        frames[key] = {'ok': bool(good), 'allowed_zone_xyxy': [x0, y0, x1, y1], 'changed_px_total': int(changed.sum()),
-                       'changed_px_in_zone': inside, 'changed_px_outside_zone': out_n,
-                       'changed_bbox_xyxy': bbox, 'outside_bbox_xyxy': obbox}
-        ok = ok and good
+        if key == 't2.40': base2_40 = base
+        info = zone_eval(fr[key], base, key)
+        if key != 't2.40':   # the intentional C2 flap change must actually be present
+            info['ok'] = bool(info['ok'] and info['changed_px_in_zone'] >= 1000)
+        frames[key] = info; ok = ok and info['ok']
     rec('unrelated-regions-unchanged-vs-approved-baseline', ok, baseline_run='48828300009-1', frames=frames,
-        note='replaces whole-frame identity after the intentional C2 flap / C1 card+pocket changes; everything outside the corrected zone must stay pixel-identical')
+        note='outside the measured intentional zone every pixel must equal the approved baseline; only two named, capped, sub-visible residuals are tolerated at t2.40')
+    if base2_40 is not None:   # positive controls: the tightened gate must catch stray changes the old broad zone (y380-1418, all x) hid
+        stray = fr['t2.40'].copy(); stray[1100, 300] = np.clip(stray[1100, 300].astype(np.int16) + 4, 0, 255).astype(np.uint8)
+        loud = fr['t2.40'].copy(); loud[1416, 540] = np.clip(loud[1416, 540].astype(np.int16) + 20, 0, 255).astype(np.uint8)
+        c1 = zone_eval(stray, base2_40, 't2.40'); c2 = zone_eval(loud, base2_40, 't2.40')
+        rec('unrelated-regions-gate-positive-control', (not c1['ok']) and (not c2['ok']),
+            stray_pixel_y1100_x300_plus4_detected=not c1['ok'], stray_unexplained_px=c1['changed_px_unexplained_outside'],
+            residual_rect_pixel_plus20_detected=not c2['ok'],
+            note='both perturbed frames must FAIL the gate; the old zone y380-1418 x0-941 would have accepted both')
 
 
 def run(ctx):
@@ -227,5 +319,6 @@ def run(ctx):
     contour_gate(rec, 'flap-contour-matches-ref05', K['05'], fr['t2.72'], 478, 650, 28, 'ref05', 'engine t=2.72')
     contour_gate(rec, 'flap-contour-matches-ref06', K['06'], fr['t6.38'], 478, 650, 28, 'ref06', 'engine t=6.38')
     contour_gate(rec, 'flap-contour-matches-ref07-visible-rows', K['07'], fr['t7.15'], 478, 556, 12, 'ref07', 'engine t=7.15')
+    contour_positive_control(rec, 'flap-contour-gate-positive-control-ref07', K['07'], fr['t7.15'], 478, 556, 12)
     monotonic_reveal_gate(ctx)
     unrelated_region_gates(rec, fr, ctx['baseline_dir'])
