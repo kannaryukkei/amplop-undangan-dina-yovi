@@ -119,14 +119,19 @@ Last full-green gate state: run 48873458408. After C1/C1 v2 exactly 2 gates are 
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-## 9. Exact next action
+## 9. Exact next action (Ref06/Ref07 diagnostic extension in progress)
 
-1. Do NOT touch the detector, C1 or the F2 hairline again.
-2. FIRST, measure the flap silhouette in Ref06 (t=6.38) and Ref07 (t=7.15) with `probes/task1k_contour.py` (read-only: add them to the pairs in `probes/task1k_f2.py`; the helper's window and seed were validated only for Ref04/05 and the engine, so inspect the overlays before trusting rows). Reason: the open flap in Ref04/Ref05 is about 40 px higher and about 45 px wider per side than the engine's. If the flap in Ref06/Ref07 is visible and matches the ENGINE (not Ref04/05), a correction local to 2.40-2.70 with w(t)=0 at t>=t5 would make the flap pop or morph back. If the flap is not visible in Ref06/Ref07, the correction can be applied to the whole open pose. Decide this before writing code and record it here.
-3. Then C2: correct the open-flap silhouette (tip height, tip bluntness, half-width) using `_drawFlap` or an open-pose-only term, keeping `_flapPoint` for t<=1.90 (`_sealPose`) and the Ref08 cache unchanged. Acceptance (measured by the F2 detector at engine t=2.70 vs Ref05 and t=2.40/2.44 vs Ref04, rows 478-650): crest_dy and apex40_dy within about 3 px, left/right edge offset within about 3 px, and pixel-identical t=6.38/7.15/7.20 unless step 2 proves otherwise. Inspect the `f2c_*` overlays after every iteration.
-4. TOOLING WARNING: with the connector alone, each `src/engine.js` iteration means re-sending the whole 30,235-byte file and one CI round (about 2 min). A session that can `git clone` and render locally (Playwright) is strongly preferred for C2. If only the connector is available, plan for very few iterations and do the Node pre-flight of the pure functions first.
-5. After C2: C3 (retarget the Ref05 gate with documented reason, add the Ref04 hairline gate and a monotonic-reveal gate, never reduce thresholds), then C4/C5.
-6. At each checkpoint: update this handover, commit one file at a time, verify the remote HEAD and CI. Do not repeat C0, P1, F1, F2, C1 v2 or the detector repair.
+1. Do NOT touch C1 or the engine yet. The validated F2 contour detector is trusted only for Ref04/05 and engine frames around t=2.40-3.00.
+2. A read-only extension has been committed in `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py` only). It adds contour comparisons for Ref06 at t=6.38 and Ref07 at t=7.15, exports own-contour and green-reference/red-engine overlays, and reports `seed_in_mask`, component count, area, crest and apex40 for each frame.
+3. Probe run `48903131165` is currently IN PROGRESS, sourced from `0f92de7`. First verify the final run result and read its evidence under `qa/evidence/task1k-probe/48903131165-1/`. Do not infer detector validity from numeric metrics alone:
+   - Check `ref06_ref07_detector_diagnostics`. If `seed_in_mask` is false, the helper used its fallback component and the metrics are exploratory only.
+   - Inspect `f2c_ref06_own_contour.jpg`, `f2c_engine_t6.38_own_contour.jpg`, `f2c_ref06_green_vs_e6.38_red.jpg`, and corresponding Ref07 panels. Confirm the overlay traces the actual flap silhouette, not the card, curtain, column, or another burgundy object.
+   - If the flap is not visible in a reference, explicitly record “not visible / not measurable”; do not treat the detector's fallback result as proof.
+4. Decide from the validated Ref06/07 evidence whether the flap correction may apply to the whole open pose or must be time-local to t=2.40-2.70 and return to the current shape by t>=5. Record that decision here BEFORE changing engine geometry.
+5. Only then C2: correct open-flap silhouette (tip height, tip bluntness, half-width) via `_drawFlap` or an open-pose-only term. Preserve `_flapPoint` for t<=1.90 (`_sealPose`), closed pose, seal anchor, `FLAP_DEPTH`, Ref08 cache, and pixel-identical Ref06/07/08 unless step 4 establishes that those reference frames require a different pose.
+6. Prefer a session with `git clone` and local Playwright rendering for C2. With connector-only tooling, each engine edit requires a full 30 KB replacement and a CI round; do Node preflight first and minimize iterations.
+7. After C2: C3 (retarget Ref05 gate with documented reason, add Ref04 hairline and monotonic-reveal gates without reducing thresholds), then C4/C5.
+8. At every checkpoint update this handover, commit/push one file at a time, verify remote HEAD and CI. If quota is low, persist diff and handover first. Do not repeat C0, P1, F1, F2, C1 v2 or the detector repair.
 
 ## 10. Resume instruction
 
