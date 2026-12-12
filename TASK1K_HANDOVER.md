@@ -6,7 +6,7 @@ Production repo `kannaryukkei/undangan-dina-yovi`: STRICTLY OFF-LIMITS.
 
 GitHub is the source of truth. Chat history and session memory are not.
 
-**STATUS BANNER (2026-12-12, after F2 contour repair): the flap-contour detector is now VALID (section 14). C1 v2 is done. Do NOT repair the detector again and do NOT repeat C1. The single next task is C2 (section 9). Read section 14 first.**
+**STATUS BANNER (2026-12-12, after Ref06/Ref07 contour check): C1 v2 is done; F2 contour detector is visually validated for Ref04/05 and its fallback selection was visually confirmed on Ref06/07 (details and caveat in section 16). Do NOT repeat C1 or the detector repair. The next task is C2. Read sections 14 and 16, then follow section 9.**
 
 ## 0. Verified repository state
 
@@ -26,6 +26,8 @@ GitHub is the source of truth. Chat history and session memory are not.
 | F2 repair commits (all `probes/` only) | `a0135285468ee9a29e5ac603f755472a8f5124dc` (new `probes/task1k_contour.py`, `[skip ci]`), `2bc53096b4920520ffbfaa8bd4bbacd67b13cc29` (`probes/task1k_f2.py` v2), `b8fe7e232910e9a19abafac8839afa9edb1d280e` (helper v3), `1ec6a2c4f69818b204123a887dca7a66ac0c91a9` (helper v4, FINAL) | VERIFIED via the connector responses |
 | F2 repair probe runs | `48901221989` (v2, leaky), `48901559789` (v3, curtain leak), `48901852129` (v4, VALID). Evidence under `qa/evidence/task1k-probe/<run>-1/` | VERIFIED: all `status ok`, `page_errors: []` |
 | `src/engine.js` | still blob `1e6b142dea77521b0134f865b4b01695565b380e` (30,235 bytes at the last listing). Not touched in the F2 repair session | VERIFIED |
+| Latest verified branch HEAD | `6a9b9a3b1b9a720bd829eda6586aed10472a6272` (handover update after Ref06/07 probe) | VERIFIED by comparing against `b1/scene-static-reconstruction`; identical at this checkpoint |
+| Latest probe evidence | run `48903131165`, evidence commit `02a07c686a2c5b213220c9107b8c207f620ce6af` | SUCCESS; Ref06/07 overlays and metrics documented in section 16 |
 | Branch HEAD | moves with bot evidence commits (one per probe run). ALWAYS re-read the tip before pushing | do not trust a SHA written here |
 
 ## 1. Environment capabilities (verified by running them)
