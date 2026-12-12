@@ -1,0 +1,101 @@
+name: B2 CP1B2B Runtime Pocket Geometry
+
+on:
+  push:
+    branches:
+      - "b2/card-envelope-geometry"
+    paths:
+      - "forensics/b2/envelope/runtime_geometry/measure_runtime_pocket.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b2-cp1b2b-runtime-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/b2/card-envelope-geometry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      OUT_DIR: forensics/b2/envelope/runtime_geometry/output
+
+    steps:
+      - name: Checkout B2 branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install measurement dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright pillow numpy
+          python -m playwright install --with-deps chromium
+
+      - name: Run read-only runtime geometry probe
+        id: probe
+        shell: bash
+        run: |
+          set +e
+          python forensics/b2/envelope/runtime_geometry/measure_runtime_pocket.py \
+            --repo-root . \
+            --output-dir "$OUT_DIR" 2>&1 | tee "$RUNNER_TEMP/probe.log"
+          code=${PIPESTATUS[0]}
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          mkdir -p "$OUT_DIR"
+          cp "$RUNNER_TEMP/probe.log" "$OUT_DIR/probe_run.log"
+          printf '{"exit_code": %s, "run_id": "%s", "source_sha": "%s"}\n' "$code" "$GITHUB_RUN_ID" "$GITHUB_SHA" > "$OUT_DIR/RUN_STATUS.json"
+          exit 0
+
+      - name: Upload diagnostic outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b2-cp1b2b-runtime-${{ github.run_id }}
+          path: ${{ env.OUT_DIR }}/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit generated outputs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ steps.probe.outputs.exit_code }}" != "0" ]; then
+            # failed run: keep log/status/JSON only, no partial PNG diagnostics
+            rm -rf "$OUT_DIR/diagnostics"
+          fi
+          git add -A "$OUT_DIR"
+          if git diff --cached --quiet; then
+            echo "No generated output changes."
+          else
+            git commit -m "forensics(b2): CP1B2B runtime pocket probe outputs (exit ${{ steps.probe.outputs.exit_code }})"
+            pushed=0
+            for i in 1 2 3; do
+              if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                pushed=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$pushed" -ne 1 ]; then
+              echo "Failed to push generated runtime evidence after 3 attempts."
+              exit 1
+            fi
+          fi
+
+      - name: Fail job if the probe failed
+        if: steps.probe.outputs.exit_code != '0'
+        run: |
+          echo "Probe exit code: ${{ steps.probe.outputs.exit_code }}"
+          exit 1
