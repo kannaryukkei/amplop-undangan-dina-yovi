@@ -507,10 +507,10 @@ def main():
             v_progress[key] = {'bounds': {str(x): bounds[x] for x in bounds}, 'center_v_depth_px': round(depth, 2)}
     depths = [v_progress[k]['center_v_depth_px'] for k in ('t3.05', 't4.40', 't6.38') if k in v_progress]
     progressive_v_ok = (len(depths) == 3 and depths[0] <= depths[1] + 3 and depths[1] <= depths[2] + 3
-                        and depths[1] >= 25 and depths[2] >= 40)
+                        and depths[0] >= 25 and depths[1] >= 25 and depths[2] >= 40)
     rec('mid-extraction-pocket-v-opens-progressively', progressive_v_ok,
-        samples=v_progress, required_min_depth_px={'t4.40': 25, 't6.38': 40},
-        note='Measured cream-card lower edge: center must descend farther than the left/right sides as the pocket V opens.')
+        samples=v_progress, required_min_depth_px={'t3.05': 25, 't4.40': 25, 't6.38': 40},
+        note='The pocket V must already be visibly open shortly after Ref05, then remain monotonic through Ref06.')
 
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
