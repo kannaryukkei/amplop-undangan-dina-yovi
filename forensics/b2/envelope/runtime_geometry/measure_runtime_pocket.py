@@ -646,8 +646,11 @@ def run_controls(pr: Probe, ts=(4.40, 7.15)):
         cs = measure_card(pr, t, shift=5.0)
         ok2 = np.isfinite(cb["bottom"]) & np.isfinite(cs["bottom"])
         delta = (cs["bottom"] - cb["bottom"])[ok2]
-        rec("card_shift_5px_edge_follows", t, delta.size > 300 and abs(np.median(delta) - 5.0) < 0.3 and np.percentile(np.abs(delta - 5.0), 95) < 0.6,
-            columns=int(delta.size), median_delta=np.median(delta) if delta.size else None)
+        card_shift_p95 = float(np.percentile(np.abs(delta - 5.0), 95)) if delta.size else None
+        card_shift_max = float(np.max(np.abs(delta - 5.0))) if delta.size else None
+        rec("card_shift_5px_edge_follows", t, delta.size > 300 and abs(np.median(delta) - 5.0) < 0.3 and card_shift_p95 is not None and card_shift_p95 < 0.6,
+            columns=int(delta.size), median_delta=np.median(delta) if delta.size else None,
+            p95_abs_error=card_shift_p95, max_abs_error=card_shift_max)
         co = measure_card(pr, t, off=True)
         rec("card_missing_boundary_not_detected", t, int(np.isfinite(co["bottom"]).sum()) == 0 and float(co["O"][700:1300].max()) < 0.05,
             detected_columns=int(np.isfinite(co["bottom"]).sum()), max_opacity_rows700_1300=float(co["O"][700:1300].max()))
