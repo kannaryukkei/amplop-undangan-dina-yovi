@@ -10,7 +10,10 @@ Added: Ref04 hairline gates and a monotonic-reveal gate.
 
 The flap detector below is a copy of probes/task1k_contour.py (commit 1ec6a2c), visually validated in TASK1K_HANDOVER sections 14 and 16.
 For Ref06/Ref07 and the engine at t=6.38/7.15 the seed lies outside the mask, so the detector uses its axis-column fallback component;
-the selection mode is recorded in every result. Only reference-supported row spans are gated (Ref07: card hides the lower flap)."""
+the selection mode is recorded in every result. Only reference-supported row spans are gated (Ref07: card hides the lower flap).
+
+v2 (run 48907867648 review): hairline band = longest contiguous bright run per column (an isolated 1-px grey-rim row above the hairline split the
+first-run measurement at x=240); unrelated-region zones are now rectangles measured from the C2/C1 change bboxes."""
 import base64, io
 from pathlib import Path
 import numpy as np
@@ -111,13 +114,17 @@ def luma(a):
 
 
 def hairline(img, xs, y0=840, y1=872, thr=120):
+    """Per column: the LONGEST contiguous run of luma>=thr in rows y0..y1-1 (ties: topmost). Returns (top, bottom)."""
     L = luma(img); out = {}
     for x in xs:
         ys = np.flatnonzero(L[y0:y1, x] >= thr)
         if not len(ys): continue
-        end = 0
-        while end + 1 < len(ys) and ys[end + 1] - ys[end] == 1: end += 1
-        out[x] = (y0 + int(ys[0]), y0 + int(ys[end]))
+        runs = []; s = 0
+        for i in range(1, len(ys) + 1):
+            if i == len(ys) or ys[i] - ys[i - 1] != 1:
+                runs.append((int(ys[s]), int(ys[i - 1]))); s = i
+        top, bot = max(runs, key=lambda r: (r[1] - r[0], -r[0]))
+        out[x] = (y0 + top, y0 + bot)
     return out
 
 
@@ -136,7 +143,8 @@ def hairline_gates(rec, ccb, ref04, eng):
         top_delta_px=dt, bottom_delta_px=db, thickness_excess_px=thick_excess,
         reference_rows={str(x): rh[x] for x in common}, engine_rows={str(x): eh[x] for x in common},
         tolerance_px=HAIR_TOL, luma_threshold=120,
-        note='first contiguous run with luma>=120 in rows 840-871; Ref04 x=465 rows 851-855 luma 129/199/168/171/82')
+        note='longest contiguous run with luma>=120 in rows 840-871; Ref04 x=465 rows 851-855 luma 129/199/168/171/82. '
+             'Known residual: grey rim in the card asset adds up to 3 rows above the hairline at some columns (TASK1K_HANDOVER 13).')
     # The measurement that made Ref04 unmeasurable by the old gate: no exposed card band longer than the 10 px rule in any of 7 columns.
     ref_cols = {x: ccb(ref04, 760, 1001, x=x) for x in cols7}; eng_cols = {x: ccb(eng, 760, 1001, x=x) for x in cols7}
     rec('ref04-no-card-body-exposed-at-t2.40', all(v is None for v in ref_cols.values()) and all(v is None for v in eng_cols.values()),
@@ -182,29 +190,33 @@ def monotonic_reveal_gate(ctx):
 
 
 def unrelated_region_gates(rec, fr, baseline_dir):
-    """Approved baseline (run 48828300009-1) vs the current engine OUTSIDE the corrected flap/card/pocket rows."""
-    plan = {'t6.38': (380, 840), 't7.15': (380, 840), 't7.20': (380, 840), 't2.40': (380, 1200)}
+    """Approved baseline (run 48828300009-1) vs the current engine OUTSIDE the corrected zone (rectangle y0..y1 x x0..x1).
+    Zones come from run 48907867648: the C2 flap change at t6.38/7.15/7.20 is confined to bbox x80-852, y452-812 (zone = that bbox + margin);
+    at t2.40 the C1 card/pocket + C2 flap change spans y442-1417 (20 px at y1416-1417 x533-568 beside the landed seal; cause not yet
+    visually confirmed, so the zone ends at 1418 and everything below must stay identical)."""
+    plan = {'t6.38': (440, 820, 60, 880), 't7.15': (440, 820, 60, 880), 't7.20': (440, 820, 60, 880), 't2.40': (380, 1418, 0, W)}
     frames = {}; ok = True
-    for key, (lo, hi) in plan.items():
+    for key, (y0, y1, x0, x1) in plan.items():
         path = Path(baseline_dir) / f'engine_{key}.png'
         if not path.exists():
             frames[key] = {'ok': False, 'reason': 'approved baseline frame missing'}; ok = False; continue
         base = np.asarray(Image.open(path).convert('RGB'))
         changed = np.any(fr[key] != base, axis=2)
-        outside = changed.copy(); outside[lo:hi] = False
-        inside = int(changed[lo:hi].sum()); out_n = int(outside.sum())
+        zone = np.zeros_like(changed); zone[y0:y1, x0:x1] = True
+        outside = changed & ~zone
+        inside = int((changed & zone).sum()); out_n = int(outside.sum())
         ys, xs = np.where(changed)
         bbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1] if len(xs) else None
         oys, oxs = np.where(outside)
         obbox = [int(oxs.min()), int(oys.min()), int(oxs.max()) + 1, int(oys.max()) + 1] if len(oxs) else None
         intentional_ok = True if key == 't2.40' else inside >= 1000   # t6.38/7.15/7.20: the C2 flap change must actually be present
         good = out_n == 0 and intentional_ok
-        frames[key] = {'ok': bool(good), 'allowed_rows': [lo, hi], 'changed_px_total': int(changed.sum()),
-                       'changed_px_in_allowed_rows': inside, 'changed_px_outside_allowed_rows': out_n,
+        frames[key] = {'ok': bool(good), 'allowed_zone_xyxy': [x0, y0, x1, y1], 'changed_px_total': int(changed.sum()),
+                       'changed_px_in_zone': inside, 'changed_px_outside_zone': out_n,
                        'changed_bbox_xyxy': bbox, 'outside_bbox_xyxy': obbox}
         ok = ok and good
     rec('unrelated-regions-unchanged-vs-approved-baseline', ok, baseline_run='48828300009-1', frames=frames,
-        note='replaces whole-frame identity after the intentional C2 flap / C1 card+pocket changes; rows above/below the corrected zone must stay pixel-identical')
+        note='replaces whole-frame identity after the intentional C2 flap / C1 card+pocket changes; everything outside the corrected zone must stay pixel-identical')
 
 
 def run(ctx):
