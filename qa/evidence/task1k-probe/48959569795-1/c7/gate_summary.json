@@ -1,0 +1,12 @@
+{
+ "total": 75,
+ "failed": [
+  "card-exposure-centerline-matches-05",
+  "card-exposure-centerline-matches-owner-directed-mid-extraction",
+  "card-pocket-edge-matches-owner-directed-mid-extraction-profile",
+  "ref04-hairline-matches-engine-t2.40",
+  "ref04-no-card-body-exposed-at-t2.40",
+  "card-reveal-monotonic-2.40-3.00",
+  "unrelated-regions-unchanged-vs-approved-baseline"
+ ]
+}
