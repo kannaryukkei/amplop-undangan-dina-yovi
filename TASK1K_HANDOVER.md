@@ -266,7 +266,7 @@ B1 stays NOT VISUALLY APPROVED until the owner accepts the remaining visual trad
 - Code/QA source commit: `e50063a5547945581c5fe9a386250b87ce8d0870` on `b1/scene-static-reconstruction`.
 - Final verification run: [48917925730](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917925730), SUCCESS; the evidence artifact reports `source_sha=173e925367c66b05384129362837c39c0aa56c8f`, `all_pass=true`, 75 checks, 0 failures.
 - The final CI-generated commit is `18570378d9c73c3fc7022127d6d293640e5ec5d6`; current remote branch HEAD at this handover update is `18570378d9c73c3fc7022127d6d293640e5ec5d6`.
-- Latest verified file blobs: `src/engine.js` = `8f2bd2b52b1c332ee4ea6a3845670d1904e192f4`? [verify current blob from GitHub before relying on this line].
+- Latest verified file blobs: `src/engine.js` = `8f2bd2b52f619c28952c5acb59462c3ceeee9898`; `qa/b1_checks.py` = `686b00476ec8d80acc044a0ce6cc7cf723d43a09`; `qa/b1_c3.py` = `50ebe85f5e64596e7b243d0f616148d3b9050d85`.
 - No PR opened, nothing merged. Production repository `kannaryukkei/undangan-dina-yovi` was not accessed or modified.
 
 ### Engine corrections
