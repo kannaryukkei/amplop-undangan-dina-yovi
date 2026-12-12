@@ -1,0 +1,1 @@
+B2 CP2 write-permission probe: this file is created only to test whether the connector can write. It will be replaced by the D1 patch.
