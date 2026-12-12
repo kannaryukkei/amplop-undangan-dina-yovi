@@ -73,3 +73,50 @@ Hypotheses (unverified, H1-H8 in the report): pocket edge does not follow the ro
 
 B2-CP1B1 changes: `B2_PROGRESS.md`, `forensics/b2/card_asset/CARD_ASSET_FORENSIC.md` (correction appended), `forensics/b2/envelope/ENVELOPE_ASSET_SOURCE_INVENTORY.md` (new).
 Next: B2-CP1B2 — Envelope & V-Pocket Pixel Geometry Measurement.
+
+
+## B2-CP1B2A — Envelope asset and reference pixel measurements (2026-12-12)
+
+**Status: measurement run and evidence COMPLETE; CP1B2A documented in remote.**
+
+| Item | Verified value |
+|---|---|
+| Workflow infrastructure commit | `7ed6df59db7a8d93e045499a338f561de2610eb0` |
+| Measurement script commit | `9a37fd9036cd5baf7b83fe184c2c0b2bc800023d` |
+| Workflow run | `48975285142` — success |
+| Workflow job | `measure` — success, including measurement, artifact upload and output commit |
+| Measurement output commit | `1a236b473601446c71181d0255af7a95e5aa17aa` |
+| CP1B2A summary report | `forensics/b2/envelope/pixel_measurements/CP1B2A_PIXEL_MEASUREMENT.md` |
+| Summary report commit | `abd64eccc7447d0d863e9459d05cf797a19f14c9` |
+
+The diagnostic artifact `b2-cp1b2a-measurements-48975285142` (3,938,915 bytes) was created and was not expired at verification. The script, two measurement JSON files, and 31 diagnostic PNGs are committed remotely.
+
+### Key measurements
+
+- Six envelope assets were measured from committed bytes; dimensions, mode, alpha histograms and source SHA-256 values are recorded in `output/envelope_pixel_measurements.json`.
+- Body and pocket RGB are identical at every pixel where pocket alpha > 0, and at every pixel where both assets are fully opaque. Whole-rectangle RGB differences (34,286 px) include transparent regions and must not be interpreted as visible texture differences.
+- Body/pocket alpha differs at 11,186 px (pocket-local bbox x=0..791, y=563..584).
+- Baked notch trace in body and pocket is identical across 142 measured columns (maximum trace delta 0 px; notch-window RGB identical).
+- Measured notch bottom in scene coordinates: Ref04 (468.5,1177.48), Ref05 (470,1176.56), Ref06 (469.5,1175.72), Ref07 (473.5,1166.08). Ref07's rounded tip/card boundary is a distinct feature; do not merge the two.
+- Ref07-to-Ref04 notch registration NCC is only 0.5531 and its estimated dx/dy hit the low-confidence condition. Use Ref07's own measured coordinates; do not rely on that cross-reference offset.
+- The flap-back apex colour detector flags 134 warm-coloured pixels (bbox x=373..397,y=0..12). This is a candidate for visual inspection, not a verified defect.
+
+### Important CP1B2B dependency
+
+The CP1B1 source inventory records the runtime C7 target apex around x=460..500, y=1155..1157. The measured Ref07 rounded notch bottom is around y=1166, and the visible card lower boundary reaches around y=1164. This is a candidate offset among runtime clip, baked texture notch, and card alpha boundary—not yet a defect verdict. CP1B2B must measure the actual runtime clip and compositing before proposing a correction.
+
+### Limitations
+
+- The notch detector uses explicit spatial priors and bright-rim response; inspect the committed diagnostic overlays before relying on small differences.
+- Some outer-silhouette and Ref07 registration measurements have low confidence.
+- The script and outputs are committed together. This avoids the CP1A missing-script issue.
+- No `src/`, runtime asset, reference, or QA files were modified. B1 and production were untouched.
+
+Evidence paths:
+- `forensics/b2/envelope/pixel_measurements/measure_envelope_pixels.py`
+- `forensics/b2/envelope/pixel_measurements/output/envelope_pixel_measurements.json`
+- `forensics/b2/envelope/pixel_measurements/output/notch_reference_measurements.json`
+- `forensics/b2/envelope/pixel_measurements/output/diagnostics/`
+- `forensics/b2/envelope/pixel_measurements/CP1B2A_PIXEL_MEASUREMENT.md`
+
+Next: **B2-CP1B2B — Runtime V-Pocket Contour and Card/Pocket Alignment Measurement**. Diagnosis only; no engine, asset, reference, or QA changes.
