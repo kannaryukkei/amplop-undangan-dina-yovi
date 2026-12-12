@@ -101,7 +101,7 @@ _buildRef08FlapCache(){const width=772,theta=Math.PI*.995,tip=this._flapPoint(CX
 resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}this.render(this.time);}
 _emitState(){this.options.onStateChange?.(this.state);}
 _notifyProgress(t){this.options.onProgress?.(clamp(t/TIMELINE.duration,0,1),t,TIMELINE.duration);}
-sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=c1CardOffset(t,t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15)))),poseWeight=ref06CardPoseWeight(t);return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.514,push),camX:0,camY:lerp(0,-123,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2)))*(1-c1Hold(t)),cardPose:{scaleX:lerp(1,REF06_CARD_POSE.scaleX,poseWeight),scaleY:1,rotation:REF06_CARD_POSE.rotation*poseWeight,dx:REF06_CARD_POSE.dx*poseWeight,dy:REF06_CARD_POSE.dy*poseWeight},cardArtwork:{weight:poseWeight,dx:4*poseWeight,dy:-8.58*poseWeight},cardFraming:{scaleX:lerp(1,1.089,push),scaleY:lerp(1,1.12,push),dx:2*push,dy:53.32*push},sealFraming:{scale:lerp(1,1.19,push),dx:0,dy:11.32*push},sceneBlur:5*push,cardShadow:lerp(.12,.34,extraction)};}
+sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=c1CardOffset(t,t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15)))),poseWeight=ref06CardPoseWeight(t);return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.514,push),camX:0,camY:lerp(0,-123,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2)))*(1-c1Hold(t)),cardPose:{scaleX:lerp(1,REF06_CARD_POSE.scaleX,poseWeight),scaleY:1,rotation:REF06_CARD_POSE.rotation*poseWeight,dx:REF06_CARD_POSE.dx*poseWeight,dy:REF06_CARD_POSE.dy*poseWeight},cardArtwork:{weight:poseWeight,dx:1.75*poseWeight,dy:-8.08*poseWeight},cardFraming:{scaleX:lerp(1,1.089,push),scaleY:lerp(1,1.12,push),dx:2*push,dy:53.32*push},sealFraming:{scale:lerp(1,1.19,push),dx:0,dy:11.32*push},sceneBlur:5*push,cardShadow:lerp(.12,.34,extraction)};}
 _drawBackground(ctx,w,h){const img=this.assets.scene,cover=Math.max(w/W,h/H),cw=W*cover,ch=H*cover,ox=(w-cw)/2,oy=(h-ch)/2;ctx.save();ctx.filter='blur(24px) brightness(.68) saturate(.92)';ctx.drawImage(img,ox-28,oy-28,cw+56,ch+56);ctx.restore();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(20,14,10,.07)');g.addColorStop(.5,'rgba(20,14,10,0)');g.addColorStop(1,'rgba(20,14,10,.10)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
 _sceneTransform(ctx,w,h,s){const narrow=w/h<.54,scale=narrow?Math.max(w/W,h/H):Math.min(w/W,h/H),cw=W*scale,ch=H*scale,ox=narrow?(w-cw)*.43:(w-cw)/2,oy=(h-ch)/2;ctx.setTransform(scale,0,0,scale,ox,oy);ctx.translate(CX+s.camX,835+s.camY);ctx.scale(s.camScale,s.camScale);ctx.translate(-CX,-835);}
 _flapPoint(x,theta){const z=FLAP_DEPTH*Math.sin(theta),y=HINGE_Y+FLAP_DEPTH*Math.cos(theta),q=FLAP_FOCAL/(FLAP_FOCAL-z);return{x:CX+(x-CX)*q,y:HINGE_Y+(y-HINGE_Y)*q};}
@@ -167,20 +167,17 @@ _drawPocket(ctx,t){
  };
  const baseAt=(x)=>x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
  const c1Edge=t>=C1.start&&t<C1.flatEnd?(tip=>x=>812+(tip.y-812)*(x<=CX?(x-80)/(CX-80):(852-x)/(852-CX))-C1.seam)(this._flapPoint(CX,this.sample(t).flapAngle)):null;
- const ref06Blend=easeInOut(segment(t,2.4,6.38)),ref07Blend=easeInOut(segment(t,6.38,7.15)),ref08Blend=easeInOut(segment(t,...TIMELINE.pushIn));
- // Owner-directed correction: the pocket V must become visible during card extraction, not wait until the final reveal.
- // Keep Ref05 exactly mapped at t=2.72; deepen progressively toward 35% of the Ref07 silhouette by Ref06/t=6.38,
- // then continue monotonically into the unchanged Ref07 endpoint. The invitation card itself remains rectangular.
- const MID_EXTRACTION_V_FRACTION=.35,midExtractionV=easeOut(segment(t,2.72,3.55))*MID_EXTRACTION_V_FRACTION;
+ const ref07Blend=easeInOut(segment(t,6.38,7.15)),ref08Blend=easeInOut(segment(t,...TIMELINE.pushIn));
+ // Owner-directed correction: preserve the exact Ref05 pose, then open the pocket toward one measured intermediate profile.
+ // The intermediate profile is 35% of the Ref06-to-Ref07 contour and is reached by t=3.55, then held through Ref06.
+ // This avoids a non-monotonic V caused by blending two independently moving profiles.
+ const MID_EXTRACTION_V_FRACTION=.35,midExtractionProgress=easeOut(segment(t,2.72,3.55));
  const yAt=(x)=>{
   if(t<=2.4)return c1Edge?Math.max(lip.left,Math.min(baseAt(x),c1Edge(x))):baseAt(x);
   if(t>=7.15)return ref08Blend>0?lerp(profileAt(target,x),profileAt(REF08_POCKET_PROFILE,x)+12/1.514,ref08Blend):profileAt(target,x);
   const measured=profileAt(REF06_POCKET_PROFILE,x),ref07=profileAt(target,x);
-  if(t<6.38){
-   const base=lerp(baseAt(x),measured,ref06Blend);
-   return lerp(base,ref07,midExtractionV);
-  }
   const directedMid=lerp(measured,ref07,MID_EXTRACTION_V_FRACTION);
+  if(t<6.38)return lerp(baseAt(x),directedMid,midExtractionProgress);
   return lerp(directedMid,ref07,ref07Blend);
  };
  // Add the dense Ref06 samples while either transition is active. Keep the original
