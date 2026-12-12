@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "dbc5ca6c601e47d8c3073e005bc946e8d92ea2e7",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48963772578",
- "generated_at": "2026-12-12T10:35:51Z",
+ "source_sha": "86829e9d9d8de5ed516d871ddb60e0189abeab91",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48965364051",
+ "generated_at": "2026-12-12T10:53:37Z",
  "all_pass": true,
  "tests": [
   {
@@ -443,83 +443,6 @@
    "tolerance_px": 2,
    "c7_retarget": "expected occlusion onset = approved Ref07 V contour (full V held from t=2.04); the 35 % mid-extraction profile is superseded; tolerance tightened 5 -> 2 px",
    "note": "At t=6.38 the pocket edge is the held Ref07 V (owner Option A)."
-  },
-  {
-   "name": "mid-extraction-pocket-v-opens-progressively",
-   "result": "PASS",
-   "samples": {
-    "t3.05": {
-     "bounds": {
-      "300": [
-       794,
-       1024,
-       227
-      ],
-      "465": [
-       795,
-       1156,
-       326
-      ],
-      "640": [
-       794,
-       1029,
-       227
-      ]
-     },
-     "center_v_depth_px": 129.5
-    },
-    "t4.40": {
-     "bounds": {
-      "300": [
-       760,
-       1024,
-       253
-      ],
-      "465": [
-       760,
-       1156,
-       364
-      ],
-      "640": [
-       760,
-       1029,
-       250
-      ]
-     },
-     "center_v_depth_px": 129.5
-    },
-    "t6.38": {
-     "bounds": {
-      "300": [
-       760,
-       1024,
-       253
-      ],
-      "465": [
-       765,
-       1156,
-       368
-      ],
-      "640": [
-       760,
-       1029,
-       252
-      ]
-     },
-     "center_v_depth_px": 129.5
-    }
-   },
-   "pocket_profile_progress": {
-    "t3.05": 0.7813871249258899,
-    "t4.40": 1,
-    "t6.38": 1
-   },
-   "required_min_depth_px": {
-    "t3.05": 25,
-    "t4.40": 25,
-    "t6.38": 40
-   },
-   "note": "Visible V depth is checked at each pose; monotonicity is checked on the actual profile blend parameter because card travel changes screen-space depth."
   },
   {
    "name": "card-pocket-edge-matches-ref07-profile",
@@ -3282,6 +3205,124 @@
    "result": "PASS",
    "errors": [],
    "frames": 31
+  },
+  {
+   "name": "mid-extraction-pocket-v-held-at-approved-depth",
+   "result": "PASS",
+   "times": [
+    2.72,
+    2.82,
+    3.05,
+    3.55,
+    4.4,
+    5.5,
+    6.38,
+    6.8
+   ],
+   "columns": [
+    140,
+    160,
+    200,
+    250,
+    300,
+    350,
+    400,
+    465,
+    540,
+    600,
+    640,
+    650,
+    700,
+    770
+   ],
+   "window_half_px": 10,
+   "tolerance_px": 2.0,
+   "hold_tolerance_px": 2.0,
+   "problems": [],
+   "approved_depth_px": 129.0,
+   "depth_px_by_t": {
+    "2.72": 129.26,
+    "2.82": 129.29,
+    "3.05": 129.25,
+    "3.55": 129.0,
+    "4.4": 129.21,
+    "5.5": 129.21,
+    "6.38": 129.21,
+    "6.8": 129.26
+   },
+   "worst_abs_err_px": 1.5,
+   "max_drift_px": 0.33,
+   "failure_kinds": [],
+   "browser_errors": [],
+   "replaces": "mid-extraction-pocket-v-opens-progressively",
+   "note": "visible cream-paper lower contour and V depth in rendered frames vs the approved Ref07 contour; the V is held constant (owner Option A). The former floors (25/25/40 px) are implied by the depth check."
+  },
+  {
+   "name": "mid-extraction-pocket-v-held-positive-control",
+   "result": "PASS",
+   "controls": {
+    "progressive-opening": {
+     "rejected": true,
+     "failure_kinds": [
+      "contour",
+      "depth",
+      "drift"
+     ],
+     "required_kinds": [
+      "depth",
+      "drift"
+     ],
+     "worst_abs_err_px": 230.95,
+     "max_drift_px": 265.3
+    },
+    "drift-4px-late": {
+     "rejected": true,
+     "failure_kinds": [
+      "contour",
+      "drift"
+     ],
+     "required_kinds": [
+      "drift"
+     ],
+     "worst_abs_err_px": 3.9,
+     "max_drift_px": 4.33
+    },
+    "shallow-5pct": {
+     "rejected": true,
+     "failure_kinds": [
+      "contour",
+      "depth"
+     ],
+     "required_kinds": [
+      "depth"
+     ],
+     "worst_abs_err_px": 16.3,
+     "max_drift_px": 0.5
+    },
+    "uniform-shift-5px": {
+     "rejected": true,
+     "failure_kinds": [
+      "contour"
+     ],
+     "required_kinds": [
+      "contour"
+     ],
+     "worst_abs_err_px": 4.9,
+     "max_drift_px": 0.63
+    },
+    "no-paper": {
+     "rejected": true,
+     "failure_kinds": [
+      "missing"
+     ],
+     "required_kinds": [
+      "missing"
+     ],
+     "worst_abs_err_px": 0.0,
+     "max_drift_px": null
+    }
+   },
+   "note": "faults injected into the real engine and measured by the same code; each must be rejected for the intended reason"
   },
   {
    "name": "ref08-transition-zero-endpoints-and-monotonic-push",
