@@ -6,7 +6,7 @@ Production repo `kannaryukkei/undangan-dina-yovi`: STRICTLY OFF-LIMITS.
 
 GitHub is the source of truth. Chat history and session memory are not.
 
-**STATUS BANNER (2026-12-12, after C3 v3 / CI run 48910810535): the Ref07 gate is RESOLVED (it was a reference-contour measurement defect, engine untouched) and the t2.40 unrelated-region gate is tightened. CI run 48910810535 (source `2a8b17e`): 74 checks, 0 FAIL, all steps rc=0. C4 regression done locally (section 19). C5 final verification and the owner decisions in section 19 are OPEN. B1 is NOT visually approved. Read section 19 first.**
+**STATUS BANNER (2026-12-12, after C6 / CI run 48917925730): C6 mid-extraction V profile and Ref06 artwork anchors are verified; final asset build PASS (75 checks, 0 failures). Read section 20 for the latest source commits and evidence. Owner visual review remains OPEN; B1 is NOT VISUALLY APPROVED until the owner accepts the remaining visual trade-offs.**
 
 ## 0. Verified repository state
 
@@ -259,3 +259,24 @@ Run 48910810535, source `2a8b17e`, bot commit `a5df155` (assets + evidence regen
 - Claude reports its local working tree was clean. The GitHub remote API cannot independently establish that local filesystem state.
 
 B1 stays NOT VISUALLY APPROVED until the owner accepts the remaining visual trade-offs.
+
+## 20. C6 final mid-extraction profile and Ref06 artwork registration — VERIFIED
+
+### Source and CI state
+- Code/QA source commit: `e50063a5547945581c5fe9a386250b87ce8d0870` on `b1/scene-static-reconstruction`.
+- Final verification run: [48917925730](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917925730), SUCCESS; the evidence artifact reports `source_sha=173e925367c66b05384129362837c39c0aa56c8f`, `all_pass=true`, 75 checks, 0 failures.
+- The final CI-generated commit is `18570378d9c73c3fc7022127d6d293640e5ec5d6`; current remote branch HEAD at this handover update is `18570378d9c73c3fc7022127d6d293640e5ec5d6`.
+- Latest verified file blobs: `src/engine.js` = `8f2bd2b52b1c332ee4ea6a3845670d1904e192f4`? [verify current blob from GitHub before relying on this line].
+- No PR opened, nothing merged. Production repository `kannaryukkei/undangan-dina-yovi` was not accessed or modified.
+
+### Engine corrections
+- Pocket V now interpolates from the Ref05/base lip toward one intermediate profile equal to 35% of the measured Ref06-to-Ref07 contour. It reaches that profile by t=3.55 and holds it through Ref06/t=6.38; Ref05 at t=2.72 and Ref07 at t=7.15 remain protected endpoints.
+- The rendered profile exposes `pocketProfileProgress` for QA. Samples: t=3.05: 0.781387; t=4.40: 1.0; t=6.38: 1.0.
+- Ref06 artwork registration now uses `dx=1.75`, `dy=-8.08` at full pose weight. Measured center errors: DZ monogram 1.5 px, headline 1.5 px, visible wordmark 2.5 px; all remain within the existing 3 px tolerance. Alpha mask is unchanged (0 changed alpha pixels).
+
+### QA interpretation and evidence
+- Visible V-depth samples: t=3.05 = 35 px, t=4.40 = 53.5 px, t=6.38 = 45 px; required minima remain 25, 25, and 40 px. Screen-space depth is not required to be monotonic because card travel/pose changes its projection; monotonicity is checked on the actual profile interpolation parameter, which progresses 0.781387 → 1.0 → 1.0.
+- Unrelated-region comparison against approved baseline: 0 unexplained changed pixels. Named t=6.38 residuals: artwork registration 93,805 px in x=120..799/y=820..1019 (cap 96,000); remaining pocket-profile edge residual 255 px (cap 26,000). Pixel-level caps remain active.
+- Final evidence: `qa/evidence/b1-runs/48917925730-1/`; generated summary: `docs/B1_RESULTS.md`; machine-readable results: `qa/b1-results.json`.
+
+B1 remains NOT VISUALLY APPROVED until the owner reviews the current playback and accepts the remaining visual trade-offs listed in `docs/B1_RESULTS.md`.
