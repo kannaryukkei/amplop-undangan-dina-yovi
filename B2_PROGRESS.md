@@ -149,3 +149,50 @@ The runtime probe is diagnosis-only. It wraps engine instance methods and Canvas
 **Do not claim CP1B2B measurement success yet.** The live Actions run must finish, its positive controls must pass, and committed JSON/PNG evidence must be inspected. If it fails, inspect the run log and correct only the probe, not the engine.
 
 Next: **B2-CP1B2B2 — verify live runtime probe results and inspect generated overlays/measurements**. Only after that, prepare CP1B2B3 consolidated diagnosis.
+
+
+## B2-CP1B2B2 — First live runtime probe run (2026-12-12)
+
+**Status: runtime frames and measurements generated; positive-control suite FAILED one check. Do not treat this as a passing checkpoint.**
+
+| Item | Verified value |
+|---|---|
+| Runtime source SHA | `f7b7e653dd5e513032b509c1282667da1dbeffdb` |
+| GitHub Actions run | `48978020642` — conclusion **failure** |
+| Output commit | `1f8f3ddca1ce598972c8b1aedff43a0fd0e67fc7` |
+| Progress commit (this record's predecessor) | `505a989f5237d7dc2906f47d338f60bb595184fb` |
+| Latest output status | `RUN_STATUS.json`: exit_code 2 |
+| Rendered captures | 214 across 14 requested timestamps |
+| Browser errors | 0 page errors; 0 console/request errors |
+| Positive controls | 15/16 passed; the 5 px card-shift pixel-edge control at t=4.40 failed |
+| Artifact | `b2-cp1b2b-runtime-48978020642`, 8,854,977 bytes, not expired at verification |
+
+The probe rendered all 14 timestamps (1.90 through 7.20). The output commit retains:
+- `runtime_geometry_summary.json`
+- `runtime_edge_measurements.json`
+- `card_pocket_alignment.json`
+- `positive_controls.json`
+- `page_console_report.json`
+- `probe_run.log`
+- `RUN_STATUS.json`
+
+The diagnostic PNGs were uploaded to the Actions artifact before the workflow removed the diagnostics folder from the repository after exit code 2. This is not ideal for review; the next workflow revision should preserve diagnostics in the committed output even when a positive control fails, while keeping the job red.
+
+### Verified measurement signals (not implementation approval)
+
+- Instrumented clip path and independently measured pixel clip edge agree closely: p95 absolute deviation is 0.114 px at t=1.90 and 0.026 px for the sampled times from t=2.04 onward (x=100..830).
+- At t=7.15, rendered card lower edge in the Ref07 tip window x=465..483 reaches y≈1155, while the Ref07 lower card boundary reaches y≈1164. Engine-minus-reference mean is −8.4 px across the five measured tip columns (median −8 px). This corroborates the card-alpha crop/truncation issue already identified in CP1A; it is a measurement finding, not permission to edit the card asset.
+- At t=7.15, the card-alpha/pocket-edge gap in x=440..510 has median −0.878 px and maximum +0.496 px under the script's sign convention. The two rendered boundaries are therefore close in this window; no broad central exposed gap is indicated by this measurement.
+- The Ref07 notch/card boundary detector has medium confidence and uses integer-row reference measurements with approximately ±1 px antialias uncertainty. Interpret small differences accordingly.
+- At t=4.40, the 5 px card-shift positive control reports median delta exactly 5.0 px but fails its p95-error threshold (<0.6 px). At t=7.15 the same control passes. The current JSON does not record the failing p95 value, so the reason is not yet quantified.
+
+### Required follow-up before accepting CP1B2B
+
+1. Update the probe output to record p95 and max error for the card-shift control; do not change its threshold before measuring the actual error distribution.
+2. Preserve diagnostic PNGs in the repository/output artifact on non-zero probe exit; keep the job failure status intact.
+3. Re-run and inspect t=7.15 notch overlays and the t=4.40 positive-control diagnostics.
+4. Only after the control behavior is understood, consolidate CP1B2B measurements and classify the Ref07 card-tip difference against CP1A.
+
+No application source, runtime assets, references, or existing QA were changed by this probe. B1 remains frozen at `d50b28c31a523c0405f80e8ed0b8f5871aeb8aad`; production remains untouched.
+
+Next: **B2-CP1B2B2A — Probe evidence retention and positive-control diagnostics** (diagnosis/probe hardening only; no geometry implementation).
