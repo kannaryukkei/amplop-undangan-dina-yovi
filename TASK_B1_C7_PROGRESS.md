@@ -137,3 +137,30 @@ Other suites: `qa/test_ci_publish.py` 8 passed; `qa/run_baseline_checks.py` all_
 | CP3 QA retarget | DONE locally, 88/88; NOT PUSHED |
 | CP4 regression | DONE locally (QA 88/88, ci_publish 8/8, baseline all_pass) |
 | Push | BLOCKED: git proxy returns 403 (repo not in the session's authorized set); attaching it with push access was denied by the session's permission classifier. |
+
+---
+
+## CP5 — Final handover (appended 2026-12-12; all earlier CP0–CP5 records above are preserved unchanged)
+
+This section supersedes the push status in the preceding "CP2 + CP3" record: the "NOT PUSHED" and "Push BLOCKED" entries describe the state when that record was written. CP2 and CP3 are now on the remote.
+
+### Verified state
+| Item | Value |
+|---|---|
+| CP2 + CP3 implementation commit | `dbc5ca6c601e47d8c3073e005bc946e8d92ea2e7` (pushed) |
+| CI run (B1 asset build) | `48963772578`: GitHub Actions `completed` / `success`, head SHA `dbc5ca6…` |
+| B1 QA | 88/88 `PASS`, 0 failures, `all_pass=true` (`qa/b1-results.json`) |
+| Baseline runner | `all_pass=true`; 8/8 test entries `PASS`, 5/5 viewports `PASS`, no page or console errors (`qa/evidence/b1-runs/48963772578-1/baseline-results.json`). The handover to this session said "5/5 tests"; the committed file has 8 entries. |
+| CI evidence commit | `964794a4cb34d13000759d3aa2ef467f7f9cadc9` |
+| Probe run (B1 Task1K probe) | **VERIFIED**: `48963772602` GitHub Actions `completed` / `success`, attempt 1, head SHA `dbc5ca6…` |
+| Probe evidence commit | `801f9b1d7e0474eb63812e041a0f0d6edc6ce9dd`; `logs/probe.log` ends `probe status: ok`, `f2 status: ok`; `c7/gate_summary.json`: 88 total, 0 failed |
+| Branch HEAD when this section was written | `964794a4cb34d13000759d3aa2ef467f7f9cadc9` |
+
+Method: run status read from the GitHub Actions API; counts read from the committed evidence files. No tests were re-run and no frames were visually inspected for this documentation step.
+
+### Remaining work
+1. **Owner visual acceptance: PENDING.** CI and probe results are not visual acceptance. The open point from CP2-pre still needs the owner's eye: at t=2.00–2.10 the paper is fully exposed while the flap is only partly lifted.
+2. **Replace the stale part of `mid-extraction-pocket-v-opens-progressively`.** It passes, but its progression test measures `pocketProfileProgress`, an internal variable that no longer drives the pocket between t=1.92 and 7.15. The rendered V depth it records is 129.5 px at t=3.05, 4.40 and 6.38 alike. A separate, meaningful replacement based on rendered visuals or geometry is required. Not changed here.
+
+### Scope of this step
+Documentation only (`TASK_B1_C7_PROGRESS.md`). No change to `src/`, `qa/`, assets, references or application code. Production repository not accessed.
