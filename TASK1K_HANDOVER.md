@@ -113,28 +113,31 @@ Last full-green gate state: run 48873458408. After C1/C1 v2 exactly 2 gates are 
 |---|---|
 | C0 handover | DONE |
 | P1 probe infrastructure | DONE |
-| C1 v2 Ref04 card and pocket correction | DONE: pushed `0f5985a`, CI reviewed (section 13). Two expected red gates remain until C3 |
+| C1 v2 Ref04 card and pocket correction | DONE: pushed `0f5985a`; two known legacy red gates remain for C3 |
 | F2 hairline diagnostic | DONE (section 11) |
-| F2 flap-contour detector | DONE and VALIDATED in the repair session (section 14) |
-| C2 open flap geometry | NOT STARTED. Measured targets are in section 14 |
-| C3 Ref05 timeline and QA mapping | NOT STARTED |
+| F2 flap-contour detector | DONE and VALIDATED (section 14) |
+| Ref06/Ref07 compatibility probe | DONE: run `48903131165` SUCCESS (section 16) |
+| C2 open-flap geometry | IMPLEMENTED as `a2d88f5`; local checks and probe passed; asset-build reached only two documented legacy gate failures (section 17) |
+| C3 Ref05 timeline and QA mapping | NEXT: replace obsolete/known-red gates with direct acceptance checks; do not weaken tolerances |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-## 9. Exact next action (Ref06/Ref07 diagnostic COMPLETE)
+## 9. Exact next action — C2 v2 implemented; C3 is next
 
-1. Do NOT repeat C1, the F2 detector repair, or the Ref06/Ref07 probe extension.
-2. Ref06/07 diagnostic commit: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92`. Probe run `48903131165` completed SUCCESS and evidence was committed as `02a07c686a2c5b213220c9107b8c207f620ce6af`. Full visual/metric conclusions are in Section 16.
-3. **C2 temporal decision is resolved:** the flap is visible in BOTH Ref06 (t=6.38) and Ref07 (t=7.15), and both reference silhouettes are also higher and wider than the current engine. Therefore do NOT fade the C2 correction back to the old narrow engine shape at t>=5. The correction should persist through the ordinary open-flap pose shown in Ref06/07. Protect the distinct Ref08 cached/hero pose.
-4. Start C2 by studying the existing `_drawFlap`, `_flapPoint`, `_sealPose`, draw-order and Ref08 cache paths. Implement the silhouette correction as an open-pose-specific geometry term; do NOT change the global `FLAP_DEPTH`, closed pose, `_flapPoint` behavior used by the attached seal at t<=1.90, or the Ref08 cache. The corrected shape should match Ref04/05 at t=2.40/2.44/2.70 AND remain consistent with Ref06/07 at t=6.38/7.15.
-5. C2 validation must compare contours against references across both early and later open frames. Since Ref06/07 prove the baseline pixel-identical frames are visually wrong in the flap region, do not preserve the old whole-frame pixel-identity expectation as a C2 acceptance criterion. Measure and report intentional deltas; add visual contour acceptance gates in C3 while preserving all unrelated pixels and all Ref08 cache checks.
-6. C3: retarget the Ref05 gate with a documented reason; add the Ref04 hairline and monotonic-reveal gates; add/adjust Ref06/07 flap contour checks to validate the new open-pose shape. Never reduce existing thresholds or delete unrelated regression coverage. Then C4/C5.
-7. Prefer a session with `git clone` and local Playwright rendering for C2. With connector-only tooling, each engine edit requires a full 30 KB replacement and CI round; preflight pure functions and minimize iterations.
-8. At every checkpoint update this handover, commit/push one file at a time, verify remote HEAD and CI. If quota is low, persist diff and handover before continuing.
+1. Do NOT repeat C1, F2 detector repair, Ref06/Ref07 measurement, or C2 geometry exploration unless new C3 evidence exposes a real defect.
+2. C2 v2 source commit: `a2d88f5afe5ebffedad17d2eb5cc8eec74b9e81c` (`src/engine.js` only). It builds on the earlier scale/axis correction and sets `OPEN_FLAP={scale:1.125, dx:3, tipRadius:88, shoulder:100, xl:80, xr:852, ...}`; the open-pose weight is limited to the opening angle and fades with push. The shadow uses the same outline. The curved-cache push path gets a rounded-tip sliver clip. Do NOT change global `FLAP_DEPTH`, closed pose, attached-seal behaviour, or the Ref08 cached hero pose.
+3. Local C2 validation recorded in the commit: no pixel changes at sampled times t<=2.12 and t=10.80 versus `515d624`; tip crest remains 452 across push start; Ref08 push=1 remains byte-identical. The author also reported 62 local B1 checks passing, with only the pre-existing expected-red gates and a local-only favicon 404.
+4. GitHub probe run `48906049835` on source `a2d88f5`: **SUCCESS**. Asset-build run `48906049802`: **FAILURE** only at two existing acceptance gates; the project pipeline, asset rebuild, geometry analysis, standalone build and baseline checks completed successfully. The run did not publish rebuilt assets; it published diagnostics and a failure-status commit.
+5. Exact CI failures (see Section 17):
+   - `card-exposure-centerline-matches-05`: known C1-era gate; reference bounds are [802,884,58], while the current engine detector returns null. C3 must replace/retarget this with a reliable Ref05 exposure metric without relaxing its intended tolerance.
+   - `ref05-ref06-ref07-pixel-identical-to-approved-baseline`: obsolete after the intentional C2 open-flap correction. It reports 217,758 changed pixels at t=2.40, 70,551 at t=6.38, and 24,345 at t=7.15/t=7.20. Do NOT restore the old narrow flap merely to make this gate green. Replace it with direct flap-contour acceptance against Ref04/05/06/07 plus checks that unrelated regions remain unchanged.
+6. C3 is the next task: retarget the Ref05 exposure check; add a Ref04 hairline check and monotonic-reveal check; add/adjust direct flap contour checks for early and later open poses. Keep the F2 measured row spans and Ref07 occlusion caveat from Sections 14/16. Preserve all unrelated regression tests, Ref08 checks, thresholds and tolerances.
+7. Inspect the C2 evidence before editing QA. Use a local clone and Playwright when possible. Do not change `src/engine.js` just to suppress the two known gate failures; only make a new geometry correction if the new reference-based checks demonstrate a mismatch.
+8. Update this handover at each checkpoint. Commit/push one file at a time, verify the remote branch tip and CI, and save the exact diff plus handover before any account/session quota is exhausted.
 
 ## 10. Resume instruction
 
-Fetch `b1/scene-static-reconstruction` of `kannaryukkei/amplop-undangan-dina-yovi`, read `TASK1K_HANDOVER.md` (section 14 first), verify the tip, and continue at section 9.
+Fetch branch `b1/scene-static-reconstruction` from `kannaryukkei/amplop-undangan-dina-yovi`, verify its current tip, and read Sections 14, 16 and 17. The failure-status commit `ac212ffff7808092c018b5808b4a1b74b830d4a1` is a GitHub Actions bot commit after the C2 work; it does NOT remove C2. Confirm `src/engine.js` contains `tipRadius:88`, `shoulder:100` and `tipSliver`. Continue with C3, not C2.
 
 ## 11. P1 — probe infrastructure and baseline results
 
@@ -222,15 +225,16 @@ Resolved by the diagnostic run in Section 16. The flap is visible in both refere
 - The helper's commit message `a013528` says "validated" before the data existed; the validation happened in runs 48901559789/48901852129.
 
 ## 15. Resume checklist for the next session
-1. Re-read the branch tip; confirm `src/engine.js` is still blob `1e6b142dea77521b0134f865b4b01695565b380e` (C1 v2 only; C2 not started).
-2. Read Sections 14 and 16, then follow Section 9.
-3. Do not rerun Ref06/Ref07 measurement unless a source/helper change invalidates the evidence.
-4. Begin C2 with local clone/render if available; keep the correction limited to open-flap geometry and preserve closed/seal/Ref08 paths.
 
+1. Verify branch `b1/scene-static-reconstruction` and the latest remote SHA; at the last verification before this handover update the tip was `ac212ffff7808092c018b5808b4a1b74b830d4a1`.
+2. Confirm `src/engine.js` is C2 v2 (blob `9422c276e883c0abb18f699deae7897338270cb7` at that same checkpoint), not the old C1-only blob.
+3. Read Sections 14, 16 and 17. Do not rerun F2/Ref06/Ref07 probes without a reason.
+4. Start C3 QA gate migration. Do not weaken/delete checks or alter C2 geometry without new reference evidence.
+5. Keep the production repo `undangan-dina-yovi` strictly untouched.
 
 ## 16. Ref06/Ref07 open-flap compatibility check (run 48903131165)
 
-Source change: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py`, probe-only). Probe run `48903131165` completed SUCCESS; evidence commit `02a07c686a2c5b213220c9107b8c207f620ce6af`; `probe status: ok`, `f2 status: ok`, `page_errors: []`. No engine, asset, reference or QA source was changed. Latest remote `src/engine.js` remains C1 v2 blob `1e6b142dea77521b0134f865b4b01695565b380e`.
+Source change: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py`, probe-only). Probe run `48903131165` completed SUCCESS; evidence commit `02a07c686a2c5b213220c9107b8c207f620ce6af`; `probe status: ok`, `f2 status: ok`, `page_errors: []`. No engine, asset, reference or QA source was changed by that diagnostic commit. At the time of this probe the engine was still C1 v2; that historical state was superseded by C2 v2 in Section 17.
 
 ### Visual confirmation
 - Ref06 is an open-flap frame. `f2c_ref06_own_contour.jpg` tracks the visible maroon flap edge on both sides; `f2c_ref06_green_vs_e6.38_red.jpg` shows the Ref06 contour (green) outside the current engine t=6.38 contour (red).
@@ -257,3 +261,33 @@ Source change: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py`
 
 ### C2 temporal/design decision
 The C2 correction must NOT be blended back to the old narrow shape at t>=5. It should persist across the regular open-flap pose represented by Ref04/05/06/07. Implement as an open-pose-only adjustment, not a global `FLAP_DEPTH`/closed-pose change. Ref08 has a separately protected cached/hero flap contour and must remain unchanged. The old pixel-identical baseline expectations for Ref06/07 are superseded only for the flap pixels intentionally corrected; C3 must add explicit reference-contour acceptance while maintaining all unrelated regression checks.
+
+
+## 17. C2 v2 implementation and CI outcome (2026-12-12)
+
+### Source and remote state
+
+- C2 v2 commit: `a2d88f5afe5ebffedad17d2eb5cc8eec74b9e81c`; it changes only `src/engine.js`.
+- The implementation uses scale 1.125 about the hinge, axis shift +3 px, rounded tip radius 88, and shoulder fillets radius 100 bounded by x=80..852. The same corrected silhouette is used for the shadow. During push, the curved Ref08 cache is clipped with a rounded-tip sliver so the tip does not pop.
+- Probe run `48906049835` for source `a2d88f5`: SUCCESS.
+- Asset-build run `48906049802` for source `a2d88f5`: FAILURE at `b1_checks`; see the exact gate results below. Asset rebuild, geometry check, frame capture, standalone build and `run_baseline_checks` succeeded.
+- GitHub Actions published failure-status commit `ac212ffff7808092c018b5808b4a1b74b830d4a1` after run completion. It is a bot/status/evidence commit; the branch still contains C2 v2. At last verification the branch tip was `ac212ffff7808092c018b5808b4a1b74b830d4a1` and `src/engine.js` blob was `9422c276e883c0abb18f699deae7897338270cb7`.
+
+### Exact CI failure gates
+
+Only these two `FAIL` lines appeared in `b1_checks`:
+
+1. `card-exposure-centerline-matches-05` — reference bounds `[802, 884, 58]`; engine bounds `null`. This is the known Ref05/C1-era mismatch. It is a C3 QA-metric problem, not a C2 flap geometry failure.
+2. `ref05-ref06-ref07-pixel-identical-to-approved-baseline` — expected to fail because C2 intentionally changes the open flap. Changed pixels versus the old baseline: t=2.40 `217758`; t=6.38 `70551`; t=7.15 `24345`; t=7.20 `24345`. Do not revert the corrected flap or weaken unrelated regression coverage to satisfy this old gate.
+
+All other logged `b1_checks` entries were PASS, including Ref06/07 card registration, Ref08 flap/seal anchor registration, Ref08 shoulder contour registration (max error 4 px against 5 px tolerance), Ref08 pocket profile (max error 2 px against 4 px tolerance), Ref08 transition monotonicity, and the unchanged endpoint samples. `run_baseline_checks` passed, with full playback, video decode, reduced motion, browser errors and all listed responsive viewport checks passing.
+
+### C3 acceptance work — required next
+
+- Replace the Ref05 centerline detector/gate with a metric that can detect the visible card exposure in the engine and reference consistently. Preserve the intended tolerance; do not just skip the gate.
+- Replace the whole-frame pixel-identical gate with reference-based flap-contour checks for Ref04/05/06/07 plus checks protecting non-flap regions. Use the validated F2 detector and its row-span caveats; Ref07 is only reliably visible at rows 478-556.
+- Add the Ref04 hairline acceptance and monotonic-reveal checks already specified in Sections 9 and 11.
+- Keep Ref08 cache/hero checks and all unrelated baseline gates intact.
+- After QA changes, run the appropriate workflows and inspect every failure. Do not claim B1/C2 accepted until the new C3 checks and full regression pass.
+
+No asset build outputs from run `48906049802` were published. Do not interpret its red conclusion as a failure of asset generation or a new engine crash: it was a validation-gate failure.
