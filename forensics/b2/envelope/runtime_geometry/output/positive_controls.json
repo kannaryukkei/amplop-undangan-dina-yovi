@@ -47,7 +47,9 @@
    "t": 4.4,
    "pass": false,
    "columns": 678,
-   "median_delta": 5.0
+   "median_delta": 5.0,
+   "p95_abs_error": 5.0,
+   "max_abs_error": 5.0
   },
   {
    "control": "card_missing_boundary_not_detected",
@@ -102,7 +104,9 @@
    "t": 7.15,
    "pass": true,
    "columns": 684,
-   "median_delta": 5.0
+   "median_delta": 5.0,
+   "p95_abs_error": 0.0,
+   "max_abs_error": 0.0
   },
   {
    "control": "card_missing_boundary_not_detected",
