@@ -18,3 +18,28 @@ Branch: `b2/cp2-rounded-apex`. Owner approval: D1 only. D2 (complete rectangular
 - Tests on unmodified `00d5ca0` (scratch copy): `b1_checks.py` 89/89; `run_baseline_checks.py` 5/5 tests, 5/5 viewports.
 - Card generator re-run reproduces the committed asset pixel for pixel.
 - Next action: CP2-2 implement engine vertices, generator, asset.
+
+## CP2-2 — First implementation (D1 only)
+
+**Delivery (status: NOT yet applied on the branch).** The authoring session can commit text only and the connector token cannot write under `.github/workflows` (push rejected: missing permission). The change is therefore stored as the exact reviewed diff `forensics/b2/envelope/cp2/D1_engine_generator.patch` (`src/engine.js`, `prepare_assets_b1.py`; git blob ids after applying: engine `6d78612488a0a37a185c0b73365956869bc2e858`, generator `b7c329e1df22276c1ef70666fe5e116b709246ff`). The binary `assets/invitation-card-rect.webp` cannot be pushed as text; it must be regenerated. Recovery on a clone of this branch: `git apply forensics/b2/envelope/cp2/D1_engine_generator.patch`, then `python -c "import sys; sys.path[:0]=['.','qa']; import prepare_assets_b1 as P; P.rebuild_card_from_ref07(P.load_rgb(P.REF/'07.webp'), {})"` (do NOT run `main()`), then commit the three files. Expected: asset 684x612, git blob `fa7493229285fb1d0faac546d6e2ec9a22ddaca5`, visible-pixel sha256 (RGB zeroed where alpha=0) `77617ae17acc17c6ebd53acfd1084503492e884049d5543f146c138893b34b2c`. `b2-cp2-card-asset.yml.txt` is a tested-locally workflow that would automate this atomically; rename to `.github/workflows/b2-cp2-card-asset.yml` once a token with workflow scope is available.
+
+**Source validation before editing.** Scene coordinates == Ref07 pixel coordinates (both 941x1672); `target` is a clip boundary (pocket drawn below it); last paper row = boundary - 1. At t=7.15, x=472..480: Ref07 1163, engine 1155 (8 px). The CP1B3 vertices fit Ref07 within 1.25 px for x=440..504 (polyline vs per-column paper bottom).
+
+**Adjustments to the CP2-1 plan (evidence in this session):**
+1. The rebuilt window is pixel columns 440..509 (polyline spans x=440..510), not "440..510" inclusive.
+2. The old alpha edge sat 1-2 px above the new clip for x=440..450 as well (not only the flat run x=451..498), so alpha is raised across the whole window (`max(old, clip + 1 px tuck)`).
+3. Height 612 kept: the apex needs rows up to scene y=1165 (>= 606 rows); 612 leaves 6 transparent spare rows. `CARD_PIVOT_Y` is a constant, rows 0..597 map identically.
+4. The right shoulder (x>=505) is NOT changed (deferred "shoulder deviation"): the unchanged 500->540 segment is 1.4-4 px above Ref07 there (e.g. x=509: boundary 1147.4 vs Ref07 1149.5-1150). The plan's (510,1147) vertex is kept. A +-2 px gate therefore cannot honestly cover x=505..510; CP2-4 gates x=440..504 and reports 505..510 as informational.
+5. Encoder: `lossless=True, exact=False` rewrites RGB under alpha=0 (not zeroed). Outside the window alpha and all visible pixels are identical; 61 invisible RGB values in columns 440..511 differ.
+6. `C7_V_TOL` = 2.0 (`qa/b1_c3.py`), so the planned +-2 px gate is consistent with the existing tolerance.
+7. First generator draft left the new rows black (real Ref07 RGB was not copied for rows 1158..last paper row). Found by visual inspection of the render, fixed before commit.
+
+**Results (local Chromium 941x1672 DPR 1, scratch copies only; nothing under qa/evidence modified):**
+- Paper bottom vs Ref07 at t=7.14/7.15/7.20, x=440..506 step 2: old max |err| 8 px; new |err| <= 1 for the apex (x=440..490) and <= 2 for x=440..504; -3 at x=506 (shoulder, see 4).
+- Pixels changed vs old at t=7.15: 374, all inside x=440..509, y=1146..1163. Frames at t=0.78 identical. At t=2.7..6.8 an additional 3-73 pixels (<= 5/255 levels) change on the rotated card's left/right edges (raster noise from the taller image); t=8.5: 379 px in x=439..514, y=1145..1165.
+- No new black pixels: darkest pixel in the tip box 20.8 (old 17.3). The dark band between tip and baked rim remains (mean min luma under the edge 27 vs Ref07 46): D3, not changed.
+- Existing `qa/b1_checks.py` on the modified code (scratch copy): 80 PASS / 9 FAIL; the same invocation on the unmodified baseline: 89 PASS / 0 FAIL. The 9 failures: `card-alpha-matches-ref07-silhouette`, `ref06-artwork-alpha-mask-preserved` (card size 598 -> 612); `card-exposure-centerline-matches-05`, `c7-v-contour-held-2.04-7.15`, `mid-extraction-pocket-v-held-at-approved-depth` (apex constant 1156.75; engine edge is now ~1163 at x=465); `card-pocket-edge-matches-owner-directed-mid-extraction-profile` (V vertex list); `unrelated-regions-unchanged-vs-approved-baseline` (declared tip box not yet allowed); `mid-extraction-pocket-v-held-positive-control` (its faults are measured against the old apex); `c7-owner-silhouette-t2.40`.
+- **Owner decision needed (OD-1):** `c7-owner-silhouette-t2.40` compares with a hand-drawn owner annotation (bottom 1131.6 at x=465) and a 26 px tolerance that was set to the old deviation (~24). A Ref07-faithful apex gives 30 px. Not widened; the gate's own note says the exact contour is gated by `c7-v-contour-held-2.04-7.15`.
+- Build: `python build_standalone.py` OK (2214202 bytes, scratch copy).
+
+**Next action:** apply the patch and regenerate the asset (see Delivery), verify blob ids, then CP2-3: capture t=7.14/7.15/7.20 and earlier frames from the committed state with enlarged crops (CI-generated evidence), compare with `reference/07.webp`.
