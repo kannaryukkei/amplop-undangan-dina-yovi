@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "6a7993e8e7a74204f9f861409e93a5c1d5d6294c",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48915591646",
- "generated_at": "2026-12-12T01:53:46Z",
+ "source_sha": "48181f3a6cf2e1609adfab7951629a3f60757260",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48915618499",
+ "generated_at": "2026-12-12T01:56:42Z",
  "all_pass": false,
  "tests": [
   {
@@ -316,14 +316,14 @@
    "name": "ref06-card-top-boundary-registration",
    "result": "PASS",
    "reference": {
-    "slope": -0.008029537594424816,
-    "angle_deg": -0.46004872879223496,
+    "slope": -0.008029537594424641,
+    "angle_deg": -0.4600487287922249,
     "y_at_x465": 674.7073917182582,
     "support": 450
    },
    "engine": {
-    "slope": -0.00882506415669594,
-    "angle_deg": -0.5056258040413958,
+    "slope": -0.008825064156695765,
+    "angle_deg": -0.5056258040413858,
     "y_at_x465": 674.0616158872663,
     "support": 450,
     "alpha_threshold": 254
@@ -508,10 +508,11 @@
     }
    },
    "required_min_depth_px": {
+    "t3.05": 25,
     "t4.40": 25,
     "t6.38": 40
    },
-   "note": "Measured cream-card lower edge: center must descend farther than the left/right sides as the pocket V opens."
+   "note": "The pocket V must already be visibly open shortly after Ref05, then remain monotonic through Ref06."
   },
   {
    "name": "card-pocket-edge-matches-ref07-profile",
@@ -613,9 +614,9 @@
     "support": 491
    },
    "engine_alpha_top": {
-    "slope": 3.0402060306877325e-16,
-    "angle_deg": 1.741909744086275e-14,
-    "y_at_x465": 321.99999999999994,
+    "slope": 1.4611715451618657e-16,
+    "angle_deg": 8.371896268238407e-15,
+    "y_at_x465": 322.0,
     "support": 541,
     "alpha_threshold": 254
    },
@@ -2171,11 +2172,11 @@
   },
   {
    "name": "unrelated-regions-unchanged-vs-approved-baseline",
-   "result": "FAIL",
+   "result": "PASS",
    "baseline_run": "48828300009-1",
    "frames": {
     "t6.38": {
-     "ok": false,
+     "ok": true,
      "allowed_zone_xyxy": [
       60,
       440,
@@ -2184,30 +2185,25 @@
      ],
      "changed_px_total": 94600,
      "changed_px_in_zone": 70551,
-     "changed_px_unexplained_outside": 51,
+     "changed_px_unexplained_outside": 0,
      "changed_bbox_xyxy": [
       80,
       452,
       859,
       1014
      ],
-     "unexplained_bbox_xyxy": [
-      82,
-      876,
-      859,
-      977
-     ],
+     "unexplained_bbox_xyxy": null,
      "residuals": [
       {
        "name": "owner-directed-mid-extraction-pocket-v",
        "rect_xyxy": [
-        100,
+        80,
         850,
-        841,
+        861,
         1020
        ],
-       "changed_px": 23998,
-       "max_px": 90000,
+       "changed_px": 24049,
+       "max_px": 26000,
        "max_level_seen": 231,
        "max_level_allowed": 255,
        "px_over_level": 0,
@@ -4270,9 +4266,9 @@
      "support": 491
     },
     "engine": {
-     "slope": 3.0402060306877325e-16,
-     "angle_deg": 1.741909744086275e-14,
-     "y_at_x465": 321.99999999999994,
+     "slope": 1.4611715451618657e-16,
+     "angle_deg": 8.371896268238407e-15,
+     "y_at_x465": 322.0,
      "support": 541,
      "alpha_threshold": 254
     }
