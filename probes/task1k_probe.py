@@ -182,6 +182,11 @@ def run(outdir):
         task1k_f2.main(outdir)
     except Exception:
         print('f2 hook failed:', traceback.format_exc(), file=sys.stderr)
+    # B1-C7 prototype render (browser-only override). Isolated like F2: a failure never changes the status or exit code.
+    try:
+        subprocess.run([sys.executable, str(ROOT / 'forensics' / 'c7' / 'c7_proto.py'), str(out / 'c7')], cwd=ROOT, check=True)
+    except Exception:
+        print('c7 hook failed:', traceback.format_exc(), file=sys.stderr)
     return 0 if result['status'] == 'ok' else 1
 
 def git(*args, cwd=ROOT, check=True):
