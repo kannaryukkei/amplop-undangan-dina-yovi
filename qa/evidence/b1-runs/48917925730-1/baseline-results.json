@@ -1,0 +1,146 @@
+{
+  "milestone": "B1",
+  "runner": "qa/run_baseline_checks.py",
+  "source_sha": "173e925367c66b05384129362837c39c0aa56c8f",
+  "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917925730",
+  "standalone_sha256": "6a2670efff216e361cb86c1f47a383594f4bdc7b9c302179cb834dcb2a3db9eb",
+  "tests": [
+    {
+      "name": "full-playback",
+      "result": "PASS",
+      "state": "complete",
+      "engine_elapsed_s": 10.8625,
+      "observed_wall_elapsed_s": 10.8936,
+      "wait_error": null
+    },
+    {
+      "name": "playback-video-valid",
+      "result": "PASS"
+    },
+    {
+      "name": "playback-video-decodes",
+      "result": "PASS",
+      "stderr": ""
+    },
+    {
+      "name": "rectangular-card",
+      "result": "PASS"
+    },
+    {
+      "name": "continuous-card-extraction",
+      "result": "PASS"
+    },
+    {
+      "name": "object-only-settle",
+      "result": "PASS"
+    },
+    {
+      "name": "reduced-motion",
+      "result": "PASS",
+      "state": "complete"
+    },
+    {
+      "name": "browser-console-errors",
+      "result": "PASS",
+      "page_errors": [],
+      "console_errors": []
+    }
+  ],
+  "viewports": [
+    {
+      "size": "320x640",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "390x844",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "430x932",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "768x1365",
+      "result": "PASS",
+      "overflow": false
+    },
+    {
+      "size": "1440x900",
+      "result": "PASS",
+      "overflow": false
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "actual_playback": {
+    "completion_state": "complete",
+    "engine_elapsed_s": 10.8625,
+    "engine_wall_elapsed_s": 10.862,
+    "observed_wall_elapsed_s": 10.8936,
+    "wait_error": null
+  },
+  "playback": {
+    "file": "B1-current-playback.mp4",
+    "capture_method": "deterministic engine.render(t) PNG image sequence",
+    "bytes": 586070,
+    "source_frame_count": 260,
+    "source_timestamps_sha256": "72544185d89c31df6d0fc759e95bc98cfb48dade8d693c5d559009c5fba94c10",
+    "source_canvas_size": [
+      390,
+      844
+    ],
+    "source_sampling_rule": "10.8 * frame_index / (frame_count - 1)",
+    "source_start_timestamp_s": 0.0,
+    "source_end_timestamp_s": 10.8,
+    "output_frame_rate_fps": 24,
+    "duration_s": 10.833008,
+    "output_duration_s": 10.833008,
+    "r_frame_rate": "24/1",
+    "avg_frame_rate": "24/1",
+    "mp4_frame_count": 260,
+    "actual_playback_elapsed_s": 10.8625,
+    "actual_playback_wall_elapsed_s": 10.862,
+    "actual_playback_completion_state": "complete",
+    "ffmpeg_decode_ok": true
+  },
+  "invariants": {
+    "card": [
+      684,
+      598
+    ],
+    "extraction": [
+      284,
+      158.69832284705075,
+      116
+    ],
+    "settle": [
+      0,
+      0.5374837741701649,
+      1
+    ],
+    "camera": [
+      1,
+      1
+    ],
+    "cameraPos": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "homographyIdentityErrorSettled": 0,
+    "homographyDeltaAtStart": 146.59919608627476,
+    "renderMeanAbsDiff": {
+      "wallTop": 0,
+      "envelope": 5.594954367666232
+    }
+  },
+  "all_pass": true
+}
