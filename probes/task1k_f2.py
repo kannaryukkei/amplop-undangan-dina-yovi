@@ -16,7 +16,9 @@ import task1k_contour as C
 
 HAIR_T = [round(2.30 + 0.02 * i, 2) for i in range(11)]      # 2.30 .. 2.50
 WEDGE_T = [1.96, 2.04, 2.12]
-CONTOUR_PAIRS = {2.40: ['04', '05'], 2.44: ['04'], 2.70: ['05'], 3.00: ['05']}
+# Ref06/07 are exploratory compatibility checks: the same detector/seed is used,
+# but seed_in_mask + visual overlays must be reviewed before trusting their rows.
+CONTOUR_PAIRS = {2.40: ['04', '05'], 2.44: ['04'], 2.70: ['05'], 3.00: ['05'], 6.38: ['06'], 7.15: ['07']}
 ALL_T = sorted(set(HAIR_T) | set(WEDGE_T) | set(CONTOUR_PAIRS))
 HAIR_Y = (832, 872)
 HAIR_COLS = (200, 465, 700)
@@ -81,7 +83,7 @@ def main(outdir):
         # --- contours v2 ---
         res['contour'] = {'refs': {}, 'engine': {}, 'diff': {}, 'summary': {}}
         comps = {}
-        for k in ('04', '05'):
+        for k in ('04', '05', '06', '07'):
             if k in refs:
                 c, comp = C.contour(refs[k]); res['contour']['refs'][k] = c; comps['ref' + k] = comp
         for t in CONTOUR_PAIRS:
@@ -108,14 +110,31 @@ def main(outdir):
             if comps.get('ref' + k) is not None and comps.get(f'e{t:.2f}') is not None:
                 panels.append(jpeg(out, f'f2c_{tag}.jpg', shrink(C.overlay(frames[t], [comps['ref' + k], comps[f'e{t:.2f}']], [GREEN, RED]), 0.75)))
         for k, t in (('06', 6.38), ('07', 7.15)):
-            if k in refs and refs[k].shape == frames.get(t, refs[k]).shape and t in frames:
+            if k in refs and t in frames and refs[k].shape == frames[t].shape:
                 panels.append(P.save_panel(out, f'f2_ref{k}_vs_engine_t{t:.2f}.jpg', refs[k], frames[t]))
+                ref_comp, eng_comp = comps.get('ref' + k), comps.get(f'e{t:.2f}')
+                # Explicit own-contour overlays: these reveal false seed/component matches.
+                if ref_comp is not None:
+                    panels.append(jpeg(out, f'f2c_ref{k}_own_contour.jpg', shrink(C.overlay(refs[k], [ref_comp], [GREEN]), 0.75)))
+                if eng_comp is not None:
+                    panels.append(jpeg(out, f'f2c_engine_t{t:.2f}_own_contour.jpg', shrink(C.overlay(frames[t], [eng_comp], [RED]), 0.75)))
+                if ref_comp is not None and eng_comp is not None:
+                    panels.append(jpeg(out, f'f2c_ref{k}_green_vs_e{t:.2f}_red.jpg', shrink(C.overlay(frames[t], [ref_comp, eng_comp], [GREEN, RED]), 0.75)))
         res['panels'] = panels
 
         # --- compact summary ---
         def tidy(h): return {'cream_rows': [[r[0], r[1], r[2], r[3]] for r in h['cream_rows']], 'luma_x465': h['luma_cols']['465']}
         meta = lambda c: {'info': c['info'], 'crest': c['crest'], 'apex40': c['apex40'], 'grad_agree': c['grad_agree']}
+        frame_diagnostics = {}
+        for label, collection in (('refs', res['contour']['refs']), ('engine', res['contour']['engine'])):
+            for key, value in collection.items():
+                info = value.get('info') or {}
+                if label == 'refs' and key in ('06', '07'):
+                    frame_diagnostics[f'ref{key}'] = {'seed_in_mask': info.get('seed_in_mask'), 'components': info.get('components'), 'area': info.get('area'), 'crest': value.get('crest'), 'apex40': value.get('apex40')}
+                if label == 'engine' and key in ('6.38', '7.15'):
+                    frame_diagnostics[f'engine_t{key}'] = {'seed_in_mask': info.get('seed_in_mask'), 'components': info.get('components'), 'area': info.get('area'), 'crest': value.get('crest'), 'apex40': value.get('apex40')}
         compact = {'status': 'ok', 'detector': 'v2 seeded component', 'hair_y0': HAIR_Y[0],
+                   'ref06_ref07_detector_diagnostics': frame_diagnostics,
                    'hair': {'ref04': tidy(res['hair']['ref04']), 'ref05_rows': len(res['hair']['ref05']['cream_rows']),
                             'engine': {k: tidy(v) for k, v in res['hair']['engine'].items()}},
                    'contour_meta': {'refs': {k: meta(v) for k, v in res['contour']['refs'].items()}, 'engine': {k: meta(v) for k, v in res['contour']['engine'].items()}},
