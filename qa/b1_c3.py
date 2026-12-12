@@ -252,9 +252,10 @@ ZONE_MAIN = {'t6.38': (440, 820, 60, 880), 't7.15': (440, 820, 60, 880), 't7.20'
              't2.40': (440, 895, 60, 880)}   # measured change bbox at t2.40 inside this zone: x67-873, y442-889
 RESIDUALS = {
     't6.38': [
-        # Owner-directed progressive V-neck: the front-pocket clip opens farther into the card at mid-extraction.
-        # This is an intentional local change only; the flap remains covered by ZONE_MAIN and Ref07 stays the exact endpoint.
-        # The measured t6.38 delta spans x=82..859; include the full observed silhouette, capped at 26,000 changed pixels.
+        # Ref06 artwork registration correction: the RGB artwork shifts inside an unchanged alpha silhouette.
+        # Measured against the approved baseline: 93,805 changed pixels in x=120..799, y=820..1019; cap at 96,000.
+        {'name': 'owner-directed-ref06-card-artwork-registration', 'rect': (820, 1020, 120, 800), 'max_level': 255, 'max_px': 96000},
+        # Owner-directed progressive V-neck: remaining edge changes outside the artwork rectangle are separately capped.
         {'name': 'owner-directed-mid-extraction-pocket-v', 'rect': (850, 1020, 80, 861), 'max_level': 255, 'max_px': 26000}],
     't2.40': [
         # C1 pocket-line change alters anti-aliasing of the pocket's right silhouette; 75 px measured, max 6/255; layer = _drawPocket
