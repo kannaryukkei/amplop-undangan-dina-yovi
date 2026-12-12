@@ -1,8 +1,8 @@
 {
  "milestone": "B1",
- "source_sha": "0f5985a3c801a3b91f07bba0afc99a621f059b94",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48899863094",
- "generated_at": "2026-12-11T23:43:13Z",
+ "source_sha": "e12d34ed8758aed481411a25e63d50c37189cbcb",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48904092068",
+ "generated_at": "2026-12-12T00:15:29Z",
  "all_pass": false,
  "tests": [
   {
@@ -805,19 +805,19 @@
    "frames": {
     "t2.40": {
      "pixel_identical": false,
-     "changed_px": 63393
+     "changed_px": 225227
     },
     "t6.38": {
-     "pixel_identical": true,
-     "changed_px": 0
+     "pixel_identical": false,
+     "changed_px": 72836
     },
     "t7.15": {
-     "pixel_identical": true,
-     "changed_px": 0
+     "pixel_identical": false,
+     "changed_px": 26632
     },
     "t7.20": {
-     "pixel_identical": true,
-     "changed_px": 0
+     "pixel_identical": false,
+     "changed_px": 26632
     }
    }
   },
