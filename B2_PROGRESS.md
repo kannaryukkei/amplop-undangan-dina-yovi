@@ -23,6 +23,7 @@ Notes
   workflow before CP4.
 - The Claude Project doc `document (1).md` (Phase 1 seal motion, HEAD `4bc6905`) is older than this state and was not followed.
 
+
 B2-CP0 changes: this file only.
 
 ## B2-CP1A — Card asset forensic investigation (2026-12-12) — DIAGNOSIS ONLY
@@ -209,3 +210,46 @@ Two narrow probe-only changes were pushed:
 Rerun `48978452684` was triggered from source SHA `8c4caae8854d86f6ee5c1b33c2bac4fa1cdba483`. At this progress update it is still running in dependency installation; no new runtime result is claimed yet. The next reviewer must read the run state and use outputs committed by this rerun, not the previous run's measurements.
 
 Next: verify run `48978452684`, inspect the retained PNGs and p95/max card-shift metrics, then append the definitive CP1B2B diagnosis. Do not modify geometry or assets.
+
+
+## B2-CP1B2B2B — Runtime probe review (2026-12-12) — DIAGNOSIS ONLY
+
+**Status: run `48978452684` finished; the failing positive control is explained as a probe search-window defect; evidence reviewed; report committed. No geometry change was made.**
+
+Full report: `forensics/b2/envelope/runtime_geometry/CP1B2B_RUNTIME_REVIEW.md`.
+
+| Item | Verified value |
+|---|---|
+| Remote B2 HEAD when review started | `08e7e5fe9638cbd50d30a62412705b2903f40f65` (bot output commit, exit 2), parent `ff6063690f13798acd9969a324c3de59408cb83c` |
+| Run | `48978452684`, source `8c4caae8854d86f6ee5c1b33c2bac4fa1cdba483`, probe exit 2, 214 captures, 0 page errors |
+| Job conclusion | failed by design: final step `Fail job if the probe failed` exits 1; probe exit code 2 is in `RUN_STATUS.json` (job state read from the public run page, REST API was rate-limited) |
+| Output commit | 48 files: 44 new PNGs + `RUN_STATUS.json`, `positive_controls.json`, `probe_run.log`, `runtime_geometry_summary.json` modified |
+| Reproducibility | `runtime_edge_measurements.json`, `card_pocket_alignment.json`, `page_console_report.json` are byte-identical (same git blob IDs) between run 1 `1f8f3dd` and run 2 `08e7e5f` |
+
+### Positive control `card_shift_5px_edge_follows` at t=4.40
+
+Run 2 records median 5.0, **p95 absolute error 5.0, max absolute error 5.0**, 678 columns. Cause: `lowest_half_row` searches rows 600–1299 only; at t=4.40 the card alpha still reaches row 1299 in a contiguous block (x=437..516; 80 of 304 stored sample columns = 26.3 %), so base and shifted measurements both return 1300.00 (delta 0, error 5.0). The script's own function applied to the stored bottoms reproduces median 5.0 / p95 5.0 / max 5.0 exactly; widening the window to 1672 gives 0.0. Clamp fraction by frame: 0.73–0.74 at t=1.92–2.40, 0.65 at 2.72, 0.61 at 3.55, 0.26 at 4.40, 0.00 from t=6.38. Edge extraction, sub-pixel rasterisation and multiple components are excluded (pocket controls p95 0.0/0.037 px; card control at t=7.15 error 0.0). Classification: incorrect control precondition + card-bottom window defect in the probe. Thresholds unchanged. Confidence high; limitation: offline reproduction, not a browser re-run.
+
+Consequence: card-bottom and gap magnitudes for t=1.92–4.40 are lower bounds (values of exactly 1300.0 are window limits; sign "tucked under" remains valid). Everything at t≥6.38, including the Ref07 hold, is unaffected.
+
+### Definitive measurement findings (reproduced in run 2)
+
+- Instrumented clip vs pixel edge: p95 0.026 px for every frame t=2.04–7.20 (731 columns). The 7.33 px at t=1.92 comes from 24 columns where the clip lies above the pocket bitmap top (y<850); the other 304 columns agree to p95 0.106 px.
+- t=7.14/7.15/7.20 (identical): card/pocket gap in x=440..510 median −0.878, max +0.496 (n=71); apex card alpha bottom 1156.504 vs pocket edge 1157.000.
+- Ref07 tip window x=465..483: engine 1155 vs reference 1164, mean −8.4 (−9..−8); notch window x=440..510 median −6; whole card median −2. Deviation grows toward the tip. Corroborates CP1A F1/F2 (baked V cutout with flat apex truncation in the card asset) from the runtime side. Not an authorisation to edit the asset.
+- Baked pocket rim bottom (470, 1177.58) is ~11.5 px below the Ref07 notch bottom (473.5, 1166.08); rim contrast −24.85 on the Ref07 trace vs −2.46 on the baked trace.
+
+### Additional observations (open, not acted on)
+
+- Clip apex y 1153.05 (t=1.90) → 1128.47 (t=1.92, 195-vertex C7 branch) → 1156.98 (t=2.04); visibility in the full composite not examined.
+- At t≥7.14, 33 columns (122 px²) outside the notch window have an exposed gap >1 px (max 3.64 px at x=127; also x=784–796); not yet inspected at corner scale.
+- Dark outline along the card's own V edge in pocket-OFF frames (t=6.80), softer fringe at t=7.14–7.15; consistent with CP1A F3/F5, not isolated.
+
+### Corrections to earlier entries
+
+- CP1B2B2: "the current JSON does not record the failing p95" — now recorded (5.0 / 5.0).
+- CP1B2B2: diagnostics removed from the repo after exit 2 — fixed in run 2; 44 PNGs are committed.
+
+Not modified: `src/engine.js`, `assets/`, `reference/`, `qa/`, `.github/workflows/`, the probe script, B1, production.
+
+Next: probe-only correction (card search window to canvas height, report clamped-column count, add "no clamped columns" precondition; thresholds unchanged) and one re-run, **then** B2-CP1B3 — consolidated geometry diagnosis and correction specification. CP1B3 work limited to t≥6.38 / Ref07 may proceed on the present evidence.
