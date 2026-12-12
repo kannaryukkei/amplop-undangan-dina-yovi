@@ -120,3 +120,32 @@ Evidence paths:
 - `forensics/b2/envelope/pixel_measurements/CP1B2A_PIXEL_MEASUREMENT.md`
 
 Next: **B2-CP1B2B — Runtime V-Pocket Contour and Card/Pocket Alignment Measurement**. Diagnosis only; no engine, asset, reference, or QA changes.
+
+
+## B2-CP1B2B1 — Runtime V-pocket probe and workflow (2026-12-12)
+
+**Status: setup committed and pushed; live runtime measurement is running in GitHub Actions.**
+
+| Item | Verified value |
+|---|---|
+| Workflow commit | `5116d6ea0547123dca42f95e9accfd21fa05040b` |
+| Workflow file | `.github/workflows/b2-cp1b2b-runtime.yml` |
+| Probe script commit | `f7b7e653dd5e513032b509c1282667da1dbeffdb` |
+| Probe script | `forensics/b2/envelope/runtime_geometry/measure_runtime_pocket.py` |
+| Remote B2 HEAD at script push | `f7b7e653dd5e513032b509c1282667da1dbeffdb` |
+| Runtime workflow run | `48978020642` |
+| Last verified run state | Dependencies installed; runtime measurement step in progress |
+| B1 branch | Still `d50b28c31a523c0405f80e8ed0b8f5871aeb8aad` |
+
+The workflow is branch- and path-scoped to B2. It runs the real engine in Chromium, uploads diagnostic output, records a run status/log, and commits output files. The push retry loop was hardened to fail the job if all three push attempts fail.
+
+Local static validation:
+- Python compilation of the 813-line script: PASS.
+- YAML parser validation of the workflow: PASS.
+- The script's end-to-end mock-engine exercise was reported in the Claude handover; it is not a substitute for the live engine run.
+
+The runtime probe is diagnosis-only. It wraps engine instance methods and Canvas operations in the disposable browser page; it does not edit `src/engine.js`, runtime assets, references, or existing QA.
+
+**Do not claim CP1B2B measurement success yet.** The live Actions run must finish, its positive controls must pass, and committed JSON/PNG evidence must be inspected. If it fails, inspect the run log and correct only the probe, not the engine.
+
+Next: **B2-CP1B2B2 — verify live runtime probe results and inspect generated overlays/measurements**. Only after that, prepare CP1B2B3 consolidated diagnosis.
