@@ -9,6 +9,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'qa'))
 import b1_geometry as G
+import b1_c3
 from b1_geometry import W, H, REF, load_rgb, velvet_mask, quad_mask
 from _browser import launch, serve
 from playwright.sync_api import sync_playwright
@@ -304,7 +305,11 @@ def main():
                 pixel_count_ratio=round(count_ratio, 3),
                 note='pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes')
         else: rec(name, False, ref_bounds=ref_card, engine_bounds=got_card)
-    check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.40'], 760, 1001, tol=6)
+    # C3 retarget: the engine at t=2.40 is the Ref04 hairline state (gated separately). Ref05 is compared with the engine at t=2.72,
+    # the nearest rendered frame inside the documented Ref05 window 2.60-2.72. Tolerance (6 px) and metric are unchanged.
+    check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.72'], 760, 1001, tol=6)
+    results[-1].update(engine_time=2.72, retargeted_from_time=2.40, tolerance_px=6,
+                       retarget_reason='engine t=2.40 is the Ref04 hairline state after C1; Ref05 timeline mapping (about 2.60-2.72) awaits owner confirmation')
     check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
 
@@ -640,19 +645,12 @@ def main():
         reference=ref08_lip, engine=eng08_lip, delta_px=ref08_lip_deltas,
         max_abs_profile_error_px=ref08_lip_max, tolerance_px=4)
 
-    # Regressions: compare the approved task-1H checkpoint PNGs byte-for-pixel.
-    baseline_dir = ROOT / 'qa' / 'evidence' / 'b1-runs' / '48828300009-1'
-    baseline_identity = {}
-    for key in ('t2.40', 't6.38', 't7.15', 't7.20'):
-        baseline_path = baseline_dir / f'engine_{key}.png'
-        if baseline_path.exists():
-            baseline_frame = np.asarray(Image.open(baseline_path).convert('RGB'))
-            baseline_identity[key] = {'pixel_identical':bool(np.array_equal(fr[key], baseline_frame)),
-                                      'changed_px':int(np.any(fr[key] != baseline_frame, axis=2).sum())}
-        else: baseline_identity[key] = {'pixel_identical':False, 'reason':'approved baseline frame missing'}
-    baseline_identity_ok = all(v['pixel_identical'] for v in baseline_identity.values())
-    rec('ref05-ref06-ref07-pixel-identical-to-approved-baseline', baseline_identity_ok,
-        baseline_run='48828300009-1', frames=baseline_identity)
+    # C3 reference-based acceptance gates (qa/b1_c3.py). They REPLACE the former whole-frame
+    # 'ref05-ref06-ref07-pixel-identical-to-approved-baseline' gate, which the intentional C2 open-flap correction made obsolete:
+    # Ref04 hairline, Ref04/05/06/07 flap contours, monotonic card reveal, and 'unrelated regions unchanged' versus the same approved baseline.
+    b1_c3.run(dict(rec=rec, fr=fr, K={'04': K04, '05': K05, '06': K06, '07': K07}, card_column_bounds=card_column_bounds,
+                   serve=serve, launch=launch, sync_playwright=sync_playwright, PAGE_JS=PAGE_JS,
+                   baseline_dir=ROOT / 'qa' / 'evidence' / 'b1-runs' / '48828300009-1'))
     ref08_transition_ok = (all(scene_states[k]['push'] == 0 for k in ('t2.40', 't6.38', 't7.15', 't7.20', 't8.05'))
                            and late_push == sorted(late_push)
                            and all(scene_states[k]['sceneBlur'] == 0 and scene_states[k]['bodyHeight'] == 646
