@@ -119,19 +119,16 @@ Last full-green gate state: run 48873458408. After C1/C1 v2 exactly 2 gates are 
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-## 9. Exact next action (Ref06/Ref07 diagnostic extension in progress)
+## 9. Exact next action (Ref06/Ref07 diagnostic COMPLETE)
 
-1. Do NOT touch C1 or the engine yet. The validated F2 contour detector is trusted only for Ref04/05 and engine frames around t=2.40-3.00.
-2. A read-only extension has been committed in `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py` only). It adds contour comparisons for Ref06 at t=6.38 and Ref07 at t=7.15, exports own-contour and green-reference/red-engine overlays, and reports `seed_in_mask`, component count, area, crest and apex40 for each frame.
-3. Probe run `48903131165` is currently IN PROGRESS, sourced from `0f92de7`. First verify the final run result and read its evidence under `qa/evidence/task1k-probe/48903131165-1/`. Do not infer detector validity from numeric metrics alone:
-   - Check `ref06_ref07_detector_diagnostics`. If `seed_in_mask` is false, the helper used its fallback component and the metrics are exploratory only.
-   - Inspect `f2c_ref06_own_contour.jpg`, `f2c_engine_t6.38_own_contour.jpg`, `f2c_ref06_green_vs_e6.38_red.jpg`, and corresponding Ref07 panels. Confirm the overlay traces the actual flap silhouette, not the card, curtain, column, or another burgundy object.
-   - If the flap is not visible in a reference, explicitly record “not visible / not measurable”; do not treat the detector's fallback result as proof.
-4. Decide from the validated Ref06/07 evidence whether the flap correction may apply to the whole open pose or must be time-local to t=2.40-2.70 and return to the current shape by t>=5. Record that decision here BEFORE changing engine geometry.
-5. Only then C2: correct open-flap silhouette (tip height, tip bluntness, half-width) via `_drawFlap` or an open-pose-only term. Preserve `_flapPoint` for t<=1.90 (`_sealPose`), closed pose, seal anchor, `FLAP_DEPTH`, Ref08 cache, and pixel-identical Ref06/07/08 unless step 4 establishes that those reference frames require a different pose.
-6. Prefer a session with `git clone` and local Playwright rendering for C2. With connector-only tooling, each engine edit requires a full 30 KB replacement and a CI round; do Node preflight first and minimize iterations.
-7. After C2: C3 (retarget Ref05 gate with documented reason, add Ref04 hairline and monotonic-reveal gates without reducing thresholds), then C4/C5.
-8. At every checkpoint update this handover, commit/push one file at a time, verify remote HEAD and CI. If quota is low, persist diff and handover first. Do not repeat C0, P1, F1, F2, C1 v2 or the detector repair.
+1. Do NOT repeat C1, the F2 detector repair, or the Ref06/Ref07 probe extension.
+2. Ref06/07 diagnostic commit: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92`. Probe run `48903131165` completed SUCCESS and evidence was committed as `02a07c686a2c5b213220c9107b8c207f620ce6af`. Full visual/metric conclusions are in Section 16.
+3. **C2 temporal decision is resolved:** the flap is visible in BOTH Ref06 (t=6.38) and Ref07 (t=7.15), and both reference silhouettes are also higher and wider than the current engine. Therefore do NOT fade the C2 correction back to the old narrow engine shape at t>=5. The correction should persist through the ordinary open-flap pose shown in Ref06/07. Protect the distinct Ref08 cached/hero pose.
+4. Start C2 by studying the existing `_drawFlap`, `_flapPoint`, `_sealPose`, draw-order and Ref08 cache paths. Implement the silhouette correction as an open-pose-specific geometry term; do NOT change the global `FLAP_DEPTH`, closed pose, `_flapPoint` behavior used by the attached seal at t<=1.90, or the Ref08 cache. The corrected shape should match Ref04/05 at t=2.40/2.44/2.70 AND remain consistent with Ref06/07 at t=6.38/7.15.
+5. C2 validation must compare contours against references across both early and later open frames. Since Ref06/07 prove the baseline pixel-identical frames are visually wrong in the flap region, do not preserve the old whole-frame pixel-identity expectation as a C2 acceptance criterion. Measure and report intentional deltas; add visual contour acceptance gates in C3 while preserving all unrelated pixels and all Ref08 cache checks.
+6. C3: retarget the Ref05 gate with a documented reason; add the Ref04 hairline and monotonic-reveal gates; add/adjust Ref06/07 flap contour checks to validate the new open-pose shape. Never reduce existing thresholds or delete unrelated regression coverage. Then C4/C5.
+7. Prefer a session with `git clone` and local Playwright rendering for C2. With connector-only tooling, each engine edit requires a full 30 KB replacement and CI round; preflight pure functions and minimize iterations.
+8. At every checkpoint update this handover, commit/push one file at a time, verify remote HEAD and CI. If quota is low, persist diff and handover before continuing.
 
 ## 10. Resume instruction
 
@@ -215,15 +212,46 @@ STATUS: done, read-only, `probes/` only. The engine, QA, assets and references w
 - Engine contour is stable for t >= 2.44 (e2.70 and e3.00 differ by at most 1-2 px), consistent with flap=1.0.
 - Hypotheses NOT verified: that the open-flap geometry is wrong in `_flapPoint`/`_drawFlap` (versus a different flap outline shape or camera). `FLAP_DEPTH` effect not isolated.
 
-### Open design question for C2 (section 9 step 2)
-Ref06/Ref07 flap visibility is not measured yet. The detector window/seed were validated only for Ref04/05 and the engine. Resolve this before changing geometry.
+### Ref06/Ref07 follow-up
+Resolved by the diagnostic run in Section 16. The flap is visible in both references; the fixed seed is outside their burgundy mask, so the helper uses its column fallback. The fallback output is visually validated by own-contour and paired overlays, but use only the visible/reference-supported row spans recorded in Section 16.
 
 ### Remaining uncertainties
 - Ref05 timestamp (section 11, item 5) is still open for C3.
 - The helper's commit message `a013528` says "validated" before the data existed; the validation happened in runs 48901559789/48901852129.
 
 ## 15. Resume checklist for the next session
-1. Re-read the branch tip; confirm `src/engine.js` is still blob `1e6b142...`.
-2. Read section 14, then section 9.
-3. Measure Ref06/Ref07 flap visibility with the existing helper (probes only).
-4. Only then C2.
+1. Re-read the branch tip; confirm `src/engine.js` is still blob `1e6b142dea77521b0134f865b4b01695565b380e` (C1 v2 only; C2 not started).
+2. Read Sections 14 and 16, then follow Section 9.
+3. Do not rerun Ref06/Ref07 measurement unless a source/helper change invalidates the evidence.
+4. Begin C2 with local clone/render if available; keep the correction limited to open-flap geometry and preserve closed/seal/Ref08 paths.
+
+
+## 16. Ref06/Ref07 open-flap compatibility check (run 48903131165)
+
+Source change: `0f92de7d1080ce8c35d354cb8a9ac2fa6efede92` (`probes/task1k_f2.py`, probe-only). Probe run `48903131165` completed SUCCESS; evidence commit `02a07c686a2c5b213220c9107b8c207f620ce6af`; `probe status: ok`, `f2 status: ok`, `page_errors: []`. No engine, asset, reference or QA source was changed. Latest remote `src/engine.js` remains C1 v2 blob `1e6b142dea77521b0134f865b4b01695565b380e`.
+
+### Visual confirmation
+- Ref06 is an open-flap frame. `f2c_ref06_own_contour.jpg` tracks the visible maroon flap edge on both sides; `f2c_ref06_green_vs_e6.38_red.jpg` shows the Ref06 contour (green) outside the current engine t=6.38 contour (red).
+- Ref07 also has a visible upper flap above the invitation card. `f2c_ref07_own_contour.jpg` tracks the exposed silhouette; `f2c_ref07_green_vs_e7.15_red.jpg` shows the same direction of mismatch. The card occludes the lower part of the flap, so Ref07 comparison has a shorter usable row span.
+- The raw panels `f2_ref06_vs_engine_t6.38.jpg` and `f2_ref07_vs_engine_t7.15.jpg` independently show the same qualitative result: references have a higher, broader, rounder open flap; current engine is narrower and more pointed.
+
+### Detector caveat
+- For Ref06, Ref07, engine t=6.38 and t=7.15, `seed_in_mask=false`. The helper therefore used its fallback component from the axis column rather than the fixed seed-connected component used on Ref04/05.
+- This is NOT accepted on the numeric flag alone. The own-contour and paired overlays were inspected and visibly trace the flap, not the curtain/pillar/card. Treat these as visually validated fallback-component measurements, not seeded-component measurements. If changing the detector, preserve the committed overlays and make the selection mode explicit.
+
+### Measurements (engine minus / versus reference; pixels)
+| Quantity | Ref06 | Engine t=6.38 | Ref07 | Engine t=7.15 |
+|---|---:|---:|---:|---:|
+| crest row | 449 | 476 | 449 | 476 |
+| apex40 row | 454 | 483 | 453 | 483 |
+| apex width | 43 | 41 | 47 | 41 |
+| edge x at y=490 | 392 / 544 | 438 / 492 | 392 / 547 | 438 / 492 |
+| edge x at y=550 | 323 / 615 | 371 / 559 | 323 / 621 | 371 / 559 |
+| usable contour rows | 478-658 | 478-670 | 478-556 | 478-556 |
+
+- Ref06 vs engine t=6.38: 33 sampled overlapping rows; mean left-edge offset 40.21 px and right-edge offset 53.79 px (reference extends farther on both sides). Use the per-row values in `f2_compact.json`; ignore the summary max_abs at contaminated base rows.
+- Ref07 vs engine t=7.15: 14 sampled overlapping rows because the invitation card hides the lower flap; mean offsets 47 px left and 59 px right. Use only visible rows 478-556.
+- Both later references therefore support the same qualitative open-flap correction as Ref04/05: current engine is too low/narrow. They do NOT match the old engine shape.
+
+### C2 temporal/design decision
+The C2 correction must NOT be blended back to the old narrow shape at t>=5. It should persist across the regular open-flap pose represented by Ref04/05/06/07. Implement as an open-pose-only adjustment, not a global `FLAP_DEPTH`/closed-pose change. Ref08 has a separately protected cached/hero flap contour and must remain unchanged. The old pixel-identical baseline expectations for Ref06/07 are superseded only for the flap pixels intentionally corrected; C3 must add explicit reference-contour acceptance while maintaining all unrelated regression checks.
