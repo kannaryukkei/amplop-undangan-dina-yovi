@@ -1,0 +1,19 @@
+{
+ "phase": "b1-baseline",
+ "summary": {
+  "n": 89,
+  "passed": 89,
+  "failed": 0
+ },
+ "results": [
+  {
+   "name": "b1-baseline-unmodified-suite-environment-control",
+   "result": "PASS",
+   "baseline_ref": "186c347dc0482b33dfd1d1e75eb46bd9d9bfcb1b",
+   "n": 89,
+   "passed": 89,
+   "failed": 0,
+   "seconds": 92.6
+  }
+ ]
+}

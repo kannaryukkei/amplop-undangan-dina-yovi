@@ -43,3 +43,26 @@ Branch: `b2/cp2-rounded-apex`. Owner approval: D1 only. D2 (complete rectangular
 - Build: `python build_standalone.py` OK (2214202 bytes, scratch copy).
 
 **Next action:** apply the patch and regenerate the asset (see Delivery), verify blob ids, then CP2-3: capture t=7.14/7.15/7.20 and earlier frames from the committed state with enlarged crops (CI-generated evidence), compare with `reference/07.webp`.
+
+## CP2-2 applied + CP2 QA + CP2-3 evidence (session of 2026-12-12/13; LOCAL commits, NOT pushed, NO CI run)
+
+**Push status:** not pushed. The sandbox had no Git credentials and the GitHub connector is text-only (cannot carry the binary WebP). Recovery: `git fetch <bundle> b2/cp2-rounded-apex` from the delivered bundle(s), or `git am --binary` the patches. `CI: none run; parked workflow untouched.`
+
+**CP2-2 (commit 0c3fd64).** Reviewed D1 patch applied (engine blob 6d786124..., verified). Asset regenerated with `rebuild_card_from_ref07` only (`main()` not run): 684x612, blob fa749322..., visible sha256 77617ae1... (all match). Alpha and visible RGB identical outside x=440..509; 0 black visible pixels; no other asset changed.
+Deviation from the patch: `D1_GATE_X1` 507 -> 505 so the generator's +-2 px guard equals the formal acceptance window x=440..504 (505..509 recorded as informational). Asset byte-identical either way; generator blob is `8b2c7a3f...` (patch expected b7c329e1...).
+
+**Environment control.** Unmodified B1 suite on 186c347: 89 PASS / 0 FAIL. On the D1 tree, unmodified suite: 80 PASS / 9 FAIL (the nine listed above). Matches the earlier session exactly.
+
+**`qa/b2_cp2_checks.py` results (aggregate: PASS_WITH_OPEN_OWNER_DECISION; 127 PASS, 1 OPEN_OWNER_DECISION, 3 INFO, 0 FAIL, 0 INCONCLUSIVE).**
+- Retargeted B1 on a scratch copy: 88 PASS + OD-1 open. 8 exact-once text retargets (card height 598->612 x4, apex constant 1156.75->1162.75 x2, V vertex run x2) plus one declared residual set: D1 tip box x=436..518,y=1138..1172 (all compared frames) and a t6.38-only residual (<=100 px, <=6 levels).
+- Justification of the t6.38 residual: the strict identity gate flagged 2 px (x~112..117, y=839). Control `noise-origin-control...`: new engine with the OLD pixels padded to 612 rows reproduces the identical 56 px / <=5 levels, so the cause is resampling of the taller image, not the apex. **Needs owner acceptance; reversible by dropping that one snippet.**
+- Apex gate x=440..504, +-2 px, t=7.14/7.15/7.20: PASS; max |err| 2 px (histogram new-Ref07: 0:20, -1:42, -2:3; columns at -2: 492, 494, 504). Systematic ~1 px high bias.
+- Positive control: pre-change build FAILS the same gate (max 8 px at x=469..473) at all three times.
+- Shoulder x=505..510 (informational): -2/-3/-2/-2/-3/-3 px at t=7.15. No corrective geometry.
+- Integrity: no paper below clip, no gaps, no detached paper, 0 black px in tip box; dark px (<35 luma) in tip box 1076 old -> 802 new (Ref07 903); changes at t7.15 = 374 px, all inside the declared box; t0.78 bit-identical; no browser errors or failed requests (favicon excluded). Synthetic detector controls (black, confinement, clip) all reject their injected faults.
+
+**CP2-3 evidence:** `forensics/b2/envelope/cp2/qa/evidence/` (full frames t6.38/7.14/7.15/7.20; 8x apex comparison sheets Ref07 | new | old | diffs; x4 diff images; earlier old-vs-new crops t0.78/2.40/6.38; `evidence_index.json`). Visually inspected t7.15: old apex is a flat shelf ~8 px high; new apex follows Ref07's rounded contour.
+
+**Known/unchanged:** the dark crescent and baked rim under the tip remain (D3, not touched). OD-1 `c7-owner-silhouette-t2.40` unresolved (~30 px vs 26 px tolerance; tolerance and annotation untouched). D2/D3 not started.
+
+**Next action:** push (see above), then run the parked workflow or CI on the pushed commit; owner to decide OD-1 and the t6.38 residual.

@@ -1,0 +1,1048 @@
+{
+ "summary": {
+  "overall": "PASS_WITH_OPEN_OWNER_DECISION",
+  "counts": {
+   "PASS": 127,
+   "OPEN_OWNER_DECISION": 1,
+   "INFO": 3
+  },
+  "head": "0c3fd6442c5f8ca132c03b0b649c7027e7585c7d",
+  "branch": "b2/cp2-rounded-apex",
+  "baseline_ref": "186c347dc0482b33dfd1d1e75eb46bd9d9bfcb1b",
+  "generated_at": "2026-12-12T23:52:23Z",
+  "open_owner_decisions": [
+   "c7-owner-silhouette-t2.40"
+  ],
+  "note": "PASS is never claimed for skipped/inconclusive checks; OD-1 is reported separately and is not counted as PASS."
+ },
+ "phases": {
+  "b1-baseline": {
+   "n": 89,
+   "passed": 89,
+   "failed": 0
+  },
+  "b1": {
+   "n": 89,
+   "passed": 88,
+   "retargets": 9
+  },
+  "cp2": null
+ },
+ "results": [
+  {
+   "name": "b1-baseline-unmodified-suite-environment-control",
+   "result": "PASS",
+   "baseline_ref": "186c347dc0482b33dfd1d1e75eb46bd9d9bfcb1b",
+   "n": 89,
+   "passed": 89,
+   "failed": 0,
+   "seconds": 92.6
+  },
+  {
+   "name": "b1:detached-seal-isolated-alpha",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-alpha-matches-ref07-silhouette",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-lower-corners-transparent",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-opaque-rgb",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-no-envelope-pixels",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-no-seal",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-no-rect-seam",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-wall-above-envelope-matches-02",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:moving-envelope-body-open-no-leaf-pixels",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:moving-front-pocket-no-leaf-pixels",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:moving-envelope-body-open-foliage-replaced",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:moving-front-pocket-foliage-replaced",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plants-identical-to-plate-where-opaque",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plants-only-foliage",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:body-no-interior-alpha-hole",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:pocket-no-interior-alpha-hole",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:front-pocket-source-covers-dynamic-mouth",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-envelope-body-open-no-islands",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-envelope-body-open-convex-no-notch",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-front-pocket-no-islands",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-flap-front-no-islands",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-flap-front-convex-no-notch",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-flap-back-no-islands",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-flap-back-convex-no-notch",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mask-body-matches-silhouette-quad",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:body-bottom-edge-is-velvet",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:engine-no-page-errors",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-artwork-registration-envelope",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-artwork-alpha-mask-preserved",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-stable-between-7.15-and-7.20",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-horizontal-extent-matches-ref07",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-exposure-centerline-matches-05",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-exposure-centerline-matches-owner-directed-mid-extraction",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-exposure-centerline-matches-07",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-card-top-boundary-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-card-left-right-boundaries",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-dz-monogram-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-headline-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref06-wordmark-visible-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-pocket-edge-matches-owner-directed-mid-extraction-profile",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-pocket-edge-matches-ref07-profile",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-camera-card-seal-and-body-transform-envelope",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-card-physical-boundary-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-card-artwork-anchor-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-flap-and-seal-scene-anchor-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-flap-shoulder-contour-registration",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-pocket-lower-boundary-profile",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref04-hairline-matches-engine-t2.40",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref04-no-card-body-exposed-at-t2.40",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref04-retargeted-gates-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:flap-contour-matches-ref04",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:flap-contour-matches-ref05",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:flap-contour-matches-ref06",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:flap-contour-matches-ref07-visible-rows",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:flap-contour-gate-positive-control-ref07",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-reveal-monotonic-2.40-3.00",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:unrelated-regions-unchanged-vs-approved-baseline",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:unrelated-regions-gate-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-unrelated-regions-polygon-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-paper-reveal-onset-sequence",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-paper-reveal-onset-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-v-contour-held-2.04-7.15",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-v-contour-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-owner-silhouette-t2.166",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-owner-silhouette-positive-control-t2.166",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-owner-silhouette-t2.40",
+   "result": "OPEN_OWNER_DECISION",
+   "note": "OD-1 unresolved: owner hand-drawn annotation deviates ~30 px vs 26 px tolerance; tolerance NOT widened, annotation NOT changed",
+   "measured": {
+    "t": 2.4,
+    "columns": {
+     "150": {
+      "engine_top": 852,
+      "owner_top": 856,
+      "top_err": -4,
+      "engine_bottom": 897,
+      "owner_bottom": 901,
+      "bottom_err": -4
+     },
+     "250": {
+      "engine_top": 849,
+      "owner_top": 839,
+      "top_err": 10,
+      "engine_bottom": 982,
+      "owner_bottom": 970,
+      "bottom_err": 12
+     },
+     "350": {
+      "engine_top": 853,
+      "owner_top": 858,
+      "top_err": -5,
+      "engine_bottom": 1067,
+      "owner_bottom": 1074,
+      "bottom_err": -7
+     },
+     "465": {
+      "engine_top": 852,
+      "owner_top": 858,
+      "top_err": -6,
+      "engine_bottom": 1162,
+      "owner_bottom": 1132,
+      "bottom_err": 30
+     },
+     "580": {
+      "engine_top": 851,
+      "owner_top": 858,
+      "top_err": -7,
+      "engine_bottom": 1085,
+      "owner_bottom": 1065,
+      "bottom_err": 20
+     },
+     "680": {
+      "engine_top": 851,
+      "owner_top": 847,
+      "top_err": 4,
+      "engine_bottom": 992,
+      "owner_bottom": 976,
+      "bottom_err": 16
+     }
+    },
+    "tolerance_px": 26,
+    "owner_bbox_xyxy": [
+     130.9,
+     839.5,
+     779.2,
+     1131.6
+    ],
+    "positive_control_shift40_passes": false,
+    "note": "owner annotation is hand-drawn (tolerance 26 px = recorded max deviation); the exact contour is gated by c7-v-contour-held-2.04-7.15. At t=2.166 the falling seal hides x=465 bottom."
+   }
+  },
+  {
+   "name": "b1:c7-owner-silhouette-positive-control-t2.4",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-seal-identical-to-approved-baseline",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-seal-guard-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:c7-no-browser-errors-in-c7-series",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mid-extraction-pocket-v-held-at-approved-depth",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:mid-extraction-pocket-v-held-positive-control",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-transition-zero-endpoints-and-monotonic-push",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:ref08-lower-envelope-covers-frame-edge",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:initial-envelope-pose-matches-01",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:initial-seal-matches-01",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:seal-attached-pose-matches-ref03",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:seal-attached-pose-matches-ref02",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:detached-seal-round-at-ref05",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-only-vs-02-outside-envelope",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:plate-only-edge-corr-vs-02",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:settled-frame-vs-02-outside",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:settled-frame-vs-02-envelope-interior",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:settled-top-edge-matches-02",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:settled-right-edge-matches-02",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:foliage-static-during-settle",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:background-static-during-settle",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:card-tail-hidden-below-envelope",
+   "result": "PASS"
+  },
+  {
+   "name": "b1:inner-mouth-inside-silhouette",
+   "result": "PASS"
+  },
+  {
+   "name": "engine-blob-is-reviewed-d1-engine",
+   "result": "PASS",
+   "actual": "6d78612488a0a37a185c0b73365956869bc2e858",
+   "expected": "6d78612488a0a37a185c0b73365956869bc2e858"
+  },
+  {
+   "name": "asset-git-blob-matches-expected",
+   "result": "PASS",
+   "actual": "fa7493229285fb1d0faac546d6e2ec9a22ddaca5",
+   "expected": "fa7493229285fb1d0faac546d6e2ec9a22ddaca5"
+  },
+  {
+   "name": "asset-size-684x612",
+   "result": "PASS",
+   "size_wh": [
+    684,
+    612
+   ]
+  },
+  {
+   "name": "asset-visible-pixel-sha256",
+   "result": "PASS",
+   "actual": "77617ae17acc17c6ebd53acfd1084503492e884049d5543f146c138893b34b2c",
+   "expected": "77617ae17acc17c6ebd53acfd1084503492e884049d5543f146c138893b34b2c"
+  },
+  {
+   "name": "asset-alpha-unchanged-outside-d1-window",
+   "result": "PASS",
+   "changed_px": 0
+  },
+  {
+   "name": "asset-visible-rgb-unchanged-outside-d1-window",
+   "result": "PASS",
+   "changed_px": 0
+  },
+  {
+   "name": "asset-no-black-visible-pixels",
+   "result": "PASS",
+   "black_visible_px": 0
+  },
+  {
+   "name": "engine-apex-vertices-equal-generator-boundary",
+   "result": "PASS",
+   "engine": [
+    [
+     440,
+     1146
+    ],
+    [
+     446,
+     1152
+    ],
+    [
+     450,
+     1155
+    ],
+    [
+     454,
+     1159
+    ],
+    [
+     458,
+     1161
+    ],
+    [
+     462,
+     1162
+    ],
+    [
+     466,
+     1163
+    ],
+    [
+     470,
+     1164
+    ],
+    [
+     474,
+     1164
+    ],
+    [
+     478,
+     1163
+    ],
+    [
+     482,
+     1163
+    ],
+    [
+     486,
+     1162
+    ],
+    [
+     490,
+     1161
+    ],
+    [
+     494,
+     1159
+    ],
+    [
+     498,
+     1157
+    ],
+    [
+     502,
+     1154
+    ],
+    [
+     510,
+     1147
+    ]
+   ],
+   "generator": [
+    [
+     440,
+     1146
+    ],
+    [
+     446,
+     1152
+    ],
+    [
+     450,
+     1155
+    ],
+    [
+     454,
+     1159
+    ],
+    [
+     458,
+     1161
+    ],
+    [
+     462,
+     1162
+    ],
+    [
+     466,
+     1163
+    ],
+    [
+     470,
+     1164
+    ],
+    [
+     474,
+     1164
+    ],
+    [
+     478,
+     1163
+    ],
+    [
+     482,
+     1163
+    ],
+    [
+     486,
+     1162
+    ],
+    [
+     490,
+     1161
+    ],
+    [
+     494,
+     1159
+    ],
+    [
+     498,
+     1157
+    ],
+    [
+     502,
+     1154
+    ],
+    [
+     510,
+     1147
+    ]
+   ]
+  },
+  {
+   "name": "apex-accuracy-t7.14",
+   "result": "PASS",
+   "ok": true,
+   "missing_columns": [],
+   "max_abs_err_px": 2,
+   "columns": 65,
+   "err_every_4px": {
+    "440": -1,
+    "444": -1,
+    "448": 0,
+    "452": 0,
+    "456": 0,
+    "460": -1,
+    "464": -1,
+    "468": 0,
+    "472": 0,
+    "476": -1,
+    "480": -1,
+    "484": -1,
+    "488": -1,
+    "492": -2,
+    "496": -1,
+    "500": -1,
+    "504": -2
+   },
+   "worst_columns": [
+    492,
+    494,
+    504,
+    440,
+    441
+   ],
+   "tolerance_px": 2,
+   "window_x": [
+    440,
+    504
+   ]
+  },
+  {
+   "name": "apex-accuracy-t7.15",
+   "result": "PASS",
+   "ok": true,
+   "missing_columns": [],
+   "max_abs_err_px": 2,
+   "columns": 65,
+   "err_every_4px": {
+    "440": -1,
+    "444": -1,
+    "448": 0,
+    "452": 0,
+    "456": 0,
+    "460": -1,
+    "464": -1,
+    "468": 0,
+    "472": 0,
+    "476": -1,
+    "480": -1,
+    "484": -1,
+    "488": -1,
+    "492": -2,
+    "496": -1,
+    "500": -1,
+    "504": -2
+   },
+   "worst_columns": [
+    492,
+    494,
+    504,
+    440,
+    441
+   ],
+   "tolerance_px": 2,
+   "window_x": [
+    440,
+    504
+   ]
+  },
+  {
+   "name": "apex-accuracy-t7.20",
+   "result": "PASS",
+   "ok": true,
+   "missing_columns": [],
+   "max_abs_err_px": 2,
+   "columns": 65,
+   "err_every_4px": {
+    "440": -1,
+    "444": -1,
+    "448": 0,
+    "452": 0,
+    "456": 0,
+    "460": -1,
+    "464": -1,
+    "468": 0,
+    "472": 0,
+    "476": -1,
+    "480": -1,
+    "484": -1,
+    "488": -1,
+    "492": -2,
+    "496": -1,
+    "500": -1,
+    "504": -2
+   },
+   "worst_columns": [
+    492,
+    494,
+    504,
+    440,
+    441
+   ],
+   "tolerance_px": 2,
+   "window_x": [
+    440,
+    504
+   ]
+  },
+  {
+   "name": "shoulder-x505-510-informational-t7.14",
+   "result": "INFO",
+   "signed_error_px": {
+    "505": -2,
+    "506": -3,
+    "507": -2,
+    "508": -2,
+    "509": -3,
+    "510": -3
+   },
+   "note": "informational only; unchanged right-shoulder segment; not a gate; no corrective geometry in CP2"
+  },
+  {
+   "name": "shoulder-x505-510-informational-t7.15",
+   "result": "INFO",
+   "signed_error_px": {
+    "505": -2,
+    "506": -3,
+    "507": -2,
+    "508": -2,
+    "509": -3,
+    "510": -3
+   },
+   "note": "informational only; unchanged right-shoulder segment; not a gate; no corrective geometry in CP2"
+  },
+  {
+   "name": "shoulder-x505-510-informational-t7.20",
+   "result": "INFO",
+   "signed_error_px": {
+    "505": -2,
+    "506": -3,
+    "507": -2,
+    "508": -2,
+    "509": -3,
+    "510": -3
+   },
+   "note": "informational only; unchanged right-shoulder segment; not a gate; no corrective geometry in CP2"
+  },
+  {
+   "name": "positive-control-baseline-fails-apex-gate-t7.14",
+   "result": "PASS",
+   "control_gate_result": "FAIL (expected)",
+   "max_abs_err_px": 8,
+   "worst_columns": [
+    469,
+    470,
+    471,
+    472,
+    473
+   ]
+  },
+  {
+   "name": "positive-control-baseline-fails-apex-gate-t7.15",
+   "result": "PASS",
+   "control_gate_result": "FAIL (expected)",
+   "max_abs_err_px": 8,
+   "worst_columns": [
+    469,
+    470,
+    471,
+    472,
+    473
+   ]
+  },
+  {
+   "name": "positive-control-baseline-fails-apex-gate-t7.20",
+   "result": "PASS",
+   "control_gate_result": "FAIL (expected)",
+   "max_abs_err_px": 8,
+   "worst_columns": [
+    469,
+    470,
+    471,
+    472,
+    473
+   ]
+  },
+  {
+   "name": "no-card-pixels-below-clip-t7.14",
+   "result": "PASS",
+   "violating_columns": {}
+  },
+  {
+   "name": "no-gaps-t7.14",
+   "result": "PASS",
+   "gap_rows_by_column": {}
+  },
+  {
+   "name": "no-detached-paper-t7.14",
+   "result": "PASS",
+   "detached_paper_px": 0,
+   "ref07_detached_px": 0
+  },
+  {
+   "name": "no-black-pixels-in-tip-box-t7.14",
+   "result": "PASS",
+   "black_px_new": 0,
+   "black_px_old": 0,
+   "ref07_black_px": 0
+  },
+  {
+   "name": "no-new-dark-artifacts-in-tip-box-t7.14",
+   "result": "PASS",
+   "dark_px_lt35_new": 802,
+   "dark_px_lt35_old": 1076,
+   "ref07_dark_px": 903,
+   "note": "C3/D3 baked-rim crescent is measured, not fixed: new must not exceed old"
+  },
+  {
+   "name": "no-card-pixels-below-clip-t7.15",
+   "result": "PASS",
+   "violating_columns": {}
+  },
+  {
+   "name": "no-gaps-t7.15",
+   "result": "PASS",
+   "gap_rows_by_column": {}
+  },
+  {
+   "name": "no-detached-paper-t7.15",
+   "result": "PASS",
+   "detached_paper_px": 0,
+   "ref07_detached_px": 0
+  },
+  {
+   "name": "no-black-pixels-in-tip-box-t7.15",
+   "result": "PASS",
+   "black_px_new": 0,
+   "black_px_old": 0,
+   "ref07_black_px": 0
+  },
+  {
+   "name": "no-new-dark-artifacts-in-tip-box-t7.15",
+   "result": "PASS",
+   "dark_px_lt35_new": 802,
+   "dark_px_lt35_old": 1076,
+   "ref07_dark_px": 903,
+   "note": "C3/D3 baked-rim crescent is measured, not fixed: new must not exceed old"
+  },
+  {
+   "name": "no-card-pixels-below-clip-t7.20",
+   "result": "PASS",
+   "violating_columns": {}
+  },
+  {
+   "name": "no-gaps-t7.20",
+   "result": "PASS",
+   "gap_rows_by_column": {}
+  },
+  {
+   "name": "no-detached-paper-t7.20",
+   "result": "PASS",
+   "detached_paper_px": 0,
+   "ref07_detached_px": 0
+  },
+  {
+   "name": "no-black-pixels-in-tip-box-t7.20",
+   "result": "PASS",
+   "black_px_new": 0,
+   "black_px_old": 0,
+   "ref07_black_px": 0
+  },
+  {
+   "name": "no-new-dark-artifacts-in-tip-box-t7.20",
+   "result": "PASS",
+   "dark_px_lt35_new": 802,
+   "dark_px_lt35_old": 1076,
+   "ref07_dark_px": 903,
+   "note": "C3/D3 baked-rim crescent is measured, not fixed: new must not exceed old"
+  },
+  {
+   "name": "confinement-t0.78-identical",
+   "result": "PASS",
+   "outside_changed_px": 0,
+   "outside_max_level": 0,
+   "inside_changed_px": 0,
+   "inside_max_level": 0
+  },
+  {
+   "name": "confinement-changes-inside-declared-d1-box",
+   "result": "PASS",
+   "frames": {
+    "0.78": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 0,
+     "inside_max_level": 0
+    },
+    "2.4": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 373,
+     "inside_max_level": 191
+    },
+    "6.38": {
+     "outside_changed_px": 56,
+     "outside_max_level": 5,
+     "inside_changed_px": 373,
+     "inside_max_level": 185
+    },
+    "7.14": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 374,
+     "inside_max_level": 152
+    },
+    "7.15": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 374,
+     "inside_max_level": 152
+    },
+    "7.2": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 374,
+     "inside_max_level": 152
+    },
+    "8.5": {
+     "outside_changed_px": 0,
+     "outside_max_level": 0,
+     "inside_changed_px": 379,
+     "inside_max_level": 146
+    }
+   },
+   "violations": {},
+   "box_xyxy": [
+    436,
+    1138,
+    518,
+    1172
+   ],
+   "allowance": "outside box: <= 100 px and <= 6/255 levels (measured raster noise of the taller card image); t=0.78 must be exactly identical"
+  },
+  {
+   "name": "confinement-d1-change-is-actually-present-t7.15",
+   "result": "PASS",
+   "inside_changed_px": 374,
+   "minimum": 100
+  },
+  {
+   "name": "detector-control-black-pixel-gate-rejects-injected-black",
+   "result": "PASS",
+   "injected_black_px": 20
+  },
+  {
+   "name": "detector-control-confinement-gate-rejects-outside-change",
+   "result": "PASS",
+   "outside_changed_px": 400,
+   "outside_max_level": 177,
+   "inside_changed_px": 0,
+   "inside_max_level": 0
+  },
+  {
+   "name": "detector-control-clip-gate-rejects-paper-below-clip",
+   "result": "PASS",
+   "flagged_columns": [
+    466,
+    467,
+    468,
+    469,
+    470,
+    471
+   ]
+  },
+  {
+   "name": "noise-origin-control-t6.38-taller-image-alone-reproduces-outside-box-change",
+   "result": "PASS",
+   "real_px": 56,
+   "control_px": 56,
+   "max_level": 5,
+   "identical": true
+  },
+  {
+   "name": "no-browser-errors-or-failed-requests-new-build",
+   "result": "PASS",
+   "errors": [],
+   "frames_rendered": 7
+  },
+  {
+   "name": "no-browser-errors-or-failed-requests-baseline-build",
+   "result": "PASS",
+   "errors": []
+  }
+ ]
+}

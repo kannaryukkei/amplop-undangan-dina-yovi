@@ -1,0 +1,29 @@
+{
+ "files": [
+  "full_new_t6.38.png",
+  "full_new_t7.14.png",
+  "full_new_t7.15.png",
+  "full_new_t7.20.png",
+  "apex_comparison_t7.14.png",
+  "diff_vs_ref07_new_t7.14_x4.png",
+  "diff_vs_ref07_old_t7.14_x4.png",
+  "apex_comparison_t7.15.png",
+  "diff_vs_ref07_new_t7.15_x4.png",
+  "diff_vs_ref07_old_t7.15_x4.png",
+  "apex_comparison_t7.20.png",
+  "diff_vs_ref07_new_t7.20_x4.png",
+  "diff_vs_ref07_old_t7.20_x4.png",
+  "earlier_old_vs_new_crop_t0.78.png",
+  "earlier_old_vs_new_crop_t2.40.png",
+  "earlier_old_vs_new_crop_t6.38.png"
+ ],
+ "crop_xyxy": [
+  420,
+  1120,
+  530,
+  1185
+ ],
+ "scale": 8,
+ "layout": "panels: Ref07 | NEW; OLD | diff(NEW,Ref07) x1; diff(OLD,Ref07) | (blank); grid is 2x3",
+ "browser_errors": []
+}
