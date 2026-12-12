@@ -56,6 +56,13 @@ APEX_WINDOW = (440, 510)       # columns around the rounded notch / V apex
 MASK_THR = 8                   # per-channel difference regarded as "layer present" in composite masks
 ZOOM = dict(x0=380, x1=560, y0=1110, y1=1200, scale=4)
 FULL = dict(x0=60, x1=882, y0=780, y1=1260)
+# Card-bottom search window.  The upper limit is unchanged; the lower limit is the canvas height (last row = H-1).
+# The former hard limit of row 1299 clamped the card bottom wherever the card extends below it (t<=4.40).
+CARD_SEARCH_Y0 = 600
+CARD_SEARCH_Y1 = H
+# vis_row (visible card = card alpha x (1 - pocket opacity)) keeps the ORIGINAL window; it is a different measurement
+# and must not change silently.  Columns that touch this limit are now reported (vis_row_columns_at_window_limit).
+VIS_ROW_Y0, VIS_ROW_Y1 = 600, 1300
 
 # ----------------------------------------------------------------------------------------------
 # Page-side instrumentation (installed once; wraps engine *instance* methods and Canvas prototype)
@@ -302,6 +309,48 @@ def lowest_half_row(O, x, y0=600, y1=1300):
     return y0 + y, y0 + r
 
 
+def card_bottom_edge(O, x, y0=CARD_SEARCH_Y0, y1=None):
+    """Lowest row with O>=0.5 in column x and its sub-pixel crossing (same formula as lowest_half_row).
+
+    Returns (y, row, status).  status is
+      "ok"      a card edge with opacity < 0.5 below it was found inside the search window,
+      "missing" no row of the column reaches O>=0.5 (card absent in this column) -> y is None,
+      "clamped" the lowest row reaches O>=0.5 at the last searched row, so the true edge is at or beyond the
+                search limit and is NOT measured -> y is None (the limit is never returned as an edge).
+    The search runs to the canvas height by default."""
+    y1 = O.shape[0] if y1 is None else min(int(y1), O.shape[0])
+    col = O[y0:y1, x]
+    idx = np.nonzero(col >= 0.5)[0]
+    if idx.size == 0:
+        return None, None, "missing"
+    r = int(idx[-1])
+    if r == col.size - 1:
+        return None, y0 + r, "clamped"
+    b = float(col[r])
+    a = float(col[r + 1])
+    y = (r + 0.5) + ((b - 0.5) / (b - a) if b > a else 0.5)
+    return y0 + y, y0 + r, "ok"
+
+
+def card_edge_diag(status, cols=None):
+    """Per-measurement search diagnostics: counts, clamped column coordinates, and a run-length record of the
+    status of EVERY sampled column ([x_first, x_last, status])."""
+    cols = [int(x) for x in (COLS if cols is None else cols)]
+    runs = []
+    for x, st in zip(cols, status):
+        if runs and runs[-1][2] == st and runs[-1][1] == x - 1:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x, st])
+    return {"search_rows": [CARD_SEARCH_Y0, CARD_SEARCH_Y1 - 1],
+            "sampled_columns": len(cols),
+            "found_columns": sum(s == "ok" for s in status),
+            "clamped_columns": sum(s == "clamped" for s in status),
+            "clamped_column_x": [x for x, s in zip(cols, status) if s == "clamped"],
+            "missing_columns": sum(s == "missing" for s in status),
+            "status_runs": runs}
+
+
 def diff_top_edge(D, x, hint, thr=12):
     if not np.isfinite(hint):
         return None
@@ -349,11 +398,13 @@ def measure_card(pr: Probe, t, shift=0.0, off=False, shadow=False):
     O = opacity(w, k)
     bottom = np.full(len(COLS), np.nan)
     row = np.full(len(COLS), np.nan)
+    status = []
     for i, x in enumerate(COLS):
-        y, r = lowest_half_row(O, int(x))
-        if y is not None:
+        y, r, st = card_bottom_edge(O, int(x))
+        status.append(st)
+        if st == "ok":                      # clamped / missing columns stay NaN: never a window-limit value
             bottom[i], row[i] = y, r
-    return {"O": O, "bottom": bottom, "row": row}
+    return {"O": O, "bottom": bottom, "row": row, "status": status}
 
 
 def luma(a):
@@ -406,6 +457,7 @@ def measure_time(pr: Probe, t, refs, baked, outdir: Path, diag: Path):
     diff_top = np.full(n, np.nan)
     occl = {"seal": np.zeros(n, bool), "plants": np.zeros(n, bool), "flap_lip": np.zeros(n, bool)}
     vis_row = np.full(n, np.nan)
+    vis_at_limit = []
     vis = cd["O"] * (1.0 - pr_real["O"])
     for i, x in enumerate(COLS):
         x = int(x)
@@ -418,9 +470,11 @@ def measure_time(pr: Probe, t, refs, baked, outdir: Path, diag: Path):
             occl["seal"][i] = bool(seal_m[r0:r1, x].any())
             occl["plants"][i] = bool(plants_m[r0:r1, x].any())
             occl["flap_lip"][i] = bool(flap_m[r0:r1, x].any())
-        _, vr = lowest_half_row(vis, x)
+        _, vr = lowest_half_row(vis, x, VIS_ROW_Y0, VIS_ROW_Y1)
         if vr is not None:
             vis_row[i] = vr
+            if vr == VIS_ROW_Y1 - 1:
+                vis_at_limit.append(x)
 
     clip_px = pk["edge"]
     real_px = pr_real["edge"]
@@ -531,6 +585,11 @@ def measure_time(pr: Probe, t, refs, baked, outdir: Path, diag: Path):
             "exposed_gap_pixels": gap_n, "exposed_gap_mean_rgb_in_composite": gap_rgb,
             "exposed_gap_pixels_covered_by_seal": gap_seal, "by_flap_or_lip": gap_flap, "by_plants": gap_plants,
             "card_columns_with_alpha_boundary": int(np.isfinite(card_b).sum()),
+            "card_edge_search": {
+                "card_alpha": card_edge_diag(cd["status"]),
+                "card_alpha_with_shadow_pass": card_edge_diag(cg["status"]),
+                "vis_row_window_rows": [VIS_ROW_Y0, VIS_ROW_Y1 - 1],
+                "vis_row_columns_at_window_limit": vis_at_limit},
             "shadow_ghost_extra_reach_below_card_alpha_edge_px": stats(ghost_extra),
             "apex_card_bottom_in_notch_window": rnd(np.nanmax(np.where(win, card_b, np.nan))) if np.isfinite(card_b[win]).any() else None,
             "apex_pocket_edge_in_notch_window": rnd(np.nanmax(np.where(win, real_px, np.nan))) if np.isfinite(real_px[win]).any() else None,
@@ -616,6 +675,37 @@ def contact_sheet(diag: Path, times, prefix, out_name, cell_w=480):
 # ----------------------------------------------------------------------------------------------
 # Positive controls
 # ----------------------------------------------------------------------------------------------
+def evaluate_card_shift(cb, cs, shift=5.0):
+    """Card-shift positive control on two measure_card() results (baseline, shifted).  Returns (passed, details).
+
+    Validity precondition: every column that carries card opacity in either measurement (status != "missing") must
+    hold a valid, unclamped edge in BOTH.  Columns missing in both are outside the card and are only counted.
+    If the precondition fails the control is invalid (passed=False, valid=False) and NO displacement is computed.
+    Acceptance thresholds are unchanged: >300 columns, |median-shift|<0.3 px, p95|error|<0.6 px."""
+    sb, ss = np.asarray(cb["status"]), np.asarray(cs["status"])
+    present = (sb != "missing") | (ss != "missing")
+    bad = present & ((sb != "ok") | (ss != "ok"))
+    det = {"shift_px": shift, "baseline_edge_diag": card_edge_diag(list(sb)), "shifted_edge_diag": card_edge_diag(list(ss)),
+           "columns_present": int(present.sum()), "columns_absent_in_both": int((~present).sum())}
+    if not present.any() or bad.any():
+        if not present.any():
+            reason = "no card columns found in baseline or shifted measurement"
+        else:
+            reason = ("invalid precondition: %d sampled column(s) clamped (baseline %d, shifted %d) or without a valid edge "
+                      "in both measurements; displacement not computed" % (
+                          int(bad.sum()), int((sb == "clamped").sum()), int((ss == "clamped").sum())))
+        det.update(valid=False, reason=reason, invalid_column_x=[int(x) for x in COLS[bad]])
+        return False, det
+    ok2 = present
+    delta = (cs["bottom"] - cb["bottom"])[ok2]
+    p95 = float(np.percentile(np.abs(delta - shift), 95)) if delta.size else None
+    mx = float(np.max(np.abs(delta - shift))) if delta.size else None
+    passed = delta.size > 300 and abs(np.median(delta) - shift) < 0.3 and p95 is not None and p95 < 0.6
+    det.update(valid=True, columns=int(delta.size), median_delta=np.median(delta) if delta.size else None,
+               p95_abs_error=p95, max_abs_error=mx)
+    return bool(passed), det
+
+
 def run_controls(pr: Probe, ts=(4.40, 7.15)):
     res = []
 
@@ -644,13 +734,8 @@ def run_controls(pr: Probe, ts=(4.40, 7.15)):
             detected_columns=int(np.isfinite(off["edge"]).sum()), max_opacity_rows700_1300=float(off["O"][700:1300].max()))
         cb = measure_card(pr, t)
         cs = measure_card(pr, t, shift=5.0)
-        ok2 = np.isfinite(cb["bottom"]) & np.isfinite(cs["bottom"])
-        delta = (cs["bottom"] - cb["bottom"])[ok2]
-        card_shift_p95 = float(np.percentile(np.abs(delta - 5.0), 95)) if delta.size else None
-        card_shift_max = float(np.max(np.abs(delta - 5.0))) if delta.size else None
-        rec("card_shift_5px_edge_follows", t, delta.size > 300 and abs(np.median(delta) - 5.0) < 0.3 and card_shift_p95 is not None and card_shift_p95 < 0.6,
-            columns=int(delta.size), median_delta=np.median(delta) if delta.size else None,
-            p95_abs_error=card_shift_p95, max_abs_error=card_shift_max)
+        passed, det = evaluate_card_shift(cb, cs, 5.0)
+        rec("card_shift_5px_edge_follows", t, passed, **det)
         co = measure_card(pr, t, off=True)
         rec("card_missing_boundary_not_detected", t, int(np.isfinite(co["bottom"]).sum()) == 0 and float(co["O"][700:1300].max()) < 0.05,
             detected_columns=int(np.isfinite(co["bottom"]).sum()), max_opacity_rows700_1300=float(co["O"][700:1300].max()))
@@ -797,6 +882,9 @@ def main():
             "Probe frames disable seal, plants and flap/lip to isolate geometry; their real occlusion is reported through "
             "composite single-layer-removal masks (threshold %d levels)." % MASK_THR,
             "Ref07 comparison uses CP1B2A integer lowest-row convention (+-1 px antialias uncertainty).",
+            "Card-bottom search spans rows 600..1671 (canvas height). A column whose card opacity is >=0.5 at row 1671 is "
+            "reported as clamped (NaN, never a limit value). vis_row keeps its original 600..1299 window; columns at that "
+            "limit are listed in card_edge_search.vis_row_columns_at_window_limit.",
         ])
     (out / "runtime_geometry_summary.json").write_text(json.dumps(clean(status), indent=1))
     print(json.dumps(clean({k: status[k] for k in ("ok", "page_errors", "controls_all_pass", "elapsed_s", "captures")}), indent=1))
