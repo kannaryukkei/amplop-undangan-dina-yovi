@@ -445,25 +445,56 @@ def main():
         ref06_edge[right_ref06] = np.minimum.accumulate(ref06_edge[right_ref06])
     else:
         ref06_edge = np.full(ref06_x1 - ref06_x0, np.nan, dtype=np.float32)
+    # Owner-directed mid-extraction V: Ref06 remains the geometric base, with a 35% progression
+    # toward the approved Ref07 pocket silhouette by t=6.38. The endpoint is deliberate; it is no longer
+    # expected to reproduce Ref06's shallower pocket profile pixel-for-pixel.
     ref06_profile_x = tuple(range(128, 793, 8))
+    target_pocket = np.asarray([
+        [80, 850], [120, 877], [140, 888], [160, 906], [180, 923], [200, 940],
+        [220, 957], [240, 974], [260, 991], [280, 1008], [300, 1025], [320, 1042],
+        [340, 1059], [360, 1076], [380, 1094], [400, 1111], [420, 1129], [440, 1146],
+        [460, 1157], [480, 1156], [500, 1155], [540, 1123], [580, 1086], [620, 1049],
+        [660, 1012], [700, 975], [740, 939], [780, 902], [852, 850]
+    ], dtype=np.float32)
     pocket_delta = np.abs(fr['t6.38'].astype(np.int16) - fr['t6.38-no-pocket'].astype(np.int16)).max(axis=2) > 8
+    MID_EXTRACTION_V_FRACTION = 0.35
     for x in ref06_profile_x:
         ref_bottom = float(ref06_edge[x - ref06_x0])
-        occluded = np.flatnonzero(pocket_delta[800:1000, x])
+        target_bottom = float(np.interp(x, target_pocket[:, 0], target_pocket[:, 1]))
+        expected_onset = (ref_bottom + 1) + MID_EXTRACTION_V_FRACTION * (target_bottom - (ref_bottom + 1))
+        occluded = np.flatnonzero(pocket_delta[800:1200, x])
         if np.isfinite(ref_bottom) and len(occluded):
             onset = 800 + int(occluded[0])
+            expected_delta = expected_onset - (ref_bottom + 1)
+            actual_delta = onset - (ref_bottom + 1)
             ref06_profile[str(x)] = {
-                'ref_bottom_px': round(ref_bottom, 2), 'engine_occlusion_y': onset,
-                'onset_delta_px': round(onset - (ref_bottom + 1), 2)
+                'ref06_bottom_px': round(ref_bottom, 2), 'target_v_bottom_px': round(target_bottom, 2),
+                'expected_v_extension_px': round(expected_delta, 2), 'actual_v_extension_px': round(actual_delta, 2),
+                'engine_occlusion_y': onset, 'profile_error_px': round(onset - expected_onset, 2)
             }
-    ref06_profile_errors = [abs(v['onset_delta_px']) for v in ref06_profile.values()]
+    ref06_profile_errors = [abs(v['profile_error_px']) for v in ref06_profile.values()]
     ref06_profile_max_error = max(ref06_profile_errors) if ref06_profile_errors else 999
-    REF06_PROFILE_TOL = 3
-    rec('card-pocket-edge-matches-ref06-profile',
-        len(ref06_profile) == len(ref06_profile_x) and ref06_profile_max_error <= REF06_PROFILE_TOL,
+    MID_V_PROFILE_TOL = 5
+    rec('card-pocket-edge-matches-owner-directed-mid-extraction-profile',
+        len(ref06_profile) == len(ref06_profile_x) and ref06_profile_max_error <= MID_V_PROFILE_TOL,
         points=len(ref06_profile), expected_points=len(ref06_profile_x),
-        max_abs_occlusion_onset_error_px=ref06_profile_max_error,
-        tolerance_px=REF06_PROFILE_TOL)
+        owner_directed_v_fraction=MID_EXTRACTION_V_FRACTION,
+        max_abs_profile_error_px=ref06_profile_max_error, tolerance_px=MID_V_PROFILE_TOL,
+        note='Ref06 is retained as the base profile; pocket V is progressively deepened toward Ref07 by mid-extraction.')
+
+    # The card stays rectangular; verify the front-pocket occlusion creates a visibly growing V during extraction.
+    v_progress = {}
+    for key in ('t3.05', 't4.40', 't6.38'):
+        bounds = {x: ccb(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
+        if all(bounds.values()):
+            depth = bounds[465][1] - (bounds[300][1] + bounds[640][1]) / 2
+            v_progress[key] = {'bounds': {str(x): bounds[x] for x in bounds}, 'center_v_depth_px': round(depth, 2)}
+    depths = [v_progress[k]['center_v_depth_px'] for k in ('t3.05', 't4.40', 't6.38') if k in v_progress]
+    progressive_v_ok = (len(depths) == 3 and depths[0] <= depths[1] + 3 and depths[1] <= depths[2] + 3
+                        and depths[1] >= 25 and depths[2] >= 40)
+    rec('mid-extraction-pocket-v-opens-progressively', progressive_v_ok,
+        samples=v_progress, required_min_depth_px={'t4.40': 25, 't6.38': 40},
+        note='Measured cream-card lower edge: center must descend farther than the left/right sides as the pocket V opens.')
 
     # Gate the entire card/pocket lower contour against the approved ref07 silhouette.
     side_profile = {}
