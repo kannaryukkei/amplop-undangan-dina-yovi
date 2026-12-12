@@ -166,6 +166,17 @@ _drawPocket(ctx,t){
   const a=points[lo],b=points[hi],u=clamp((x-a[0])/(b[0]-a[0]),0,1);
   return lerp(a[1],b[1],u);
  };
+ // B1-C7 (owner Option A): the paper silhouette recedes from the flap edge to the Ref07 V over t=1.92..2.04 (smoothstep) and the V is held until Ref07 at t=7.15.
+ if(t>=C1.start&&t<7.15){
+  const q=clamp((t-C1.start)/(2.04-C1.start),0,1),e=q*q*(3-2*q),tip=e<1?this._flapPoint(CX,this.sample(t).flapAngle):null;
+  const xs=e<1?[...new Set([...target.map(([x])=>x),...Array.from({length:194},(_,i)=>80+i*4),CX])].sort((a,b)=>a-b):target.map(([x])=>x);
+  const yv=(x)=>{const v=profileAt(target,x);if(!tip)return v;const f=Math.min(v,812+(tip.y-812)*(x<=CX?(x-80)/(CX-80):(852-x)/(852-CX))-C1.seam);return f+(v-f)*e;};
+  ctx.save();ctx.beginPath();ctx.moveTo(xs[0],yv(xs[0]));
+  for(const x of xs.slice(1))ctx.lineTo(x,yv(x));
+  ctx.lineTo(900,1500);ctx.lineTo(60,1500);ctx.closePath();ctx.clip();
+  ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);ctx.restore();
+  return;
+ }
  const baseAt=(x)=>x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
  const c1Edge=t>=C1.start&&t<C1.flatEnd?(tip=>x=>812+(tip.y-812)*(x<=CX?(x-80)/(CX-80):(852-x)/(852-CX))-C1.seam)(this._flapPoint(CX,this.sample(t).flapAngle)):null;
  const ref07Blend=easeInOut(segment(t,6.38,7.15)),ref08Blend=easeInOut(segment(t,...TIMELINE.pushIn));

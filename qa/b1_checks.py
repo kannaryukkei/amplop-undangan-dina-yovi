@@ -307,16 +307,27 @@ def main():
         else: rec(name, False, ref_bounds=ref_card, engine_bounds=got_card)
     # C3 retarget: the engine at t=2.40 is the Ref04 hairline state (gated separately). Ref05 is compared with the engine at t=2.72,
     # the nearest rendered frame inside the documented Ref05 window 2.60-2.72. Tolerance (6 px) and metric are unchanged.
-    check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.72'], 760, 1001, tol=6)
-    results[-1].update(engine_time=2.72, retargeted_from_time=2.40, tolerance_px=6,
-                       retarget_reason='engine t=2.40 is the Ref04 hairline state after C1; Ref05 timeline mapping (about 2.60-2.72) awaits owner confirmation')
+    # C7 retarget (owner Option A): Ref05 remains the card-TOP registration reference (tolerance 6 px, unchanged), but the lower end of the centerline is no longer
+    # Ref05's flat strip (884): the owner-approved sequence holds the Ref07 V from t=2.04, so at t=2.72 the centerline bottom must equal the approved V apex
+    # (Ref07 card/pocket bottom at x=465, 1156.75 px, the same constant used by the Ref06 centerline gate below). Search window extended to y=1200 for that reason.
+    C7_V_APEX_BOTTOM = 1156.75
+    ref05_center = card_column_bounds(K05, 760, 1001); got05_center = card_column_bounds(fr['t2.72'], 760, 1200)
+    if ref05_center and got05_center:
+        start_err05 = abs(got05_center[0] - ref05_center[0]); end_err05 = abs((got05_center[1] + 1) - C7_V_APEX_BOTTOM)
+        rec('card-exposure-centerline-matches-05', start_err05 <= 6 and end_err05 <= 6, ref_bounds_y_count=ref05_center, engine_bounds_y_count=got05_center,
+            start_error_px=start_err05, v_apex_end_error_px=round(end_err05, 2), expected_v_apex_bottom_px=C7_V_APEX_BOTTOM, tolerance_px=6,
+            engine_time=2.72, retargeted_from_time=2.40, c7_retarget='top vs Ref05 (tol 6, unchanged); bottom vs approved Ref07 V apex instead of Ref05 flat-strip bottom',
+            superseded_expectation='Ref05 flat strip bottom y=884 (V=0) conflicts with owner Option A (V established by t=2.72)')
+    else: rec('card-exposure-centerline-matches-05', False, ref_bounds=ref05_center, engine_bounds=got05_center)
     # Ref06's original shallow lower edge is intentionally deepened by the owner-directed mid-extraction V.
     # Preserve its card-top anchor, but compare the centerline bottom against the 35% Ref07 progression.
     MID_EXTRACTION_V_FRACTION = 0.35
     ref06_center = card_column_bounds(K06, 500, 1100)
     got06_center = card_column_bounds(fr['t6.38'], 500, 1200)
     if ref06_center and got06_center:
-        expected_center_bottom = (ref06_center[1] + 1) + MID_EXTRACTION_V_FRACTION * (1156.75 - (ref06_center[1] + 1))
+        # C7 retarget: the owner-directed 35 % mid-extraction V is superseded by Option A (the full Ref07 V is held from t=2.04), so the expected centerline
+        # bottom at t=6.38 is the approved V apex itself (same 8 px tolerance, same Ref06 card-top anchor).
+        expected_center_bottom = 1156.75
         start_error = abs(got06_center[0] - ref06_center[0])
         end_error = abs(got06_center[1] - expected_center_bottom)
         rec('card-exposure-centerline-matches-owner-directed-mid-extraction',
@@ -324,7 +335,8 @@ def main():
             ref06_bounds_y_count=ref06_center, engine_bounds_y_count=got06_center,
             expected_mid_v_bottom_px=round(expected_center_bottom, 2),
             start_error_px=start_error, mid_v_end_error_px=round(end_error, 2), tolerance_px=8,
-            note='Ref06 remains the card-top/base pose; its lower edge is intentionally advanced 35% toward the Ref07 V profile.')
+            c7_retarget='expected bottom = full Ref07 V apex (1156.75) instead of the 35 % mid-extraction V; top anchor vs Ref06 unchanged',
+            note='Ref06 remains the card-top/base pose; its lower edge is the held Ref07 V (owner Option A).')
     else:
         rec('card-exposure-centerline-matches-owner-directed-mid-extraction', False,
             ref06_bounds_y_count=ref06_center, engine_bounds_y_count=got06_center)
@@ -477,7 +489,8 @@ def main():
     for x in ref06_profile_x:
         ref_bottom = float(ref06_edge[x - ref06_x0])
         target_bottom = float(np.interp(x, target_pocket[:, 0], target_pocket[:, 1]))
-        expected_onset = (ref_bottom + 1) + MID_EXTRACTION_V_FRACTION * (target_bottom - (ref_bottom + 1))
+        # C7 retarget: Option A holds the full Ref07 V, so the expected pocket-occlusion onset is the approved V contour itself.
+        expected_onset = target_bottom
         occluded = np.flatnonzero(pocket_delta[800:1200, x])
         if np.isfinite(ref_bottom) and len(occluded):
             onset = 800 + int(occluded[0])
@@ -490,13 +503,14 @@ def main():
             }
     ref06_profile_errors = [abs(v['profile_error_px']) for v in ref06_profile.values()]
     ref06_profile_max_error = max(ref06_profile_errors) if ref06_profile_errors else 999
-    MID_V_PROFILE_TOL = 5
+    MID_V_PROFILE_TOL = 2   # C7: tightened from 5 px (measured max error 1.5 px against the Ref07 contour)
     rec('card-pocket-edge-matches-owner-directed-mid-extraction-profile',
         len(ref06_profile) == len(ref06_profile_x) and ref06_profile_max_error <= MID_V_PROFILE_TOL,
         points=len(ref06_profile), expected_points=len(ref06_profile_x),
         owner_directed_v_fraction=MID_EXTRACTION_V_FRACTION,
         max_abs_profile_error_px=ref06_profile_max_error, tolerance_px=MID_V_PROFILE_TOL,
-        note='Ref06 is retained as the base profile; pocket V is progressively deepened toward Ref07 by mid-extraction.')
+        c7_retarget='expected occlusion onset = approved Ref07 V contour (full V held from t=2.04); the 35 % mid-extraction profile is superseded; tolerance tightened 5 -> 2 px',
+        note='At t=6.38 the pocket edge is the held Ref07 V (owner Option A).')
 
     # The card stays rectangular; verify the front-pocket occlusion creates a visibly growing V during extraction.
     v_progress = {}

@@ -92,3 +92,48 @@ The owner selected **Option A — keep the V until Ref07** (final; not to be ask
 ## CP2-pre — V2 prototype verification (2026-12-12; engine NOT modified)
 Run of `forensics/c7/c7_proto.py` @ `e8203db2aa443f35093b9bbb310c5cbbe9728b41`; results and visual review in `forensics/c7/v2_run/V2_VERIFICATION.md`, raw data in `forensics/c7/v2_run/metrics.json` and `gate_summary.json`.
 Summary: no page errors; V2 frames at t=1.90, 7.15, 10.80 identical to the current engine; V2 == V1 from t=2.04; silhouette IoU vs owner annotation 0.881 at t=2.40; 7 of 75 B1 gates fail under V2 (same 7 as V1, to be retargeted in CP3). Remaining visual risk: paper fully exposed at t=2.00-2.10 while the flap is only partly lifted. `src/engine.js` still blob `8f2bd2b52f619c28952c5acb59462c3ceeee9898`. Status: V2 geometry/timing verified by execution and inspection; AWAITING go-ahead for CP2 engine implementation. Owner visual approval NOT given.
+
+---
+
+## CP2 + CP3 (appended 2026-12-12 by the continuing Claude session; the CP0/CP1/CP1b/CP2-pre records above are preserved unchanged)
+
+### State found on takeover (verified)
+- Remote `b1/scene-static-reconstruction` HEAD = `bec7ae5e23edc4b8f4e9629323454eb609ab11ef` (docs(c7): seal timing investigation). No CP2/CP3 file had been committed; `src/engine.js` and `qa/*` unchanged on the remote.
+- The previous session's local working copy did NOT survive (the sandbox had no checkout). The CP2 patch was therefore rebuilt from `forensics/c7/c7_proto.py` and the live engine, not recreated blindly.
+
+### CP2 - engine (src/engine.js, +11 / -0)
+`_drawPocket` gets one early branch for `C1.start (1.92) <= t < 7.15`: smoothstep (1.92..2.04) from the flap-edge line (`flap = 812 + (tip.y-812)*..., minus C1.seam`) to the Ref07 `target` V, then the V is drawn and held. It reuses the engine's own `target`, `profileAt`, `lerp`, `clamp`, `C1.seam`, `CX`, `BOX.pocket`. Everything outside the window runs the original code path untouched. Seal, flap, card, assets, draw order, timeline constants: unchanged.
+Verification (`forensics/c7/cp2_equiv.py`, Chromium, 941x1672): rendered A = original engine, B = V2 prototype injected into the original engine, C = patched source engine.
+- C == B with **0 differing pixels** at all 21 timestamps (required 1.90, 2.00, 2.10, 2.166, 2.40, 2.72, 4.40, 6.38, 7.15, 10.80, plus 1.92, 1.96, 2.04, 2.82, 3.05, 5.00, 6.50, 7.00, 7.149, 7.20, 8.50).
+- C == A with 0 differing pixels at t=1.90, 7.15, 7.20, 8.50, 10.80. C != A at 2.00..6.50 (patch is active; positive control). t=7.149 differs from A by 797 px in both B and C (inside the window by design).
+- No page or console errors in any of the three runs. Raw data: `forensics/c7/cp2_cp3_run/cp2_equiv.json`.
+- Rendered frames t=2.00, 2.10, 2.166, 2.40, 2.72, 4.40, 6.38, 7.15 were inspected: real cream invitation artwork inside the V, V held through 6.38, Ref07 state at 7.15.
+
+### CP3 - QA retarget (qa/b1_checks.py +~30 lines, qa/b1_c3.py +~300 lines; no test deleted, names of the 7 kept)
+Baseline before CP3 (original QA on patched engine): 68 PASS / 7 FAIL, the seven named in the task. After: **88 PASS / 0 FAIL** (75 original names all still present + 13 new).
+Retargeted (each record carries `c7_retarget`): 
+1. card-exposure-centerline-matches-05: top vs Ref05 (tol 6, unchanged); bottom vs the approved V apex 1156.75 (was Ref05 flat-strip bottom 884). Measured top err 0, apex err 0.25.
+2. ...-owner-directed-mid-extraction: expected bottom = full V apex (was 35 % V); tol 8 unchanged; measured 0.75.
+3. card-pocket-edge-...-profile: expected occlusion onset = Ref07 V contour (was 35 % profile); tolerance TIGHTENED 5 -> 2 px; measured max 1.5.
+4. ref04-hairline-matches-engine-t2.40: paper top vs Ref04 hairline top (HAIR_TOL 3, unchanged, measured max 3) + paper body present; hairline thickness equality removed (superseded).
+5. ref04-no-card-body-exposed-at-t2.40: reference still None at 7 columns; engine must show >= 30 px body at all 7 (measured 36..151).
+6. card-reveal-monotonic-2.40-3.00: monotonic rise kept; "no card at 2.40" replaced by "exposed at 2.40"; V-spread tolerance 12 unchanged (measured <= 3).
+7. unrelated-regions-unchanged-vs-approved-baseline: the only new allowed region is the approved V-paper polygon (x80..852, y840 down to the Ref07 contour + 4 px) at t2.40 and t6.38; strict identity elsewhere unchanged; floors prove the change is really present (60000 / 50000 px, measured 128245 / 124324). t7.15 / t7.20: 0 px in polygon, 0 unexplained.
+Added: c7-paper-reveal-onset-sequence (+positive control), c7-v-contour-held-2.04-7.15 (+positive control; 13 columns x 26 times, tol 2 px, worst 1.5, drift <= 2), c7-owner-silhouette-t2.166 / t2.40 (+controls; owner hand-drawn tolerance 26 px, columns recorded in V2_VERIFICATION.md), c7-seal-identical-to-approved-baseline (+control; poses pinned from original engine to 1e-5, rendered gold centroid within 1 px), c7-unrelated-regions-polygon-positive-control, ref04-retargeted-gates-positive-control, c7-no-browser-errors-in-c7-series.
+Discrimination test: the retargeted QA run against the ORIGINAL engine fails exactly the 7 retargeted + 4 core C7 gates (77 pass / 11 fail); log in `forensics/c7/cp2_cp3_run/`.
+Other suites: `qa/test_ci_publish.py` 8 passed; `qa/run_baseline_checks.py` all_pass (5 tests + 5 viewports, no page/console errors) after `build_standalone.py`.
+
+### Known notes (not hidden)
+- `mid-extraction-pocket-v-opens-progressively` still passes but now measures an internal progress variable (`pocketProfileProgress`) that no longer drives the pocket; its depth assertions remain valid. Left unchanged (out of the agreed scope); flag for owner.
+- Owner-silhouette gate tolerance (26 px) is deliberately coarse (hand-drawn annotation; x=465 bottom error 24 because the blob stops above the seal). The exact contour is gated at 2 px by c7-v-contour-held.
+- c7-v-contour max drift is 2 px = its tolerance (deterministic, not flaky).
+- Open visual point from CP2-pre remains for owner review: at t=2.00..2.10 the paper is fully exposed while the flap is only partly lifted.
+- Owner visual approval of the engine frames has NOT been given; automated 88/88 is not visual acceptance.
+
+### Checkpoint record (this session)
+| Checkpoint | Status |
+|---|---|
+| CP2 engine + equivalence | DONE locally, verified; NOT PUSHED |
+| CP3 QA retarget | DONE locally, 88/88; NOT PUSHED |
+| CP4 regression | DONE locally (QA 88/88, ci_publish 8/8, baseline all_pass) |
+| Push | BLOCKED: git proxy returns 403 (repo not in the session's authorized set); attaching it with push access was denied by the session's permission classifier. |
