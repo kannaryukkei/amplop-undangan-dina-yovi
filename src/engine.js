@@ -168,12 +168,20 @@ _drawPocket(ctx,t){
  const baseAt=(x)=>x<=466?lerp(lip.left,lip.center,(x-80)/(466-80)):lerp(lip.center,lip.right,(x-466)/(852-466));
  const c1Edge=t>=C1.start&&t<C1.flatEnd?(tip=>x=>812+(tip.y-812)*(x<=CX?(x-80)/(CX-80):(852-x)/(852-CX))-C1.seam)(this._flapPoint(CX,this.sample(t).flapAngle)):null;
  const ref06Blend=easeInOut(segment(t,2.4,6.38)),ref07Blend=easeInOut(segment(t,6.38,7.15)),ref08Blend=easeInOut(segment(t,...TIMELINE.pushIn));
+ // Owner-directed correction: the pocket V must become visible during card extraction, not wait until the final reveal.
+ // Keep Ref05 exactly mapped at t=2.72; deepen progressively toward 35% of the Ref07 silhouette by Ref06/t=6.38,
+ // then continue the same motion into the exact Ref07 endpoint. The invitation card itself remains rectangular.
+ const MID_EXTRACTION_V_FRACTION=.35,midExtractionV=easeOut(segment(t,2.72,6.38))*MID_EXTRACTION_V_FRACTION;
  const yAt=(x)=>{
   if(t<=2.4)return c1Edge?Math.max(lip.left,Math.min(baseAt(x),c1Edge(x))):baseAt(x);
   if(t>=7.15)return ref08Blend>0?lerp(profileAt(target,x),profileAt(REF08_POCKET_PROFILE,x)+12/1.514,ref08Blend):profileAt(target,x);
-  const measured=profileAt(REF06_POCKET_PROFILE,x);
-  if(t<6.38)return lerp(baseAt(x),measured,ref06Blend);
-  return lerp(measured,profileAt(target,x),ref07Blend);
+  const measured=profileAt(REF06_POCKET_PROFILE,x),ref07=profileAt(target,x);
+  if(t<6.38){
+   const base=lerp(baseAt(x),measured,ref06Blend);
+   return lerp(base,ref07,midExtractionV);
+  }
+  const directedMid=lerp(measured,ref07,MID_EXTRACTION_V_FRACTION);
+  return lerp(directedMid,ref07,ref07Blend);
  };
  // Add the dense Ref06 samples while either transition is active. Keep the original
  // Ref05 and Ref07 vertex sets at their exact endpoints for byte-stable keyframes.
