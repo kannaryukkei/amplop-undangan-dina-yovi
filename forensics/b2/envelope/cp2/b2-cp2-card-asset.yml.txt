@@ -1,0 +1,134 @@
+name: B2 CP2 apply D1 and rebuild card asset
+
+# PARKED COPY (.yml.txt): the connector token could not write under .github/workflows. Rename to
+# .github/workflows/b2-cp2-card-asset.yml with a token that has workflow scope. Steps were executed locally on a pristine checkout and passed.
+# B2/CP2 ONLY (branch b2/cp2-rounded-apex). The D1 change is stored as a reviewed patch because the authoring session can only
+# commit text. This job applies the patch (src/engine.js, prepare_assets_b1.py), regenerates ONLY assets/invitation-card-rect.webp
+# with rebuild_card_from_ref07, verifies the result, and commits all of it as ONE atomic commit, so the branch is never left with an
+# engine that disagrees with its card asset. It never touches main, b1/*, the production repository, other assets, reference images
+# or B1 evidence. Anti-recursion: GITHUB_TOKEN commits do not trigger workflows, and the job skips bot actors and "[skip ci]".
+on:
+  push:
+    branches:
+      - b2/cp2-rounded-apex
+    paths:
+      - forensics/b2/envelope/cp2/D1_engine_generator.patch
+      - .github/workflows/b2-cp2-card-asset.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b2-cp2-card-asset
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: b2/cp2-rounded-apex
+      PATCH: forensics/b2/envelope/cp2/D1_engine_generator.patch
+      STATUS: forensics/b2/envelope/cp2/CARD_ASSET_BUILD_STATUS.json
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # Git blob ids of the patched files and the hash of the regenerated asset's visible pixels (RGB zeroed where alpha = 0),
+      # all measured on the authoring machine from the same patch. A mismatch fails the job before anything is committed.
+      EXPECT_ENGINE_BLOB: 6d78612488a0a37a185c0b73365956869bc2e858
+      EXPECT_GENERATOR_BLOB: b7c329e1df22276c1ef70666fe5e116b709246ff
+      EXPECT_ASSET_VISIBLE_SHA256: 77617ae17acc17c6ebd53acfd1084503492e884049d5543f146c138893b34b2c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b2/cp2-rounded-apex
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Record source commit
+        run: echo "SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scipy pillow opencv-python-headless
+
+      - name: Apply the D1 patch (idempotent)
+        run: |
+          set -euo pipefail
+          if git apply --reverse --check "$PATCH" 2>/dev/null; then
+            echo "patch already applied"
+          else
+            git apply --check "$PATCH"
+            git apply "$PATCH"
+          fi
+          test "$(git hash-object src/engine.js)" = "$EXPECT_ENGINE_BLOB"
+          test "$(git hash-object prepare_assets_b1.py)" = "$EXPECT_GENERATOR_BLOB"
+          git diff --stat
+
+      - name: Rebuild only the card asset and verify it
+        run: |
+          set -euo pipefail
+          git show HEAD:assets/invitation-card-rect.webp > "$RUNNER_TEMP/card_before.webp"
+          python - <<'PY'
+          import hashlib, json, os, subprocess, sys
+          sys.path.insert(0, '.'); sys.path.insert(0, 'qa')
+          import numpy as np
+          from PIL import Image
+          import prepare_assets_b1 as P
+          rep = {}
+          P.rebuild_card_from_ref07(P.load_rgb(P.REF / '07.webp'), rep)
+          new = np.asarray(Image.open('assets/invitation-card-rect.webp').convert('RGBA')).copy()
+          old = np.asarray(Image.open(os.environ['RUNNER_TEMP'] + '/card_before.webp').convert('RGBA')).copy()
+          assert new.shape == (612, 684, 4), new.shape
+          assert old.shape[1:] == (684, 4) and old.shape[0] in (598, 612), old.shape
+          n, o = new[:598], old[:598]
+          cols = np.arange(684) + 120
+          inwin = ((cols >= 440) & (cols < 510))[None, :]
+          assert not ((n[..., 3] != o[..., 3]) & ~inwin).any(), 'alpha changed outside the D1 window'
+          visible = (n[..., 3] > 0) | (o[..., 3] > 0)
+          assert not (np.any(n != o, axis=2) & visible & ~inwin).any(), 'visible pixel changed outside the D1 window'
+          added = new[598:, :, 3]
+          assert not (added[:, :320] > 0).any() and not (added[:, 390:] > 0).any(), 'new rows carry alpha outside the D1 window'
+          v = new.copy(); v[v[..., 3] == 0, :3] = 0
+          digest = hashlib.sha256(v.tobytes()).hexdigest()
+          assert digest == os.environ['EXPECT_ASSET_VISIBLE_SHA256'], 'asset visible-pixel hash ' + digest
+          blob = subprocess.check_output(['git', 'hash-object', 'assets/invitation-card-rect.webp']).decode().strip()
+          status = {'ok': True, 'source_sha': os.environ['SOURCE_SHA'], 'run_url': os.environ['RUN_URL'],
+                    'engine_blob': os.environ['EXPECT_ENGINE_BLOB'], 'generator_blob': os.environ['EXPECT_GENERATOR_BLOB'],
+                    'asset_blob': blob, 'asset_size_wh': [684, 612], 'asset_visible_sha256': digest,
+                    'generator_report': rep['d1_apex']}
+          json.dump(status, open(os.environ['STATUS'], 'w'), indent=1)
+          print(json.dumps(status)[:600])
+          PY
+
+      - name: Commit the applied change as one atomic commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/engine.js prepare_assets_b1.py assets/invitation-card-rect.webp "$STATUS"
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "feat(b2): CP2-2 D1 rounded card apex (engine target, card generator, regenerated card asset)"
+            git pull --rebase origin "$BRANCH"
+            git push origin "HEAD:$BRANCH"
+          fi
+
+      - name: Publish failure status
+        if: failure()
+        run: |
+          set -euo pipefail
+          git checkout -- . || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p forensics/b2/envelope/cp2
+          printf '{"ok": false, "source_sha": "%s", "run_url": "%s", "note": "D1 apply or card rebuild failed; no engine, generator or asset change was committed"}\n' "$SOURCE_SHA" "$RUN_URL" > "$STATUS"
+          git add "$STATUS"
+          git commit -m "chore(b2): CP2-2 D1 apply failed - status only"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
