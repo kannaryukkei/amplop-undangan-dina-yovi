@@ -14,6 +14,7 @@ Production repo `kannaryukkei/undangan-dina-yovi`: not accessed, not modified.
 | `src/engine.js` blob | `8f2bd2b52f619c28952c5acb59462c3ceeee9898` (matches handover section 20) |
 | Existing tags | none (`list_tags` returned `[]`) |
 | Checkpoint ref | `refs/heads/checkpoint/b1-pre-initial-paper-snippet-20261212` -> `ae1979684af066d67ecca304366ba2b9d4870492` |
+| CP0 record commit | `313e14aa3402e29c2beb662020339cbbd3d595de` (this file, first version) |
 
 ### Deviation from the task text (must be visible to the owner)
 The task asked for an ANNOTATED GIT TAG `checkpoint/b1-pre-initial-paper-snippet-20261212`.
@@ -23,6 +24,62 @@ The task asked for an ANNOTATED GIT TAG `checkpoint/b1-pre-initial-paper-snippet
   `git tag -a checkpoint/b1-pre-initial-paper-snippet-20261212 ae1979684af066d67ecca304366ba2b9d4870492 -m "CP0"` then `git push origin refs/tags/checkpoint/b1-pre-initial-paper-snippet-20261212` (a branch and tag of the same name are ambiguous; delete the branch ref first if converting).
 
 ### Session environment (verified by running it)
-- GitHub connector: reads WORK; `create_or_update_file` available (one file per commit); `create_branch` works.
+- GitHub connector: reads WORK; `create_or_update_file` available (one file per commit, text only: PNG/MP4 evidence CANNOT be committed through it); `create_branch` works.
 - Sandbox: `git clone` of the public repo works; Python Playwright present; Chromium at `/opt/pw-browsers/chromium-1243`; ffmpeg and node present; no push credentials.
 - No GitHub Actions run-inspection tool is exposed; CI results are read from bot-committed evidence files.
+
+## CP1 — Forensic diagnosis (2026-12-12; engine NOT modified)
+
+Method: real engine (`src/engine.js` blob `8f2bd2b…`), Chromium, exact 941x1672 canvas, `render(t)` per time, plus a pocket-off render and engine `sample(t)` state. No page errors. Script: `forensics/c7/cp1_vscan.py` (commit `e5274a617b061e044b999c1a50a5137c19efbcd2`). Frames inspected visually: t=1.90, 2.10, 2.40, 2.72, 2.82, 3.05 (contact sheet, delivered in chat; PNG evidence cannot be committed through the connector).
+
+### Measured timeline (current engine)
+`bottom@x` = lowest cream-paper row at that column. `V` = bottom@465 minus bottom@200 (px of inverted-triangle depth).
+
+| t | flap | card offset | pocket-profile progress | bottom@200 | bottom@465 | V | paper top@465 |
+|---|---|---|---|---|---|---|---|
+| 2.10 | .458 | 284.0 | 0 | 854 | (seal pollution) | - | hairline |
+| 2.40 | .892 | 284.0 | 0 | 854 | 854 | 0 | 852 (hairline) |
+| 2.50 | .952 | 274.1 | 0 | 861 | 861 | 0 | 841 |
+| 2.60 | .984 | 246.3 | 0 | 882 | 882 | 0 | 813 |
+| 2.72 | .999 | 235.2 | 0 | 889 | 889 | 0 | 802 (flat strip = Ref05) |
+| 2.82 | 1.000 | 234.0 | .320 | 904 | 928 | 24 | 800 |
+| 3.00 | 1.000 | 231.1 | .709 | 923 | 976 | 53 | 797 |
+| 3.10 | 1.000 | 229.0 | .841 | 930 | 993 | 63 | 794 |
+| 3.55 | 1.000 | 214.2 | 1.000 | 938 | 1012 | 74 | 777 |
+| 4.40 / 6.38 | 1.000 | 158.7 / 116.0 | 1.000 | 938 | 1012 | 74 | 718 / 700 |
+
+### Answers to the six forensic questions
+1. **Opening exposed:** the flap crosses theta=pi/2 at t=2.12 (front/back switch 2.121, draw-order switch 2.129); it is 89% open at 2.40, 99.9% at 2.72, exactly open (1.0) from 2.82.
+2. **Paper first visible:** a 3-4 px hairline (y=852-854) from t=2.10 to 2.40; a real strip starts at t=2.50 (top 841); the flat full-width strip (top 802, bottom 889, no V) is reached at 2.72; the inverted-V lower contour exists only after 2.72 and is not complete until 3.55 (0.73 s after the flap is open).
+3. **Cause (functions/state):**
+   - `C1` constants + `c1CardOffset(t,base)`: card held at offset 284 (paper top y=844) through t=2.40, released to the base curve by 2.70. Deliberate (Ref04 hairline).
+   - `_pocketLip(t)` C1 branch: flat pocket lip y=855.3 through 2.40, rising to 890 by 2.72.
+   - `_drawPocket` -> `yAt(x)` for t>2.4: `lerp(baseAt, directedMid, midExtractionProgress(t))`.
+   - `midExtractionProgress = easeOut(segment(t, 2.72, 3.55))`: the V (the "inverted triangle") is time-gated to start at 2.72 and end at 3.55.
+4. **Card state:** the card is NOT absent and NOT undrawn: `_drawCard` runs from t>=1.92 (draw order: card after the open flap, before `_drawPocket`). It is positioned too low (top y=844) and hidden behind the pocket polygon by design until t=2.40; after release it is a flat-bottomed strip because the pocket line is flat (y=890) until the V window opens at 2.72.
+5. **Why only a thin line while the envelope is open:** C1 (Ref04 match) puts the card top 11 px above a flat pocket lip, so ~1-3 px of paper shows (hairline y=852-854). That is exactly what existing gates `ref04-hairline-matches-engine-t2.40` and `ref04-no-card-body-exposed-at-t2.40` require.
+6. **Minimal correction candidate:** shorten the V window only, i.e. change the end of `midExtractionProgress` from 3.55 to about 3.20 (start stays 2.72). No change to `cardOffset`, C1, flap, seal, assets, masks or draw order.
+
+### Frames that remain byte-identical under that candidate
+t<=2.72 (progress is 0 at 2.72, so Ref04 @2.40 and Ref05 @2.72 are untouched), t>=3.55 (progress already 1.0: t=4.40, 6.38, 7.15, 10.8 unchanged). Only 2.72<t<3.55 changes.
+
+### Constraints discovered (real conflicts with the requested behaviour)
+- **C-A (hard, existing gate):** `mid-extraction-pocket-v-opens-progressively` (qa/b1_checks.py, lines ~503-519) requires `profile_progress[t=3.05] < profile_progress[t=4.40] = 1.0` strictly. A window that finishes at or before 3.05 breaks it, and the task forbids weakening gates. The window end must stay > 3.05 (3.10 or later).
+- **C-B (approved reference):** Ref05 is a FLAT-bottomed strip (V=0) at the fully open flap (engine t=2.70-2.72: top 802, bottom 889; t=2.60 gives top 813, 11 px off the 6 px tolerance). The approved reference sequence is hairline (Ref04) -> flat strip (Ref05) -> V (Ref06). A V that is already deep when the flap becomes fully open conflicts with Ref05 unless Ref05 is retargeted by the owner. The measurements do not support retargeting Ref05 earlier than ~2.70.
+- **C-C (owner input missing):** the annotated owner screenshots are not available in the repository or in this session, so the intended apex depth and shoulder geometry are UNMEASURED. Hypothesis (unverified): the intended silhouette is the existing 35%-profile V (V=74 px at x=465 vs 200; wide top edge, sides at about y=885-938, apex about y=1012), i.e. the state the engine already reaches at t=3.3-3.55 but too late.
+- **C-D (tooling):** images/video cannot be committed through the connector; evidence frames are produced locally and delivered in chat, and CI regenerates its own evidence when a `src/**`/`qa/**` change is pushed.
+
+### Candidate effect (computed from the easeOut law, not yet rendered): window [2.72, 3.20]
+progress at t=2.82 -> 0.50 (V about 37 px, was 24), t=3.00 -> 0.93, t=3.05 -> 0.97 (gate C-A still strict-passes), t=3.20 -> 1.0.
+
+### Decisions needed from the owner before CP2
+1. Provide the annotated screenshots (or the target V depth in px at t=2.82, and the apex y).
+2. Choose the ramp: (a) window end 3.20 (candidate, keeps every existing gate), (b) a faster end such as 3.10, or (c) authorize a Ref05 retarget plus an earlier V start (needs owner confirmation; tolerances unchanged).
+
+### Checkpoint record
+| Checkpoint | Commit | Branch HEAD after | Status |
+|---|---|---|---|
+| CP0 | `313e14aa3402e29c2beb662020339cbbd3d595de` | (this file) | DONE |
+| CP1 script | `e5274a617b061e044b999c1a50a5137c19efbcd2` | | DONE |
+| CP1 report | this commit | | DONE, awaiting owner decisions above |
+| CP2-CP5 | not started | | WAITING on CP1 decisions |
