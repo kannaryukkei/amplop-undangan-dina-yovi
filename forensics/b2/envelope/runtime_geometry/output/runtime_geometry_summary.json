@@ -1,0 +1,82 @@
+{
+ "milestone": "B2-CP1B2B",
+ "ok": false,
+ "baked_notch_source": "CP1B2A texture_notch.front-pocket.trace_x_y",
+ "canvas": {
+  "w": 941,
+  "h": 1672,
+  "rect": [
+   0,
+   0,
+   941,
+   1672
+  ],
+  "dpr": 1,
+  "state": "ready"
+ },
+ "captures": 214,
+ "page_errors": 0,
+ "controls_all_pass": false,
+ "elapsed_s": 49.1,
+ "timing_s": {
+  "1.900": 2.74,
+  "1.920": 2.99,
+  "2.040": 2.96,
+  "2.100": 2.99,
+  "2.166": 2.94,
+  "2.400": 2.93,
+  "2.720": 2.95,
+  "3.550": 3.04,
+  "4.400": 2.98,
+  "6.380": 3.02,
+  "6.800": 3.07,
+  "7.140": 2.97,
+  "7.150": 2.91,
+  "7.200": 2.92
+ },
+ "times": [
+  1.9,
+  1.92,
+  2.04,
+  2.1,
+  2.166,
+  2.4,
+  2.72,
+  3.55,
+  4.4,
+  6.38,
+  6.8,
+  7.14,
+  7.15,
+  7.2
+ ],
+ "git_head": "f7b7e653dd5e513032b509c1282667da1dbeffdb",
+ "versions": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "pillow": "13.0.0",
+  "playwright": "1.66.0"
+ },
+ "inputs_sha256": {
+  "src/engine.js": "c7a8de08ce7a4935b947a734568062ff5036c0737a7bc9fc2174040dfd39fe76",
+  "index.html": "e09d378702a9268b0b0675a016fc91a9d59af24e87ff46effb8ed694ad7ae068",
+  "assets/front-pocket.webp": "3ee88ec09441e6472c531528e7c4b3a04a06b3da60ad3bf7b7f49887f2a802c8",
+  "assets/invitation-card-rect.webp": "5e3851bb915bb9fe6a03e9700696fe4d12c5ed9b1be091c83933cd4f7c2b4214",
+  "assets/envelope-body-open.webp": "132717ff1ef9d1388e86e5bee01318784289013a8c4d3b051b9b243875167941",
+  "reference/07.webp": "fb4156de8bd2d451075104f9832bf9c1693050b933d0764a2844af8bcf93082c",
+  "forensics/b2/envelope/pixel_measurements/output/notch_reference_measurements.json": "2b41668f5501632226be637722365f9f350712b1956c2d9807e082fb025963ee",
+  "forensics/b2/envelope/pixel_measurements/output/envelope_pixel_measurements.json": "5e861defa824063b4e5be21f3d0100f3aec6f2dfc554c0f7272601373e6dd087"
+ },
+ "extra": {
+  "rim_contrast_ref07_image_on_ref07_notch": -24.85,
+  "rim_contrast_ref07_image_on_baked_notch": -2.46
+ },
+ "limitations": [
+  "Clip instrumentation records the polygon vertices given to Canvas clip(); rasterisation (antialiasing) is implementation-defined, which is why the pixel clip probe is measured separately.",
+  "Opacity maps assume source-over compositing (linear in the backdrop); filters/blend modes would break this. The card alpha probe zeroes the translucent shadow pass (s.cardShadow=0); the shadow pass reach is measured by a second probe. card_bottom uses the O=0.5 crossing, accurate to ~0.1-0.5 px on slanted edges.",
+  "Pocket edge above y=850 is not paintable (pocket bitmap top); those columns measure the bitmap top, not the clip.",
+  "Body and pocket textures share RGB, so where no card lies behind the pocket the clip edge has no visible effect; composite_diff_top_y is therefore defined only where the card is behind the pocket.",
+  "Probe frames disable seal, plants and flap/lip to isolate geometry; their real occlusion is reported through composite single-layer-removal masks (threshold 8 levels).",
+  "Ref07 comparison uses CP1B2A integer lowest-row convention (+-1 px antialias uncertainty)."
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "all_pass": false,
+ "controls": [
+  {
+   "control": "determinism_repeat_identical",
+   "t": 4.4,
+   "pass": true,
+   "max_abs_diff_px": 0.0
+  },
+  {
+   "control": "pocket_shift_6.0px_pixel_edge_follows",
+   "t": 4.4,
+   "pass": true,
+   "columns": 685,
+   "median_delta": 6.0,
+   "p95_abs_error": 0.0
+  },
+  {
+   "control": "pocket_shift_6.0px_instrumented_clip_follows",
+   "t": 4.4,
+   "pass": true,
+   "median_delta": 6.0
+  },
+  {
+   "control": "pocket_shift_0.5px_pixel_edge_follows",
+   "t": 4.4,
+   "pass": true,
+   "columns": 685,
+   "median_delta": 0.498,
+   "p95_abs_error": 0.037
+  },
+  {
+   "control": "pocket_shift_0.5px_instrumented_clip_follows",
+   "t": 4.4,
+   "pass": true,
+   "median_delta": 0.5
+  },
+  {
+   "control": "pocket_missing_boundary_not_detected",
+   "t": 4.4,
+   "pass": true,
+   "detected_columns": 0,
+   "max_opacity_rows700_1300": 0.0
+  },
+  {
+   "control": "card_shift_5px_edge_follows",
+   "t": 4.4,
+   "pass": false,
+   "columns": 678,
+   "median_delta": 5.0
+  },
+  {
+   "control": "card_missing_boundary_not_detected",
+   "t": 4.4,
+   "pass": true,
+   "detected_columns": 0,
+   "max_opacity_rows700_1300": 0.0
+  },
+  {
+   "control": "determinism_repeat_identical",
+   "t": 7.15,
+   "pass": true,
+   "max_abs_diff_px": 0.0
+  },
+  {
+   "control": "pocket_shift_6.0px_pixel_edge_follows",
+   "t": 7.15,
+   "pass": true,
+   "columns": 685,
+   "median_delta": 6.0,
+   "p95_abs_error": 0.0
+  },
+  {
+   "control": "pocket_shift_6.0px_instrumented_clip_follows",
+   "t": 7.15,
+   "pass": true,
+   "median_delta": 6.0
+  },
+  {
+   "control": "pocket_shift_0.5px_pixel_edge_follows",
+   "t": 7.15,
+   "pass": true,
+   "columns": 685,
+   "median_delta": 0.498,
+   "p95_abs_error": 0.037
+  },
+  {
+   "control": "pocket_shift_0.5px_instrumented_clip_follows",
+   "t": 7.15,
+   "pass": true,
+   "median_delta": 0.5
+  },
+  {
+   "control": "pocket_missing_boundary_not_detected",
+   "t": 7.15,
+   "pass": true,
+   "detected_columns": 0,
+   "max_opacity_rows700_1300": 0.0
+  },
+  {
+   "control": "card_shift_5px_edge_follows",
+   "t": 7.15,
+   "pass": true,
+   "columns": 684,
+   "median_delta": 5.0
+  },
+  {
+   "control": "card_missing_boundary_not_detected",
+   "t": 7.15,
+   "pass": true,
+   "detected_columns": 0,
+   "max_opacity_rows700_1300": 0.0
+  }
+ ]
+}

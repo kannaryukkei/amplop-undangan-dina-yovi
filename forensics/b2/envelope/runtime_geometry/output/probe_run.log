@@ -1,0 +1,21 @@
+t=1.900 done in 2.74s
+t=1.920 done in 2.99s
+t=2.040 done in 2.96s
+t=2.100 done in 2.99s
+t=2.166 done in 2.94s
+t=2.400 done in 2.93s
+t=2.720 done in 2.95s
+t=3.550 done in 3.04s
+t=4.400 done in 2.98s
+t=6.380 done in 3.02s
+t=6.800 done in 3.07s
+t=7.140 done in 2.97s
+t=7.150 done in 2.91s
+t=7.200 done in 2.92s
+{
+ "ok": false,
+ "page_errors": 0,
+ "controls_all_pass": false,
+ "elapsed_s": 49.1,
+ "captures": 214
+}
