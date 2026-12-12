@@ -6,44 +6,39 @@ Production repo `kannaryukkei/undangan-dina-yovi`: STRICTLY OFF-LIMITS.
 
 GitHub is the source of truth. Chat history and session memory are not.
 
+**STATUS BANNER (2026-12-12, after F2 contour repair): the flap-contour detector is now VALID (section 14). C1 v2 is done. Do NOT repair the detector again and do NOT repeat C1. The single next task is C2 (section 9). Read section 14 first.**
+
 ## 0. Verified repository state
 
 | Item | Value | Status |
 |---|---|---|
-| C0 commit (this file, first version) | `ac9636107d9b0911ae388ee2ed24b633efc5deda` (40 hex chars) | VERIFIED from the branch reference: it was the branch tip, `get_commit` returned it, the file was fetched at that exact SHA |
-| C0 parent | `044f4c6dfe07b0309d596bdbf81d26bf0803f714` (bot evidence commit, Actions run 48873458408) | VERIFIED by first-parent history walk from the C0 SHA; the GitHub tool does not expose a `parents` field |
-| Doc commit before P1 | `f02109146b3690b975c775a30417d51dd47768b2` | VERIFIED as branch tip at the start of the P1 session |
-| P1 stray commit | `a07ae8c272836745b39f10d63ff30a03bd3c109d` added `probes/.write-permission-check` | MISTAKE: a write-permission test that actually committed. Triggered nothing (no probe workflow existed yet). Removed by `26734f70e42408bb956c3b112c9397166bd3b60c` |
-| P1 probe script | `925467802036af5cf278a3d57c1f9acea85078b0` (`probes/task1k_probe.py`, 11129 bytes) | VERIFIED (API response size equals the locally compiled file) |
-| P1 handover update | `aa4d970fd3e85ed4830a6a2e95c5200d81bdfaa3` | VERIFIED |
-| P1 workflow (trigger) | `4de358431466d2eb5835582a2a2a87032ea96f63` (`.github/workflows/b1-task1k-probe.yml`, 2895 bytes) | VERIFIED. This push started Actions run 48889913234 |
-| P1 baseline evidence (bot) | `bb4e6561892f5f03a5628da3e47800e04a73361d` `evidence(task1k): probe run 48889913234 [skip ci]`, files under `qa/evidence/task1k-probe/48889913234-1/` | VERIFIED via `get_commit` (13 files added, nothing else) and by reading `probe.json` and two panels |
-| P1 handover (baseline results) | `d2c6c7d74190feef273643e04a071c352e97d30b` | VERIFIED as branch tip at the start of the C1 session (2026-12-12) |
-| C1 handover (start status and plan) | `d5f1491ad4075acb6ec76e24fbde07664b9cb85c` | VERIFIED (commit returned by the connector, listed on the branch) |
-| C1 source commit | `901e8eb829c51a10c11c876a851718bd04279108` (`src/engine.js`, blob `cb3f00729440fa5f621358e1a0ededd274736bc4`) | VERIFIED via `get_commit`: exactly one file, +18 / -1 lines, nothing else |
-| C1 CI: probe evidence (bot) | `840a190d322c6f9e6eca9bf1d1c44f533b09505f` `evidence(task1k): probe run 48892786989 [skip ci]`, files under `qa/evidence/task1k-probe/48892786989-1/` | VERIFIED via `get_commit` (13 files added) |
-| C1 CI: B1 failure status (bot) | `3e09e44a2210a96fd9b3845b40e669b9b3ebc011` `ci(b1): failure status for Actions run 48892786742 (no assets committed) [skip ci]` | VERIFIED. Two expected t=2.40 gates red, see section 12 |
-| Source baseline (before C1) | `ff6adc731ae84c04ee4a67ade580ad6f12659781` (`src/engine.js` blob `60e28cb8`) | Superseded by the C1 source commit |
-| F2 probe script | `96cc565c0dc44a0ada6a9de49070b53a5046bf4e` (`probes/task1k_f2.py`) | VERIFIED on branch; read-only hairline + contour analysis |
-| F2 probe hook | `2e532a6b795c07dfbdf3201f44865780abfd9d1a` (`probes/task1k_probe.py`) | VERIFIED; invokes F2 after the existing sweep, isolated from sweep exit status |
-| F2 CI evidence | `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (run `48896008417`) | VERIFIED: probe and F2 SUCCESS; evidence under `qa/evidence/task1k-probe/48896008417-1/` |
-| Latest remote branch HEAD | `3bd45b9ba33612f5fa30f1516362ac1da58223c3` | VERIFIED as latest commit on `b1/scene-static-reconstruction`; CI failure-status commit for run 48899863094 |
-| Latest remote `src/engine.js` | blob `1e6b142dea77521b0134f865b4b01695565b380e` (C1 v2 commit `0f5985a3c801a3b91f07bba0afc99a621f059b94`) | VERIFIED; the three-point C1 v2 correction is pushed |
-| C1 v2 probe run | `48899863107`, evidence commit `c6d676d81407e088426715d70849e702e9afaa27` | SUCCESS: probe + F2 passed, `page_errors: []` |
-| C1 v2 asset-build run | `48899863094`, failure-status commit `3bd45b9ba33612f5fa30f1516362ac1da58223c3` | All preparation/render/build/baseline steps passed; exactly two expected B1 gates fail (see section 13). All other gates pass. |
-| Local working tree after prior Claude's last action | Not relevant to recovery: C1 v2 has been committed/pushed and CI artifacts are available | No uncommitted C1 v2 work is required to resume |
+| C0 commit (this file, first version) | `ac9636107d9b0911ae388ee2ed24b633efc5deda` | VERIFIED |
+| C0 parent | `044f4c6dfe07b0309d596bdbf81d26bf0803f714` (bot evidence commit, Actions run 48873458408) | VERIFIED |
+| P1 stray commit | `a07ae8c272836745b39f10d63ff30a03bd3c109d` added `probes/.write-permission-check`; removed by `26734f70e42408bb956c3b112c9397166bd3b60c` | MISTAKE, cleaned |
+| P1 probe script | `probes/task1k_probe.py` (first blob `925467802036af5cf278a3d57c1f9acea85078b0`) | VERIFIED |
+| P1 workflow | `.github/workflows/b1-task1k-probe.yml` (`4de358431466d2eb5835582a2a2a87032ea96f63`), run 48889913234 | VERIFIED |
+| P1 baseline evidence (bot) | `bb4e6561892f5f03a5628da3e47800e04a73361d`, `qa/evidence/task1k-probe/48889913234-1/` | VERIFIED |
+| C1 source commit | `901e8eb829c51a10c11c876a851718bd04279108` (`src/engine.js`) | superseded by C1 v2 |
+| C1 v2 source commit | `0f5985a3c801a3b91f07bba0afc99a621f059b94` (`src/engine.js`, blob `1e6b142dea77521b0134f865b4b01695565b380e`, +10/-6) | VERIFIED, pushed, CI reviewed |
+| C1 v2 probe run | `48899863107`, evidence commit `c6d676d81407e088426715d70849e702e9afaa27` | SUCCESS |
+| C1 v2 asset-build run | `48899863094`, failure-status commit `3bd45b9ba33612f5fa30f1516362ac1da58223c3` | exactly two expected B1 gates red (section 13) |
+| Handover commit before the F2 repair session | `8e6b3b0c83216a31680bd6fc458c47518aab59ff` | VERIFIED branch tip at the start of the F2 repair session |
+| F2 repair commits (all `probes/` only) | `a0135285468ee9a29e5ac603f755472a8f5124dc` (new `probes/task1k_contour.py`, `[skip ci]`), `2bc53096b4920520ffbfaa8bd4bbacd67b13cc29` (`probes/task1k_f2.py` v2), `b8fe7e232910e9a19abafac8839afa9edb1d280e` (helper v3), `1ec6a2c4f69818b204123a887dca7a66ac0c91a9` (helper v4, FINAL) | VERIFIED via the connector responses |
+| F2 repair probe runs | `48901221989` (v2, leaky), `48901559789` (v3, curtain leak), `48901852129` (v4, VALID). Evidence under `qa/evidence/task1k-probe/<run>-1/` | VERIFIED: all `status ok`, `page_errors: []` |
+| `src/engine.js` | still blob `1e6b142dea77521b0134f865b4b01695565b380e` (30,235 bytes at the last listing). Not touched in the F2 repair session | VERIFIED |
+| Branch HEAD | moves with bot evidence commits (one per probe run). ALWAYS re-read the tip before pushing | do not trust a SHA written here |
 
 ## 1. Environment capabilities (verified by running them)
 
 | Capability | Result |
 |---|---|
-| `git clone` | Earlier sandbox sessions were blocked; the latest Claude session reported a successful clone at `d4d423b` |
-| Playwright + Chromium, Python numpy/PIL/cv2/scipy, FFmpeg 6.1.1, Node 22 | present; prior Claude reported local Chromium render in 5.7 s |
-| Rendering the real engine locally | Prior Claude reported a 542-frame hash baseline and local output matching CI. This is a session claim, not independently re-verified here. |
-| Viewing images | WORKS through `get_file_contents` for small images (the 30 KB probe panels display inline). A 1.25 MB PNG does NOT |
-| Reading large text | `get_file_contents` returns a 6k-line `probe.json` inline and it costs a lot of context. In the C1 session a subagent read it in its own context and returned a compact table (works, see section 12). Better: probe follow-up F1 (section 11) |
-| GitHub Actions | WORKS: renders and commits evidence. No tool here can trigger or read Actions runs/artifacts directly; only committed files are readable |
-| GitHub write access | `create_or_update_file` and `delete_file` WORK (one file per commit, pass the current blob sha when updating). `push_files` (multi-file commit) is REFUSED: "connector requires additional permissions". Use one file per commit |
+| Sandbox network (F2 repair session) | DISABLED. `git clone` is impossible there; only the GitHub connector reaches the repo. A session with clone access is much better for C2 (see section 9). |
+| Local Python (numpy/scipy/PIL) in the sandbox | works for pure-function tests on synthetic images; there are no reference images or engine render locally |
+| Playwright + Chromium, FFmpeg, Node | present in CI; earlier sessions with a clone also had them locally |
+| Viewing images | WORKS through `get_file_contents` for small JPEGs (up to about 40 KB tested). A 1.25 MB PNG does NOT |
+| Reading large text | `f2_compact.json` is about 19 KB and costs about 14k tokens. Read `probe.json` only through a subagent or not at all |
+| GitHub Actions | WORKS: renders and commits evidence. No tool here can trigger or read runs directly; only committed files are readable. Probe evidence appears about 80-110 s after a push to `probes/**` or `src/**` |
+| GitHub write access | `create_or_update_file` WORKS: ONE file per commit, whole-file content only (no patch/str-replace), pass the current blob sha when updating. `push_files` is REFUSED. Consequence: every `src/engine.js` edit through the connector means re-sending the whole 30 KB file. |
 
 Consequence: all rendering evidence must come from CI, committed back as small files.
 
@@ -51,53 +46,47 @@ Consequence: all rendering evidence must come from CI, committed back as small f
 
 Correct Ref04/Ref05: early card appearance, pocket-lip V-shaped reveal, open-flap geometry, Ref05 timeline mapping. Approved reference images are the source of truth.
 
-Target mapping: Ref04 t=2.40; Ref05 candidate t about 2.70 (formerly t=2.40; see section 11 for how weak the evidence is); Ref06 t=6.38; Ref07 t=7.15 (7.20 identical); Ref08 t=10.80.
+Target mapping: Ref04 t=2.40; Ref05 candidate t about 2.70 (formerly t=2.40; evidence weak, see section 11); Ref06 t=6.38; Ref07 t=7.15 (7.20 identical); Ref08 t=10.80.
 
 ## 3. Findings
 
-### Root causes, re-checked against `src/engine.js` (analytic evaluation, not a render) and now partly confirmed by the rendered probe (section 11)
-- RC1 CONFIRMED. `_drawCard` starts at t>=1.92. `cardOffset` is 238.0 at t=1.92 and 237.4 at t=2.40.
-- RC2 CONFIRMED (also by render). `_pocketLip`, t<2.4: sides 850->890, center 1158->890 over 1.92-2.40 (t=2.20: sides 878, center 967 = V). At t=2.40 the lip is flat at 890.
-- KEY: the engine at t=2.40 already IS the Ref05 state. This was calibrated deliberately in Task 7 (`docs/B1_T2_40_CARD_DIAGNOSIS.md`). Ref04 was never mapped to any time.
-- RC3 CONFIRMED exactly: front/back texture switch t=2.121174; draw-order switch (flap>=.52) t=2.129461.
-- RC4 CORRECTED, NOT A DEFECT. Seal at exactly (474,1401) from t=2.40; existing gate `detached-seal-round-at-ref05` passes. Do not change the seal.
-- RC5 CONFIRMED BY RENDER (section 11): rendered flap crest at x=465 is about 21-26 px lower than Ref04/Ref05 at every t in 2.40-3.00, including when the flap parameter is already 1.0. So this is GEOMETRY, not only timing. Reaching the reference needs an effective depth about 359 vs `FLAP_DEPTH`=346 (analytic). `_flapPoint` is also used by `_sealPose` (attached phase, t<=1.90) and by `_buildRef08FlapCache` (theta=.995pi). Any open-pose correction must not change `_flapPoint` for the closed/early phase or the Ref08 cache.
-- The earlier "NEW RISK" (flap timing vs geometry) is RESOLVED in favour of geometry: timing explains at most about 4 px of the gap (480 at t=2.40 vs 476 once the flap is fully open).
+### Root causes (analytic evaluation of `src/engine.js`, partly confirmed by render)
+- RC1 CONFIRMED. `_drawCard` starts at t>=1.92. `cardOffset` was 238.0 at t=1.92 and 237.4 at t=2.40 before C1.
+- RC2 CONFIRMED. `_pocketLip`, t<2.4: sides 850->890, center 1158->890 over 1.92-2.40 (V shape) before C1.
+- KEY: the original engine at t=2.40 already was the Ref05 state (Task 7, `docs/B1_T2_40_CARD_DIAGNOSIS.md`). Ref04 was never mapped to any time.
+- RC3 CONFIRMED: front/back texture switch t=2.121174; draw-order switch (flap>=.52) t=2.129461.
+- RC4 CORRECTED, NOT A DEFECT. Seal at exactly (474,1401) from t=2.40; gate `detached-seal-round-at-ref05` passes. Do not change the seal.
+- RC5 CONFIRMED BY RENDER AND NOW MEASURED WITH A VALID METRIC (section 14): the open flap silhouette is smaller than Ref04/Ref05 (tip lower AND sides narrower), also when the flap parameter is 1.0. This is GEOMETRY, not timing. `_flapPoint` is also used by `_sealPose` (attached phase, t<=1.90) and by `_buildRef08FlapCache` (theta=.995pi). Any open-pose correction must not change `_flapPoint` for the closed/early phase or the Ref08 cache.
 
 ### Measurement reconciliation (the "73 vs 58,262" inconsistency)
-All figures are different metrics, not contradictions:
-- `qa/b1_checks.py::card_column_bounds` = 1-D count of cream pixels along column x=465, rows 760-1001. Committed result (run 48873458408): Ref05 `[802, 884, 58]`, engine t=2.40 `[805, 889, 73]` (top error 3, bottom error 5, tol 6). The probe reproduces exactly these numbers for Ref05 and the engine at t=2.40, so the probe metric is the QA metric.
-- 58,262 (previous session) is a 2-D total card area. Never compare it to the 1-D counts.
-Rule: use `card_column_bounds` for centerline checks and name any 2-D area metric separately.
+All figures are different metrics. `qa/b1_checks.py::card_column_bounds` = 1-D count of cream pixels along column x=465, rows 760-1001 (Ref05 `[802,884,58]`, original engine t=2.40 `[805,889,73]`). 58,262 was a 2-D card area. Use `card_column_bounds` for centerline checks and name any 2-D metric separately.
 
 ### Offset target
-Task 7 measured card top y=844 at offset 278.6 (centerline). Ref04 needs top about 852, so offset about 286.6 (approx 287). C1 used 287; the rendered result is in section 12 (the card is concealed at x=465 from 2.12 to 2.48, so the exact rendered top at t=2.40 is still not measured).
+Task 7 measured card top y=844 at offset 278.6. Ref04 needs top about 852, so offset about 286.6. C1 first used 287, C1 v2 uses 284 (section 13).
 
 ## 4. Existing QA definitions of Ref04/Ref05
 
 | Item | Definition |
 |---|---|
-| `card-exposure-centerline-matches-05` | Ref05 vs engine t=2.40, tol 6. Must be retargeted to the new Ref05 time. NOW RED after C1 (engine_bounds None: only a hairline at t=2.40). Retarget is C3, not C1. |
-| `detached-seal-round-at-ref05` | Ref05 Hough circle vs `_sealPose(2.40)`. Seal pose unchanged, stays valid. PASS after C1. |
-| `ref05-ref06-ref07-pixel-identical-to-approved-baseline` | engine t2.40, t6.38, t7.15, t7.20 vs `qa/evidence/b1-runs/48828300009-1/engine_*.png`. The directory exists and must NOT be deleted. t2.40 intentionally changed (RED after C1: 63447 px changed); t6.38/7.15/7.20 are pixel-identical (VERIFIED in run 48892786742). |
-| Ref04 | NO gate. `card_column_bounds` CANNOT measure Ref04 (returns None at all 7 columns: the card sliver is under the 10 px count threshold). A Ref04 gate needs a NEW metric; do not lower the existing thresholds. |
-| t2.72, t2.82 | rendered (seal ROI crops only), ungated; seal pose identical to t2.40 |
-| `run_baseline_checks.py::continuous-card-extraction` | cardOffset(1.92) > cardOffset(4.4) > cardOffset(6.38), strictly. Run 48892786742: `run_baseline_checks rc=0`. |
-| `card-tail-hidden-below-envelope` | t=2.0,2.2,2.4,2.6 (pale px below envelope < 150). Run 48892786742: PASS, 29 px at all four times. |
-| Ref08 gates | built on `_ref08FlapBase` from `_flapPoint(CX,.995pi)`: flap crest +-3, contour +-5, pocket profile +-4. Protect. Run 48892786742: all PASS (crest 169 vs 168, contour max 4, pocket profile max 2). |
+| `card-exposure-centerline-matches-05` | Ref05 vs engine t=2.40, tol 6. RED after C1 by design (only a hairline at t=2.40). Retarget is C3. |
+| `detached-seal-round-at-ref05` | Ref05 Hough circle vs `_sealPose(2.40)`. PASS. |
+| `ref05-ref06-ref07-pixel-identical-to-approved-baseline` | engine t2.40, t6.38, t7.15, t7.20 vs `qa/evidence/b1-runs/48828300009-1/engine_*.png` (directory must NOT be deleted). t2.40 intentionally changed (RED); t6.38/7.15/7.20 identical. |
+| Ref04 | NO gate. `card_column_bounds` cannot measure Ref04 (sliver under the 10 px rule). Needs a NEW metric (F2 hairline rows are usable, section 11). Do not lower thresholds. |
+| `run_baseline_checks.py::continuous-card-extraction` | cardOffset(1.92) > cardOffset(4.4) > cardOffset(6.38), strictly. |
+| `card-tail-hidden-below-envelope` | t=2.0,2.2,2.4,2.6 pale px below envelope < 150 (29 px). |
+| Ref08 gates | built on `_ref08FlapBase` from `_flapPoint(CX,.995pi)`: flap crest +-3, contour +-5, pocket profile +-4. Protect. |
 
-Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C1 (run 48892786742) 2 gates are red by design, see section 12.
+Last full-green gate state: run 48873458408. After C1/C1 v2 exactly 2 gates are red by design.
 
 ## 5. How GitHub Actions renders and publishes
 
-- `b1-asset-build.yml` triggers on push to this branch when changed paths match `src/**`, `assets/**`, `qa/**`, `reference/**`, `docs/B1_*.md`, `prepare_assets_b1.py`, `index.html` etc. (generated outputs excluded). Skipped for `github-actions[bot]` pushes and `[skip ci]` messages. A root `TASK1K_HANDOVER.md` change does NOT trigger it. Pushes through the GitHub integration are non-bot pushes and DO trigger it when paths match.
-- Pipeline: checkout branch tip, Python 3.12, FFmpeg, `pip install -r requirements-b1.txt`, `playwright install chromium`, `prepare_assets_b1.py`, then `setup_workspace`, `analyze_b1_inputs`, `check_flap_geometry`, `capture_frames`, `build_standalone`, `run_baseline_checks`, `b1_checks` (writes `qa/b1-results.json` before exiting non-zero on any FAIL).
-- Success: bot commit "build(b1): regenerated assets + QA evidence from Actions run <id> [skip ci]" with assets, `qa/b1-results.json`, `docs/B1_RESULTS.md`, `CONTINUATION.md`, and the whole `qa/evidence/b1-runs/<run>-1/` directory (engine_tX.png ~1.2 MB each, MP4, ROI crops).
-- Failure: bot commit "ci(b1): failure status ... (no assets committed) [skip ci]": text logs, `qa/b1-run-status.json`, `qa/b1-results.json`, banners in `docs/B1_RESULTS.md` and `CONTINUATION.md`. NO images committed. (Observed in C1: run 48892786742, commit `3e09e44`; logs under `qa/evidence/b1-runs/48892786742-1/logs/`.)
+- `b1-asset-build.yml` triggers on push to this branch when changed paths match `src/**`, `assets/**`, `qa/**`, `reference/**`, `docs/B1_*.md`, `prepare_assets_b1.py`, `index.html` etc. Skipped for `github-actions[bot]` pushes and `[skip ci]` messages. A root `TASK1K_HANDOVER.md` change and `probes/**` changes do NOT trigger it.
+- Pipeline: checkout, Python 3.12, FFmpeg, `pip install -r requirements-b1.txt`, `playwright install chromium`, `prepare_assets_b1.py`, `setup_workspace`, `analyze_b1_inputs`, `check_flap_geometry`, `capture_frames`, `build_standalone`, `run_baseline_checks`, `b1_checks`.
+- Success: bot commit with assets, `qa/b1-results.json`, `docs/B1_RESULTS.md`, `CONTINUATION.md`, `qa/evidence/b1-runs/<run>-1/`. Failure: bot commit "ci(b1): failure status ... (no assets committed) [skip ci]" with text logs only.
 - Publishing refuses to overwrite `SUCCESS_FILES` that changed on the branch after the run's source commit. Do not edit `CONTINUATION.md`, `docs/B1_RESULTS.md`, `qa/b1-results.json`, `qa/b1-generator-report.json` or `assets/*` by hand while a run is in flight.
-- Observed latency: the asset-build about 2-2.5 minutes (C1: started 22:51:39Z, failure status 22:53:44Z); the probe run about 60-70 seconds (C1: evidence commit 22:52:19Z).
-- `b1-visual-review.yml` only uploads an artifact (not readable here) and compares t=2.4 against BOTH refs 04 and 05.
-- `b1-task1k-probe.yml` (section 11) also triggers on `src/**`, so an engine push starts BOTH the asset-build and a probe run. Their bot commits can race; both publish with retry-from-new-tip. Re-read the tip before every push.
+- Latency: asset-build about 2-2.5 min; probe run about 80-110 s.
+- `b1-visual-review.yml` only uploads an artifact (not readable here).
+- `b1-task1k-probe.yml` triggers on `probes/**`, `src/**` and its own yml. An engine push starts BOTH the asset-build and a probe run; their bot commits can race and retry. Re-read the tip before every push. A probe-triggering commit message must NOT contain `[skip ci]`.
 
 ## 6. Protected checkpoints / constraints
 
@@ -105,192 +94,131 @@ Last full-green gate state: run 48873458408 (`qa/b1-results.json` then). After C
 - Ref06 (6.38), Ref07 (7.15 and 7.20 identical), Ref08 (10.80 including flap cache): any difference must be measured and justified.
 - Never weaken thresholds. Retargeting a gate to a new timestamp is allowed only with the reason documented, tolerances unchanged.
 - No force-push, no reset, no production repo, no PR/merge.
-- A change to `_flapPoint` at theta=.995pi changes frames at t6.38/7.15/7.20/10.80. Apply any open-flap correction as a weighted term local to the opening window or to `_drawFlap`, never as a global change, unless measured and justified.
+- A change to `_flapPoint` at theta=.995pi changes frames at t6.38/7.15/7.20/10.80. Apply any open-flap correction as a weighted term local to the opening window or to `_drawFlap`, never as a global change, unless measured and justified (see the open design question in section 14).
 
 ## 7. Implementation strategy (CI-only rendering)
 
-1. Pre-flight in the sandbox (no CI): run engine.js's pure functions (`sample`, `_pocketLip`, `_flapPoint`, `_drawPocket` path with a mocked ctx) in Node. Assert new == old EXACTLY for every t>=t5 (this guarantees Ref06/07/08 frames stay pixel-identical) and check monotonic reveal and continuity for t<t5.
-2. Design rule: new = old + correction weighted by `w(t)` that is exactly 0 for t>=t5. Hold card offset about 287 and lip about 854 through t=2.40, then ease to the old curves by t5. The V-to-flat lip morph must be finished before the card is exposed (flap draw-order switch at 2.129).
-3. Probe: DONE, see section 11.
-4. Iterate: C1 engine change; read the probe's compact output and panels from the branch; repeat.
-5. C3 only: retarget the three gates listed in section 4 and add a Ref04 gate at t=2.40 (new metric) plus a monotonic-reveal gate, with tolerances unchanged.
-6. Re-read the branch tip before every push (bot commits land on the same branch). Contents-API commits are made on the tip; never from a stale copy.
+1. Pre-flight in Node: run engine.js pure functions; assert new == old EXACTLY for every t outside the correction window (guarantees Ref06/07/08 frames stay pixel-identical).
+2. Design rule: new = old + correction weighted by `w(t)` that is exactly 0 outside the window.
+3. Probe: DONE (section 11), contour metric DONE (section 14).
+4. Iterate: engine change, read the probe's compact output and panels from the branch, repeat.
+5. C3 only: retarget the gates listed in section 4 and add a Ref04 gate at t=2.40 plus a monotonic-reveal gate, tolerances unchanged.
+6. Re-read the branch tip before every push.
 
 ## 8. Current implementation status
 
 | Checkpoint | Status |
 |---|---|
-| C0 handover | DONE, verified |
-| Read-only investigation 1 and 2 | DONE |
-| P1 probe infrastructure (new files only) | DONE and VERIFIED end to end by run 48889913234 (`status: ok`, no page errors) |
-| Baseline probe evidence (no engine change) | DONE (section 11) |
-| C1 Ref04 card and pocket correction | C1 v2 pushed as `0f5985a`; CI reviewed. Probe SUCCESS; asset-build has exactly two expected failures reserved for C3. All other gates pass. |
-| F2 hairline + contour probe | DONE / CI SUCCESS (`48896008417` and rerun `48899863107`). Hairline diagnostic is usable; flap-contour detector remains INVALID for C2. |
-| C2 open flap geometry | NOT STARTED. First repair and validate the F2 contour detector; do not use its current contour summary. |
+| C0 handover | DONE |
+| P1 probe infrastructure | DONE |
+| C1 v2 Ref04 card and pocket correction | DONE: pushed `0f5985a`, CI reviewed (section 13). Two expected red gates remain until C3 |
+| F2 hairline diagnostic | DONE (section 11) |
+| F2 flap-contour detector | DONE and VALIDATED in the repair session (section 14) |
+| C2 open flap geometry | NOT STARTED. Measured targets are in section 14 |
 | C3 Ref05 timeline and QA mapping | NOT STARTED |
 | C4 full regression | NOT STARTED |
 | C5 CI and final verification | NOT STARTED |
 
-Remote engine history: C1 base `901e8eb`, C1 v2 `0f5985a` (`src/engine.js`, +10/-6). C1 v2 is committed and its CI has been reviewed; do not reapply `c1_v2.patch`.
+## 9. Exact next action
 
-## 9. Exact next action (verified after C1 v2 CI — 2026-12-12)
-
-Remote HEAD at handoff: `3bd45b9ba33612f5fa30f1516362ac1da58223c3`.
-
-C1 v2 is already pushed. Do NOT apply `c1_v2.patch` again or repeat C1 work.
-
-1. C1 v2 probe run `48899863107`: SUCCESS, `probe status: ok`, `f2 status: ok`, `page_errors: []`; evidence is committed at `qa/evidence/task1k-probe/48899863107-1/`.
-2. C1 v2 asset-build run `48899863094`: `setup_workspace`, `analyze_b1_inputs`, `check_flap_geometry`, `capture_frames`, `build_standalone`, and `run_baseline_checks` all rc=0. Exactly two expected B1 gates fail:
-   - `card-exposure-centerline-matches-05`: expected at t=2.40 because C1 intentionally conceals the card for Ref04; retarget this only in C3.
-   - `ref05-ref06-ref07-pixel-identical-to-approved-baseline`: t=2.40 changed 63,393 px intentionally; t=6.38, 7.15, 7.20 are still pixel-identical (0 changed px).
-   All other B1 checks PASS, including Ref06/07/08 geometry, seal, closed pose, and no page errors. Do not weaken thresholds or try to force this run green before C3.
-3. Next engineering task: repair `probes/task1k_f2.py` flap-contour detector. Its current algorithm selects a false burgundy run at y=400 for every frame. Constrain the ROI and segmentation to the actual moving flap, and produce overlays for Ref04, Ref05, and engine t=2.40/2.70. Validate that the measured contour follows the visible flap, not static background. Keep the detector read-only.
-4. Only after the new contour metric is demonstrably valid, start C2: correct open-flap crest/shoulder geometry (original verified x=465 crest gap about 21-26 px). Keep the correction local to the opening phase or `_drawFlap`; preserve the closed pose, Ref01-03, seal anchor, `FLAP_DEPTH`, Ref08 cache, and pixel-identical Ref06/07/08 frames.
-5. After C2 is validated, do C3: retarget the Ref05 gate, add a Ref04 hairline gate and monotonic-reveal gate. Never reduce existing thresholds.
-6. At each checkpoint: update this handover, commit/push one file at a time, verify the remote HEAD and CI. If usage is nearly exhausted, stop engineering and persist the current diff + handover before the limit. Do not repeat C0, P1, F1, F2, or C1 v2.
+1. Do NOT touch the detector, C1 or the F2 hairline again.
+2. FIRST, measure the flap silhouette in Ref06 (t=6.38) and Ref07 (t=7.15) with `probes/task1k_contour.py` (read-only: add them to the pairs in `probes/task1k_f2.py`; the helper's window and seed were validated only for Ref04/05 and the engine, so inspect the overlays before trusting rows). Reason: the open flap in Ref04/Ref05 is about 40 px higher and about 45 px wider per side than the engine's. If the flap in Ref06/Ref07 is visible and matches the ENGINE (not Ref04/05), a correction local to 2.40-2.70 with w(t)=0 at t>=t5 would make the flap pop or morph back. If the flap is not visible in Ref06/Ref07, the correction can be applied to the whole open pose. Decide this before writing code and record it here.
+3. Then C2: correct the open-flap silhouette (tip height, tip bluntness, half-width) using `_drawFlap` or an open-pose-only term, keeping `_flapPoint` for t<=1.90 (`_sealPose`) and the Ref08 cache unchanged. Acceptance (measured by the F2 detector at engine t=2.70 vs Ref05 and t=2.40/2.44 vs Ref04, rows 478-650): crest_dy and apex40_dy within about 3 px, left/right edge offset within about 3 px, and pixel-identical t=6.38/7.15/7.20 unless step 2 proves otherwise. Inspect the `f2c_*` overlays after every iteration.
+4. TOOLING WARNING: with the connector alone, each `src/engine.js` iteration means re-sending the whole 30,235-byte file and one CI round (about 2 min). A session that can `git clone` and render locally (Playwright) is strongly preferred for C2. If only the connector is available, plan for very few iterations and do the Node pre-flight of the pure functions first.
+5. After C2: C3 (retarget the Ref05 gate with documented reason, add the Ref04 hairline gate and a monotonic-reveal gate, never reduce thresholds), then C4/C5.
+6. At each checkpoint: update this handover, commit one file at a time, verify the remote HEAD and CI. Do not repeat C0, P1, F1, F2, C1 v2 or the detector repair.
 
 ## 10. Resume instruction
 
-Fetch `b1/scene-static-reconstruction` of `kannaryukkei/amplop-undangan-dina-yovi`, read `TASK1K_HANDOVER.md`, verify the tip, and continue at the "Exact next action" in section 9. Do not repeat the forensic diagnosis, the baseline probe or the C1 implementation.
+Fetch `b1/scene-static-reconstruction` of `kannaryukkei/amplop-undangan-dina-yovi`, read `TASK1K_HANDOVER.md` (section 14 first), verify the tip, and continue at section 9.
 
 ## 11. P1 — probe infrastructure and baseline results
 
 ### Files and behaviour
-New files only: `probes/task1k_probe.py`, `.github/workflows/b1-task1k-probe.yml`. Write method: one file per commit.
-- DEVIATION from the earlier plan: the script lives in `probes/`, not `qa/`, because any `qa/**` change triggers `b1-asset-build.yml` (regenerates assets, commits about 35 MB of PNGs per run).
-- Workflow triggers on push to this branch for `probes/**`, `src/**` and its own yml. Skipped for `github-actions[bot]` and `[skip ci]`, so probe-triggering commit messages must NOT contain `[skip ci]`. Own concurrency group. Steps mirror the asset-build job, publish step runs with `if: always()`.
-- `run`: renders the real engine (941x1672) for t=1.90..3.00 step 0.02 (56 frames). Per frame: `card_column_bounds` (verbatim QA metric, rows 760-1001) at x=140,200,300,465,600,700,790; flap crest at x=300,465,640; engine state (`sample(t)` scalars, `_sealPose`, `_pocketLip(t)`); mean abs luma error vs Ref04/Ref05 in card_band/flap/pocket regions; every 0.10 s the first row changed by drawing the pocket. Same metrics on Ref04 and Ref05.
-- Output `qa/evidence/task1k-probe/<run_id>-<attempt>/`: `probe.json`, 8 JPEG panels (Ref | engine | 50% blend, 1125x310, 29-33 KB each), `logs/`.
-- JSON keys (verified in C1): `rows[]` (56 entries) with `card_cols{x:[first,last,count]|null}`, `crest{300|465|640:{burgundy_first_y,max_step_y,max_step}}`, `state{cardOffset,pocketLip{left,center,right},flap,...}`, `region_err_vs{04|05:{card_band,flap,pocket}}`, `pocket_onset{x:y|null}` (present only on every 0.10 s row); `refs{04|05:{card_cols,crest}}`; `summary`, `panels[]`, `page_errors`.
+New files only: `probes/task1k_probe.py`, `.github/workflows/b1-task1k-probe.yml`. The script lives in `probes/` (not `qa/`) because any `qa/**` change triggers the asset build.
+- `run`: renders the real engine (941x1672) for t=1.90..3.00 step 0.02 (56 frames). Per frame: `card_column_bounds` (verbatim QA metric, rows 760-1001) at x=140,200,300,465,600,700,790; flap crest at x=300,465,640; engine state; mean abs luma error vs Ref04/Ref05; pocket onset every 0.10 s.
+- Output `qa/evidence/task1k-probe/<run_id>-<attempt>/`: `probe.json`, `compact.json`, panels, `logs/`, and the F2 files (`f2.json`, `f2_compact.json`, `f2*.jpg`).
 
-### Verified: probe works
-Run 48889913234, source `4de3584`: `status: ok`, `page_errors: []`, 56 rows, 8 panels. `_pocketLip(t)` accepts `t` and returns `{left, center, right}`. Not verified because they did not occur: the retry path of publish (first attempt succeeded). The C1 run 48892786989 also published on the first attempt with `page_errors: []`.
-Note: `qa/evidence/task1k-probe/48889913234-1/logs/prepare_assets_b1.log` etc. were committed; summary.txt lists the rc of the two mirrored steps. Not read in detail.
+### Baseline measurements (run 48889913234, engine UNCHANGED, before C1)
+1. Engine state: `cardOffset` 238.0 @1.92 -> 237.39 @2.40 -> 231.07 @3.00; `flap` 0.892 @2.40, 0.9845 @2.60, 0.9975 @2.70, 1.0 from 2.82; lip flat 890 from 2.40.
+2. V-shaped reveal CONFIRMED in the render (before C1).
+3. Ref04: `card_column_bounds` None at all 7 columns. Before C1 the engine at t=2.40 showed a full card band.
+4. Ref05 `card_column_bounds` [top, bottom, count] tops 806/806/805/802/801/801/800; bottoms 885/889/889/884/885/883/881.
+5. Ref05 timestamp: INCONCLUSIVE; data support roughly 2.60-2.72 (differences of 1-4 px). Decide at C3 with the user.
+6. Flap crest (x=465, first burgundy row): Ref04/Ref05 454, engine 480 @2.40, 473-476 afterwards. Superseded by the valid contour metric in section 14.
+7. The old x=300/x=640 crest columns are NOT valid.
 
-### Baseline measurements (all from probe.json of run 48889913234, engine UNCHANGED)
-1. Engine state: `cardOffset` 238.0 @1.92 -> 237.39 @2.40 -> 231.07 @3.00 (monotone decreasing); `extraction` 0.0050 @2.40 -> 0.0568 @3.00; `flap` 0.892 @2.40, 0.9845 @2.60, 0.9975 @2.70, 1.0 from 2.82; lip flat 890 (left=center=right) from 2.40; seal at (474,1401) from 2.40.
-2. V-shaped reveal CONFIRMED in the render: card centerline x=465 is `[815, 1000+]` at t=2.12 and `[807, 964]` at t=2.20 (window cap 1001); `pocket_onset` at x=465 is 965 @2.20, 899 @2.30, 890 @2.40. Sides stay near 890-897.
-3. Ref04: `card_column_bounds` is None at all 7 columns (sliver too thin for the 10 px rule). The engine at t=2.40 shows a full card band `[805, 889]` at x=465. Panel `ref04_vs_engine_t2.40.jpg` (inspected): Ref04 shows an open flap and only a hairline of card at the pocket edge; the engine shows a large exposed card band and a lower, narrower flap. Ref04 is NOT matched by any engine time in the sweep (best region error 35.3 at t=1.90, which is only a closed-card frame).
-4. Ref05 `card_column_bounds` [top, bottom, count] at x=140/200/300/465/600/700/790: tops 806/806/805/802/801/801/800; bottoms 885/889/889/884/885/883/881. The Ref05 lip is therefore not perfectly flat (881-889); the engine bottom is 889 at all columns from t>=2.36 (flat 890). Bottom error would be 4/0/0/5/4/6/8 (only x=465 is gated, tol 6, error 5).
-5. Ref05 timestamp: INCONCLUSIVE, weak. Engine tops at x=465: 805 @2.40, 804 @2.50, 803 @2.60, 802 @2.66-2.72, 801 @2.74-2.80, 800 @2.82. Top error at x=465 is 0 for t=2.66-2.72. But summed |top error| over the 7 columns (computed by hand from the rows): 14 @2.40, 11 @2.50, 10 @2.60, 13 @2.70, 24 @2.82. Card-band luma error vs Ref05: 16.75 @2.40, 15.18 @2.60, 14.31 @2.70 (minimum), 16.30 @2.82. So: the earlier hypothesis "2.70-2.82" is NOT supported at 2.82; the data support roughly 2.60-2.72, with differences of only 1-4 px. The existing gate passed at t=2.40 in the baseline (error 3 <= 6). Decide at C3 with the user.
-6. Flap crest (rendered, x=465, first burgundy row / strongest step): Ref04 454/452, Ref05 454/452. Engine 480/478 @2.40, 473/471 @2.50-2.56, 476/474 @2.68, 476/475 from 2.78 to 3.00. Gap about 21-26 px at every t, also when the flap parameter is 1.0 -> geometry defect (RC5), not timing. The rendered crest is about 10 px lower than the analytic handover figures (468.7 @2.40, 465.19 from 2.82): the two metrics differ and the cause is unresolved; use the rendered metric for acceptance. Panel `ref05_vs_engine_t2.70.jpg` (inspected): the reference flap apex is visibly higher and the shoulders wider and rounder; the engine flap is a narrower triangle. The Ref05 card band position and ornaments line up closely with the engine at t=2.70 (card width looks similar).
-7. Probe limitation: crest columns x=300 and x=640 are NOT valid. The engine values there are constant over time (476/475 and 394), i.e. static scene features, while the references have strong edges at y=572 (x=300, step 35-38) and 577 (x=640, step 18-21) that the engine lacks (steps 9 and 5). This is consistent with a narrower engine flap but is not proof; C2 needs a better flap-contour metric.
+### Follow-ups
+- F1 DONE (`compact.json`).
+- F2 hairline findings (run 48896008417 and later): Ref04 strongest cream band at y=852-854, x about 140-799; at x=465 Ref04 luma around y=850-856: 7, 129, 199, 168, 171, 82, 38. In run 48901852129 (C1 v2 engine) the engine at t=2.40 has a cream band y=849/851-854 spanning x about 126-797 with x=465 luma 105/217/230/214/68 at rows 851-855, i.e. the hairline is present and about 0.5-1 row early; at t=2.44 it is thicker (cream down to row 855). The earlier worry that the C1 hairline is "late" does NOT hold for C1 v2.
+- The x=140 wedge observation was attributed to card pixels in C1 v2 (section 13).
 
-### Follow-ups for the probe
+## 12. C1 — Ref04 card concealment and pocket correction (first version, session of 2026-12-12)
 
-- F1 DONE and CI-VERIFIED: source commit `32502882efb617535fdb40d674e15824a03e8141` adds `compact.json` generation to `probes/task1k_probe.py`. Run `48894799217` completed SUCCESS; `probe status: ok`, 56 rows, `page_errors: []`, publish succeeded. Evidence: `qa/evidence/task1k-probe/48894799217-1/compact.json` (blob `52371720ba581778a209cb12732b28373c697f11`). It keeps the full `probe.json` and all eight panels. Key measurements: Ref04/Ref05 card bounds at x=465 are respectively `null` / `[802,884,58]`; Ref04 and Ref05 flap crest are `454/452`; engine at t=2.40 crest `480/478`; card is concealed at t=2.40, reveal begins t=2.50 ([844,860,17]), reaches t=2.60 ([814,874,59]) and t=2.70 ([802,889,82]). The x=140 cream observation at t=1.96-2.06 remains unresolved (compact metric is at x=465; full `probe.json` has the other columns).
-- F2 IMPLEMENTED AND CI-VERIFIED, but NOT ACCEPTED AS A VALID C2 CONTOUR METRIC. Script `probes/task1k_f2.py` added by `96cc565c0dc44a0ada6a9de49070b53a5046bf4e`; hook added to `probes/task1k_probe.py` by `2e532a6b795c07dfbdf3201f44865780abfd9d1a`; run `48896008417` SUCCESS, evidence commit / current branch HEAD `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`. See findings below.
+Superseded by C1 v2 (section 13). Kept for history: commit `901e8eb829c51a10c11c876a851718bd04279108`, `src/engine.js` only, +18/-1. Constant `C1={start:1.92,flatEnd:2.40,end:2.70,offset:287,lip:854,lipSettle:1.99}`, `c1CardOffset(t,base)`, `_pocketLip` block active only for 1.92<=t<2.70. Preflight: new == old for every t outside [1.92, 2.70). CI run 48892786742: exactly 2 expected FAIL gates; Ref06/07/08, seal, closed pose and no-page-errors PASS. Panels showed no V and no exposed card band at t=2.40; reveal monotone 2.50-2.80 (top y 844 -> 801); Ref05 comparison at t=2.70 `[802,889,82]` vs `[802,884,58]`.
 
-### F2 — hairline and flap-contour diagnostic (run 48896008417)
+## 13. C1 v2 — pushed as `0f5985a`, CI reviewed
 
-Source commits: `96cc565c0dc44a0ada6a9de49070b53a5046bf4e` (new `probes/task1k_f2.py`) and `2e532a6b795c07dfbdf3201f44865780abfd9d1a` (hook from `task1k_probe.py`). Run `48896008417` completed SUCCESS: rebuild, probe, F2, and evidence publication all succeeded; `page_errors: []`. Evidence commit is `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0`.
-
-Hairline findings from `f2_compact.json`:
-- Ref04 has its strongest cream band at y=852-854, spanning approximately x=140-799.
-- At x=465, Ref04's luma profile has a strong bright feature around y=852-853 (values about 199/168). Engine t=2.40 has no equivalent peak (values remain around 15-30); engine t=2.44 does show a strong peak (about 157/185). This suggests the current C1 hairline may be late relative to Ref04. Treat it as a diagnostic clue, not a final pixel-acceptance metric; compare the committed zoom panel before altering C1.
-- The full F2 output does not settle the x=140 wedge observation by itself. Inspect `f2_wedge_e1.96_e2.04_e2.12.jpg` and attribute the pixels before changing card geometry.
-
-Contour findings — CURRENT DETECTOR INVALID:
-- F2 `contour()` scans from y=400 for the first burgundy run. It reports the "crest" at y=400 for Ref04, Ref05, Ref06, Ref07 and all engine frames. That is not the known flap crest around y=452 for Ref04/05, so the reported crest is a false detection.
-- The contour summary has implausible large errors (max_abs up to 789 px) and cross-reference contamination. Do NOT use these contour metrics to design or accept C2.
-- Repair the segmentation/ROI using the known envelope/flap geometry and validate the detected silhouette against Ref04/05 and a clean engine frame. Produce overlays/panels proving the measured contour tracks the actual flap. Only then use the metric for C2.
-- The reference F2 compact values `crest: y=400` are a detector failure, not a newly discovered geometry change.
-
-### Remote state at handoff
-- Branch HEAD: `d4d423bcbbd3bb53f9b90e9bf74c17dc634229a0` (verified equal to `b1/scene-static-reconstruction`).
-- Remote `src/engine.js` is still blob `cb3f00729440fa5f621358e1a0ededd274736bc4`, i.e. the already committed C1 implementation from `901e8eb`.
-- The previous Claude session reported: clone at `d4d423b`, clean working tree, local 542-frame hash baseline matched CI, then started a 3-point edit to `src/engine.js`. No resulting commit SHA or diff exists remotely. These local edits may be lost when changing accounts. Do not assume they exist on the new account; recover the diff from the old workspace only if it remains accessible. If not, re-derive the correction from the committed source and F2 evidence rather than guessing what the three edits were.
-
-## 12. C1 — Ref04 card concealment and pocket correction (session of 2026-12-12)
-
-STATUS: WIP. Implemented, pushed, rendered and measured. Not finished: two gates are red by design and the user has not yet accepted the visual result. STOPPED after C1 as instructed; C2 not started.
-
-### What was changed (commit `901e8eb829c51a10c11c876a851718bd04279108`, `src/engine.js` only, +18/-1)
-- Constant `C1={start:1.92,flatEnd:2.40,end:2.70,offset:287,lip:854,lipSettle:1.99}` and helper `c1CardOffset(t,base)`; `sample()` wraps the original `cardOffset` expression with it.
-- `_pocketLip(t)`: after the original if-chain, a block active only for `C1.start <= t < C1.end`. For t<2.40 sides ease (smoothStep5, 1.92-1.99) to 854 and the centre keeps the old V but is clamped to the closing front flap's tip, so the V stays behind the flap and is flat by t=2.12 (before the draw-order switch at 2.129). For 2.40<=t<2.70 all three values blend from 854 to the old curve with smoothStep5.
-- Card offset: 287 for 1.92<=t<=2.40, then smoothStep5 blend to the old curve, exactly the old value from t=2.70.
-- Untouched: flap geometry, `FLAP_DEPTH`, seal, closed pose, Ref01-03, Ref06-08 logic, QA, assets, references, `_drawPocket`, `_drawCard`.
-- The end time 2.70 is a provisional engineering blend endpoint. It is NOT a decision to retarget the Ref05 gate.
-
-### Preflight (analytic, Node, pure functions copied from engine.js; NOT a render)
-New == old for every t in 0..10.8 step 0.0001 outside [1.92, 2.70) (0 mismatches); exact equality at t=1.90, 2.70, 3.0, 6.38, 7.15, 7.20, 10.8. Max change per 0.0001 s inside the window: offset 0.032 px, sides 0.023 px, centre 0.26 px. Exposure monotone for t>=2.12.
-
-### CI runs
-- Probe: run 48892786989, source `901e8eb`, evidence commit `840a190` (`qa/evidence/task1k-probe/48892786989-1/`), `page_errors: []`.
-- B1 asset-build: run 48892786742, source `901e8eb`, `setup_workspace`, `analyze_b1_inputs`, `check_flap_geometry`, `capture_frames`, `build_standalone` and `run_baseline_checks` all rc=0; `b1_checks` rc=1. Failure-status commit `3e09e44` (no assets committed).
-
-### B1 result: 2 FAIL, everything else PASS (from `qa/evidence/b1-runs/48892786742-1/logs/b1_checks.log`)
-1. `card-exposure-centerline-matches-05`: `{ref_bounds: [802,884,58], engine_bounds: None}`. Cause: at t=2.40 the engine now shows only the Ref04 hairline at x=465 (below the 10 px count rule). EXPECTED. Cannot be fixed in C1 (retarget is C3, thresholds untouched).
-2. `ref05-ref06-ref07-pixel-identical-to-approved-baseline`: t2.40 changed 63447 px (intended); t6.38, t7.15, t7.20 changed 0 px (PASS per frame). EXPECTED.
-Regression checks that PASS: Ref06 (centerline start 2 / end 1, top boundary 0.646 px, left/right 0, pocket edge profile 3.0 of tol 3), Ref07 (centerline 0 / 7, pocket profile 2), Ref08 (camera, card boundary 0.693 px, artwork anchors 2.5, flap crest 169 vs 168, contour 4, pocket profile 2, `unchanged_endpoint_pose_samples` t2.40/t6.38/t7.15/t7.20), card stable between 7.15 and 7.20 (0 px), `detached-seal-round-at-ref05` (center 0.45 px, radius 0.82 px), seal vs Ref01/02/03 (0.21 / 0.5 / 1.58 px), t=0.78 boundary checks, `card-tail-hidden-below-envelope` (29 px at t=2.0-2.6), `engine-no-page-errors`.
-Not available: `docs/B1_RESULTS.md` full table was not read; the video was not produced (no assets on failure).
-
-### Measured Ref04 / reveal results (probe run 48892786989; values extracted by a subagent from `probe.json`, spot-checked against the panels)
-| t | card@465 [top,bot,n] | cardOffset | lip L/C/R | pocket_onset@465 |
-|---|---|---|---|---|
-| 1.90 | None | 238 | 850/1158/850 | None |
-| 1.96 | None | 287 | 852.6/1112.9/852.6 | absent |
-| 2.00 | None | 287 | 854/1060.4/854 | 1057 |
-| 2.10 | None | 287 | 854/868.4/854 | 868 |
-| 2.12 | None | 287 | 854/854/854 | absent |
-| 2.20 | None | 287 | 854/854/854 | 854 |
-| 2.30 | None | 287 | 854/854/854 | 854 |
-| 2.40 | None | 287 | 854/854/854 | 854 |
-| 2.50 | [844,860,17] | 276.49 | 861.6 flat | 861 |
-| 2.60 | [814,874,59] | 246.92 | 882.4 flat | 882 |
-| 2.70 | [802,889,82] | 235.39 | 890/890.08/890 | 890 |
-| 2.80 | [801,889,85] | 234.25 | 890/890.19/890 | 890 |
-| 3.00 | [797,888,88] | 231.07 | 890/890.63/890 | 891 |
-- Ref04 itself has `card_cols` None at all 7 columns, so "None at x=465 at t=2.40" matches Ref04 under this metric. It does NOT by itself prove a hairline exists.
-- Card-band luma error vs Ref04 at t=2.40: 5.95 (baseline engine best was 35.3). Best t by this metric: 2.44 (4.62), then 2.46, 2.42, 2.40.
-- Pocket edge at t=2.40: lip 854 flat (analytic and `_pocketLip` state); `pocket_onset@465`=854. Estimated card top 852.4 (analytic, calibrated from one Task 7 point) is NOT confirmed by a render, because the hairline is below the metric's 10 px rule.
-- V-shaped reveal: GONE. The lip centre is 854 from t=2.12; `pocket_onset@465` was 965 @2.20 in the baseline and is 854 @2.20 now. Panel `ref04_vs_engine_t2.40.jpg` (inspected): no V, no exposed card band, flat pocket edge.
-- Reveal toward Ref05: monotone (verified over all sampled frames 2.12-2.80): top y 844, 832 (2.54), 820, 809, 803, 802 (2.70), 801 (2.74-2.80); count 17, 38, 58, 71, 82, 82, 85, 83 (2.78; a 2-px dip, under the 5 px threshold). No re-occlusion, no jump. The reveal starts only at t=2.50 and finishes at 2.70 (0.2 s), a faster reveal than the old curve; whether this looks natural is for the user to judge.
-- Ref05 comparison: at t=2.70 engine `[802,889,82]` vs Ref05 `[802,884,58]` (top error 0, bottom error 5, tol 6). Card-band luma error vs Ref05 at t=2.70: 14.31 (minimum of the sweep, same as the baseline minimum). Panels `ref05_vs_engine_t2.60.jpg` and `t2.70.jpg` (inspected): at 2.60 the card band is partly exposed (the monogram is cut by the lip), at 2.70 it matches the previous full-band state.
-- t >= 2.70 is bit-identical to the pre-C1 curves (analytic proof, and the Ref06/07/08 frames are pixel-identical in CI).
-
-### Remaining issues / not verified
-1. Ref04 hairline presence/position is NOT verified by a render. In panel `ref04_vs_engine_t2.40.jpg` the reference shows a thin light line at the pocket edge; the engine panel shows no clearly visible light line, only a darker band just above the pocket edge. Needs a Ref04-capable hairline metric (probe follow-up F2) or the user's eye.
-2. Unexplained observation: `card_cols` at x=140 shows cream pixels at t=1.96 (y 859-892) and t=2.00/2.06 (858-885 / 858-869), and at x=790 for 2.12-2.20 (top 760 is the window cap, so that may be background). Not yet attributed to card or pocket-texture highlights. The panels for t<2.40 are not in the probe output. Check before accepting C1.
-3. Flap is unchanged: Ref04 vs engine flap crest 454 vs 480 @2.40 (RC5, C2 scope).
-4. The two red gates above. CI is red for this commit until C3.
-5. A Ref04 gate and a monotonic-reveal gate do not exist yet (C3).
-
-### Exact next checkpoint
-Wait for the user's decision (section 9). Next engineering step after approval: C2 (open flap geometry), as a separate instruction. Do not start C2 or C3 without it.
-
-## 13. C1 v2 — session 2026-12-12 (pushed as `0f5985a`, CI reviewed)
-
-STATUS: implemented, measured locally, committed, pushed, and CI-reviewed. Source commit `0f5985a3c801a3b91f07bba0afc99a621f059b94` changes `src/engine.js` only (+10/-6; blob `1e6b142dea77521b0134f865b4b01695565b380e`). Probe `48899863107` SUCCESS; B1 asset-build `48899863094` has only the two expected Ref04/Ref05 mapping failures described below.
-
-### Local render parity (verified before trusting local iterations)
-Local engine vs committed approved frames `qa/evidence/b1-runs/48828300009-1/engine_t*.png`: t=6.38, 7.15, 7.20 are 0 px different; t=2.40 is 63447 px different, exactly the figure CI reported for C1 (`901e8eb`). (t=10.80 differs by 1.55 M px because that old run predates Ref08 work; not a regression.) The earlier "542-frame parity" claim was NOT re-run.
-
-### Measurements that drove the three corrections (rendered, 941x1672)
-1. Ref04 x=465 luma rows 850-856: 7.5, 129, 199, 168, 171, 82, 38 -> card top about 851.4, pocket edge about 855.3. Cream band rows 852-854 at every x in 200-790 (level). C1 baseline engine t=2.40: no card visible at x=465 (pocket edge 854.0, card top about 855).
-2. Engine card top at t=2.40 (pocket drawn off) tilted: 856 at x=140 to 852 at x=790 (cardTilt). Ref04 is level -> tilt must be held at 0 inside the window.
-3. Cream wedge at x=140 (t=1.96-2.06) is CARD pixels (no-card render: none) exposed between the closing front flap edge and the straight pocket V line (visible in panel: V-shaped cream strips at t=1.96, 2.04; gone from 2.12). C1 baseline had not removed it.
+STATUS: implemented, measured locally, committed, pushed, CI-reviewed. `src/engine.js` only (+10/-6; blob `1e6b142dea77521b0134f865b4b01695565b380e`).
 
 ### What changed (all time-local to [1.92, 2.70); zero outside)
 - `C1.offset` 287 -> 284, `C1.lip` 854 -> 855.3, new `C1.seam`=1.5.
 - New `c1Hold(t)`: 1 on [1.92, 2.40], smoothStep5 to 0 at 2.70, 0 elsewhere. `cardTilt` multiplied by `(1 - c1Hold(t))`.
-- `_drawPocket`: for 1.92 <= t < 2.40 the pocket line is `max(lip.left, min(baseAt(x), flapEdge(x)))`, where `flapEdge` is the lower edge of the front flap (L(80,812) -> tip -> R(852,812)) minus `C1.seam`; the path gets vertices every 4 px plus x=465 only in that window.
+- `_drawPocket`: for 1.92 <= t < 2.40 the pocket line is `max(lip.left, min(baseAt(x), flapEdge(x)))`, where `flapEdge` is the lower edge of the front flap minus `C1.seam`; vertices every 4 px plus x=465 only in that window.
 
-### Results (local render, real engine)
-- Outside the window: 18/18 sampled times pixel-identical to C1 baseline (t=0, .45, .78, .9, 1.48, 1.9, 1.9199, 2.70, 2.72, 2.82, 3.0, 4.4, 6.0, 6.38, 7.15, 7.2, 9.0, 10.8).
-- Ref04 vs engine t=2.40 at x=465, rows 851-855: ref 129/199/168/171/82, engine 100/215/231/214/68 (engine cream is brighter by about 15-60 levels). Hairline strip (y 845-859, x 140-800) mean abs luma error 41.85 -> 29.0.
-- Wedge removed (panel inspected: t=1.96, 2.04, 2.12, 2.40). Boundary pop at 1.90 -> 1.92 (mean abs diff, region y 780-1000): 10.26 -> 2.34.
-- Reveal 2.40 -> 2.80 at x=465 (`card_column_bounds`): top monotone non-increasing, identical to baseline from t=2.66; t=2.70 `[802,889,82]`, Ref05 `[802,884,58]` (unchanged). Max backward count step 2 px (threshold 5, same as baseline).
+### Results (local render of the real engine in that session)
+- Outside the window: 18/18 sampled times pixel-identical to the C1 baseline. t=6.38, 7.15, 7.20 are 0 px different from `qa/evidence/b1-runs/48828300009-1/engine_t*.png`; t=2.40 differs by 63447 px (intended).
+- Ref04 vs engine t=2.40 at x=465, rows 851-855: ref 129/199/168/171/82, engine 100/215/231/214/68. Hairline strip mean abs luma error 41.85 -> 29.0. Wedge removed. Boundary pop at 1.90 -> 1.92: 10.26 -> 2.34. Reveal monotone; t=2.70 `[802,889,82]` vs Ref05 `[802,884,58]`.
 
-### Known residuals (NOT fixed, not hidden)
-1. The top 2 rows of `assets/invitation-card-rect.webp` contain a grey rim (luma 15-150 depending on x). It makes the engine hairline top 1-3 px "shouldered" at x=200/300/640/790 (Ref04 is clean there). Clean columns (400/465/550) align within about 0.3 px. Fixing it needs an asset change, which is out of scope; decide with the user.
-2. Engine cream is brighter than Ref04 (shading difference), not addressed.
-3. Spike at 2.12 -> 2.14 (mean diff about 9) exists in baseline too: flap front/back texture switch + draw-order switch (RC3, C2 scope).
-4. `card_column_bounds` returns None for the hairline (count rule 10 px) at both Ref04 and engine t=2.40: a Ref04 gate needs a new metric (C3).
-5. Not run locally: `run_baseline_checks`, `b1_checks`, video capture. CI must confirm; the same two gates stay red by design until C3 (`card-exposure-centerline-matches-05`, t2.40 part of `ref05-ref06-ref07-pixel-identical-to-approved-baseline`).
-6. Not started: repair of the F2 contour detector, C2, C3, C4, C5.
+### Known residuals (NOT fixed)
+1. The top 2 rows of `assets/invitation-card-rect.webp` contain a grey rim; it shoulders the engine hairline top 1-3 px at x=200/300/640/790 (asset change out of scope; decide with the user).
+2. Engine cream is brighter than Ref04 (shading).
+3. Spike at 2.12 -> 2.14 (mean diff about 9): flap front/back texture switch + draw-order switch (RC3, C2 scope).
+4. `card_column_bounds` returns None for the hairline: a Ref04 gate needs a new metric (C3).
+5. `run_baseline_checks`, `b1_checks` and video capture are only verified by CI.
 
-### CI result and exact next action
-- Probe `48899863107`: SUCCESS; `probe status: ok`, `f2 status: ok`, no page errors; evidence commit `c6d676d81407e088426715d70849e702e9afaa27`.
-- Asset-build `48899863094`: failed only at `b1_checks`; the two FAIL gates are the expected C1/Ref04-vs-Ref05 mapping conflicts. The preparation, render, build and baseline steps all passed. All other B1 gates pass.
-- Continue at Section 9, starting with repair of the invalid F2 flap-contour detector.
+### CI result
+- Probe `48899863107`: SUCCESS. Asset-build `48899863094`: failed only at `b1_checks`; the two FAIL gates are `card-exposure-centerline-matches-05` and the t2.40 part of `ref05-ref06-ref07-pixel-identical-to-approved-baseline`. All other B1 gates PASS. Do not force these green before C3.
+
+## 14. F2 flap-contour detector repair (session of 2026-12-12) — VALIDATED
+
+STATUS: done, read-only, `probes/` only. The engine, QA, assets and references were not touched. The previous detector (first burgundy run from y=400) was INVALID; the cause was a colour mask that also accepts warm shadowed background, window-pillar lines and the curtain, plus min/max extents that picked up leaks.
+
+### Final detector (`probes/task1k_contour.py`, commit `1ec6a2c`; used by `probes/task1k_f2.py` `2bc5309`)
+- Mask: `r>28, r<150, g<95, r>1.35g, r>1.15b` AND luma `(3r+6g+b)/10 < 75` (LUMA_MAX). The flap is much darker than warm shadowed background.
+- Window: x 40-900, rows 400-796 (+8 padding rows); closing 5x5, opening 7x7, connected component containing the seed (465,700); dilate 4 iterations and intersect with the mask (restores the tip); fill holes.
+- Per row only the contiguous run nearest the axis x=465 (within 25 px, width >= 6) counts. Curtain/pillar leaks that join the component only far below are ignored.
+- Outputs: `crest` (first row with width >= 6), `apex40` (first row with width >= 40), rows every 6 px from y=430, and a luma-gradient cross-check `grad_agree`.
+- Run 48901852129 is the valid run. Overlays: `f2c_overlay_own_ref04_ref05_e2.40_e2.70.jpg` (own contour in green on Ref04, Ref05, engine 2.40, engine 2.70), `f2c_ref05_green_vs_e2.70_red.jpg` and `f2c_ref04_green_vs_e2.40_red.jpg` (reference green, engine red, drawn on the engine frame). INSPECTED: green/red follow the visible flap edge on both sides; no curtain leak remains; small stray dashes occur only at the flap base (y above about 750).
+
+### Validity evidence
+- Ref04 and Ref05 contours agree within 1-3 px per row over rows 454-658 (for example row 502: 381/556 vs 382/556; row 538: 340/599 vs 341/600), so the same flap shape is measured twice.
+- Reference crest 453 matches the independent first-burgundy-row-at-x=465 value 454 from the old probe; engine crest 479 at t=2.40 vs 480.
+- Gradient cross-check: median |difference| 1.0 px (references) and 0 px (engine); max 9-11 px at isolated rows.
+- RELIABLE ROWS: about 454-658 (use 478-650 for metrics). Rows >= 664 are NOT reliable: the reference left edge shows a 15 px kink at y=664 and the base region contains stray pieces. The engine contour does not reach row 478 earlier.
+
+### Measured flap silhouette (rendered; Ref = Ref04 and Ref05 agree)
+| Quantity | Ref04/Ref05 | Engine | Gap (engine - ref) |
+|---|---|---|---|
+| crest row (first width>=6) | 453 (width 10-14) | 479 @2.40, 474 @2.44, 475 @2.70, 476 @3.00 | crest_dy +26 @2.40, +21 @2.44 (vs Ref04), +22 @2.70, +23 @3.00 (vs Ref05) |
+| apex40 row | 456 | 486 @2.40, 478 @2.44, 483 @2.70/3.00 | +30, +22, +27, +27 |
+| left / right edge at y=490 | 395 / 542 | e2.70: 437 / 493 | engine narrower by 42 / 49 px |
+| left / right edge at y=550 | 327.5 / 614 | 371 / 560 | 43.5 / 54 |
+| left / right edge at y=640 | 225 / 709 | 271 / 660 | 46 / 49 |
+- Side slopes are nearly equal (about 1.12-1.13 px per row for both), so the sides of the engine flap are a vertical translation of the reference by about 41-43 rows, while the TIP differs by only 22-27 rows: the reference tip is much blunter (width 66 at y=460, 89 at y=466, 106 at y=472; the engine is about 30-42 wide at 6 rows below its top). Extrapolated virtual apex: reference about y=425, engine about y=465.
+- The reference axis appears about 1.5-4 px to the right of the engine axis (left gap 42-46, right gap 49-54). Unverified; may be a perspective or measurement effect.
+- Engine contour is stable for t >= 2.44 (e2.70 and e3.00 differ by at most 1-2 px), consistent with flap=1.0.
+- Hypotheses NOT verified: that the open-flap geometry is wrong in `_flapPoint`/`_drawFlap` (versus a different flap outline shape or camera). `FLAP_DEPTH` effect not isolated.
+
+### Open design question for C2 (section 9 step 2)
+Ref06/Ref07 flap visibility is not measured yet. The detector window/seed were validated only for Ref04/05 and the engine. Resolve this before changing geometry.
+
+### Remaining uncertainties
+- Ref05 timestamp (section 11, item 5) is still open for C3.
+- The helper's commit message `a013528` says "validated" before the data existed; the validation happened in runs 48901559789/48901852129.
+
+## 15. Resume checklist for the next session
+1. Re-read the branch tip; confirm `src/engine.js` is still blob `1e6b142...`.
+2. Read section 14, then section 9.
+3. Measure Ref06/Ref07 flap visibility with the existing helper (probes only).
+4. Only then C2.
