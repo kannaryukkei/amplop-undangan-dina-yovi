@@ -1,0 +1,47 @@
+PASS  detached-seal-isolated-alpha {'size': [156, 156], 'center_alpha': 255, 'corner_alpha_max': 0, 'inner_disc_opaque_ratio': 1.0, 'alpha_bbox': [14, 14, 128, 128], 'alpha_aspect': 1.0}
+PASS  card-alpha-matches-ref07-silhouette {'size': [598, 684], 'crop_size': [598, 684], 'edge_lengths_match': True, 'max_edge_error_px': 0.0, 'opaque_px': 319489}
+PASS  card-lower-corners-transparent {'left_corner_max_alpha': 0, 'right_corner_max_alpha': 0}
+PASS  plate-opaque-rgb {'mode': 'RGB', 'size': [941, 1672]}
+PASS  plate-no-envelope-pixels {'velvet_px': 2338, 'footprint_px': 480591, 'frac': 0.0049}
+PASS  plate-no-seal {'seal_disc_detail_plate': 0.351, 'seal_disc_detail_02': 22.355, 'chroma_plate': 72.8, 'chroma_02': 100.4}
+PASS  plate-no-rect-seam {'border_vs_neighbour_laplacian': 0.471}
+PASS  plate-wall-above-envelope-matches-02 {'mean_abs_luma': 0.43, 'p99': 8.0}
+PASS  moving-envelope-body-open-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 474158}
+PASS  moving-front-pocket-no-leaf-pixels {'leaf_hue_px': 0, 'opaque_px': 439951}
+PASS  moving-envelope-body-open-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
+PASS  moving-front-pocket-foliage-replaced {'overlap_px': 15848, 'still_keyframe_pixels': 606}
+PASS  plants-identical-to-plate-where-opaque {'opaque_px': 68550, 'mismatches': 0}
+PASS  plants-only-foliage {'non_foliage_alpha_px': 0}
+PASS  body-no-interior-alpha-hole {'hole_px': 0}
+PASS  pocket-no-interior-alpha-hole {'hole_px': 0}
+PASS  front-pocket-source-covers-dynamic-mouth {'scene_y': [890, 936, 1158], 'centerline_alpha': [255, 255, 255]}
+PASS  mask-envelope-body-open-no-islands {'islands': 0}
+PASS  mask-envelope-body-open-convex-no-notch {'notch_px': 0}
+PASS  mask-front-pocket-no-islands {'islands': 0}
+PASS  mask-flap-front-no-islands {'islands': 0}
+PASS  mask-flap-front-convex-no-notch {'notch_px': 0}
+PASS  mask-flap-back-no-islands {'islands': 0}
+PASS  mask-flap-back-convex-no-notch {'notch_px': 0}
+PASS  mask-body-matches-silhouette-quad {'xor_px': 1380, 'quad_px': 469337}
+PASS  body-bottom-edge-is-velvet {'near_black_frac': 0.0, 'px': 4320}
+PASS  engine-no-page-errors {'errors': []}
+PASS  ref06-artwork-registration-envelope {'target_at_t6_38': {'weight': 1, 'dx': 4, 'dy': -8.58}, 'zero_offsets': {'t2.40': {'weight': 0, 'dx': 0, 'dy': -0.0}, 't7.15': {'weight': 0, 'dx': 0, 'dy': -0.0}, 't7.20': {'weight': 0, 'dx': 0, 'dy': -0.0}}, 'intermediate_weights': {'t4.40': 0.5047109759682906, 't6.80': 0.4152411347958107}, 'near_peak_max_axis_change_px': {'6.379_to_6.380': 1e-09, '6.380_to_6.381': 1.88e-07}}
+PASS  ref06-artwork-alpha-mask-preserved {'size': [684, 598], 'changed_alpha_pixels': 0}
+PASS  card-stable-between-7.15-and-7.20 {'max_channel_delta': 0, 'changed_px': 0}
+PASS  card-horizontal-extent-matches-ref07 {'reference_extent': [120, 804], 'asset_extent': [120, 804], 'engine_strip_best_shift_px': 0, 'engine_strip_mean_abs_rgb_error': 0.0}
+PASS  card-exposure-centerline-matches-05 {'ref_bounds_y_count': [802, 884, 58], 'engine_bounds_y_count': [802, 889, 83], 'start_error_px': 0, 'end_error_px': 5, 'pixel_count_ratio': 1.431, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+FAIL  card-exposure-centerline-matches-06 {'ref_bounds_y_count': [676, 936, 204], 'engine_bounds_y_count': [674, 1008, 284], 'start_error_px': 2, 'end_error_px': 72, 'pixel_count_ratio': 1.392, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+PASS  card-exposure-centerline-matches-07 {'ref_bounds_y_count': [563, 1162, 540], 'engine_bounds_y_count': [563, 1155, 533], 'start_error_px': 0, 'end_error_px': 7, 'pixel_count_ratio': 0.987, 'note': 'pixel-count ratio is diagnostic only; paper texture/contrast differs between keyframes'}
+PASS  ref06-card-top-boundary-registration {'reference': {'slope': -0.008029537594424816, 'angle_deg': -0.46004872879223496, 'y_at_x465': 674.7073917182582, 'support': 450}, 'engine': {'slope': -0.00882506415669594, 'angle_deg': -0.5056258040413958, 'y_at_x465': 674.0616158872663, 'support': 450, 'alpha_threshold': 254}, 'center_error_px': 0.646, 'angle_error_deg': 0.0456, 'tolerance_px': 1.0, 'tolerance_deg': 0.08}
+PASS  ref06-card-left-right-boundaries {'reference': {'left_x': 122, 'right_edge_x': 796}, 'engine': {'left_x': 122, 'right_edge_x': 796}, 'left_error_px': 0, 'right_error_px': 0, 'tolerance_px': 1}
+PASS  ref06-dz-monogram-registration {'reference_bbox': [434, 732, 497, 783], 'engine_bbox': [436, 731, 496, 782], 'center_delta_xy': [0.5, -1.0], 'bounds_delta_xyxy': [2, -1, -1, -1], 'max_axis_center_error_px': 1.0, 'tolerance_px': 3}
+PASS  ref06-headline-registration {'reference_bbox': [355, 818, 584, 830], 'engine_bbox': [356, 818, 584, 832], 'center_delta_xy': [0.5, 1.0], 'bounds_delta_xyxy': [1, 0, 0, 2], 'max_axis_center_error_px': 1.0, 'tolerance_px': 3}
+FAIL  ref06-wordmark-visible-registration {'reference_bbox': [261, 859, 688, 936], 'engine_bbox': [266, 863, 691, 942], 'center_delta_xy': [4.0, 5.0], 'bounds_delta_xyxy': [5, 4, 3, 6], 'max_axis_center_error_px': 5.0, 'tolerance_px': 3}
+PASS  card-pocket-edge-matches-owner-directed-mid-extraction-profile {'points': 84, 'expected_points': 84, 'owner_directed_v_fraction': 0.35, 'max_abs_profile_error_px': 2.0, 'tolerance_px': 5, 'note': 'Ref06 is retained as the base profile; pocket V is progressively deepened toward Ref07 by mid-extraction.'}
+Traceback (most recent call last):
+  File "/home/runner/work/amplop-undangan-dina-yovi/amplop-undangan-dina-yovi/qa/b1_checks.py", line 1039, in <module>
+    main()
+  File "/home/runner/work/amplop-undangan-dina-yovi/amplop-undangan-dina-yovi/qa/b1_checks.py", line 488, in main
+    bounds = {x: ccb(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
+                 ^^^
+NameError: name 'ccb' is not defined

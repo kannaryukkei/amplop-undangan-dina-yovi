@@ -17,6 +17,10 @@
 ## Exact next task
 **Next task:** continue B1 visual review of the remaining open issues recorded in `docs/B1_RESULTS.md`, beginning with the t=1.90 flap-opening comparison against its correct keyframe and the pale cream strips near t=7.2/10. Keep B2 out of scope and do not open a PR or merge.
 <!-- B1-AUTO-BEGIN -->
+<!-- B1-LATEST-RUN-BEGIN -->
+> **Latest B1 run FAILED**: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48913950417 (source `4a93767ea60a41ef9de545cde3cfee6f7d8a4718`). Any PASS text below describes an EARLIER run. See `qa/b1-run-status.json`.
+<!-- B1-LATEST-RUN-END -->
+
 ## B1 status: IMPLEMENTED, all 74 B1 checks and the project pipeline PASS (auto-generated)
 - Actions run: https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48910810535 (source `2a8b17e773642bc1ce7ff0a74244355de482de8d`). Details: `docs/B1_RESULTS.md`, evidence `qa/evidence/b1-runs/48910810535-1/`.
 - Rebuilt: `scene-static.webp`, `foreground-plants.webp`, `envelope-body-open.webp`, `front-pocket.webp`, `top-lip.webp` (generator `prepare_assets_b1.py`, helpers `b1_geometry.py`, tests `qa/b1_checks.py`).
