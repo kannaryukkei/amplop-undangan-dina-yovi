@@ -117,14 +117,14 @@ Task 7 measured card top y=844 at offset 278.6. Ref04 needs top about 852, so of
 | C3 QA acceptance gate migration | IMPLEMENTED (`aa148bd`, `3d3bdcb`); run 48908421388: all gates PASS except `flap-contour-matches-ref07-visible-rows` (section 18) |
 | C3 v3 (Ref07 metric + t2.40 zone) | DONE, commit `2a8b17e` (`qa/b1_c3.py` only), CI `48910810535` SUCCESS, bot commit `a5df155` |
 | C4 full regression | DONE locally (section 19); CI re-confirms 74/74 |
-| C5 CI and final verification | PARTIAL: CI green; handover push + final remote HEAD / changed-file / clean-tree verification pending |
+| C5 CI and final verification | DONE for remote verification: branch HEAD, source/doc changed-file lists, C2 engine blob and CI verified; local clean tree reported by Claude session (not independently observable from GitHub API) |
 
 ## 9. Exact next action (updated after C3 v3)
 
-1. Do NOT repeat C1, F2, C2, or the C3 metric work, and do NOT edit `src/engine.js`.
-2. C5: verify the final remote HEAD (bot commits move it), the changed-file list of `2a8b17e` (only `qa/b1_c3.py`) and this handover commit (only `TASK1K_HANDOVER.md`), and a clean tree.
-3. Owner decisions (section 19, 'Open decisions').
-4. B1 visual approval belongs to the owner.
+1. Do NOT repeat C1, F2, C2, or the C3 metric work, and do NOT edit `src/engine.js` without new reference evidence.
+2. C5 remote verification is DONE. Verified branch HEAD: `456649588fbddeb69829fe593749a4f8ab1b649e`; C3 v3 source commit `2a8b17e773642bc1ce7ff0a74244355de482de8d` changes only `qa/b1_c3.py`; handover commit `4566495` changes only `TASK1K_HANDOVER.md`; engine blob remains `9422c276e883c0abb18f699deae7897338270cb7`; CI run `48910810535` is SUCCESS with 74/74 checks. CI bot commit `a5df155` contains generated result/status/evidence files only.
+3. The Claude session reports a clean local working tree; this is not independently verifiable from GitHub's remote API. Recheck locally before any further edits.
+4. Owner decisions remain in Section 19. B1 visual approval belongs to the owner.
 
 ## 10. Resume instruction
 
@@ -248,5 +248,14 @@ Run 48910810535, source `2a8b17e`, bot commit `a5df155` (assets + evidence regen
 3. Card-asset grey rim (hairline thickness excess +3 at some columns, gate passes at the tolerance) and the 1-5 px left-edge narrowness: leave or fix.
 4. Known and unchanged: Ref06 pocket occlusion profile mismatch, Ref08 framing item, Ref05 card strip brightness/height.
 
-### Not verified
-C5 final remote verification after this handover commit. B1 stays NOT VISUALLY APPROVED.
+### C5 final remote verification — DONE
+
+- Verified remote branch `b1/scene-static-reconstruction` HEAD: `456649588fbddeb69829fe593749a4f8ab1b649e`.
+- C3 v3 commit `2a8b17e773642bc1ce7ff0a74244355de482de8d` changes exactly one file: `qa/b1_c3.py`.
+- CI-generated commit `a5df155b625f7349b145cceb3e898eeac36fda9a` adds/updates result metadata and `qa/evidence/b1-runs/48910810535-1/`; it does not change `src/engine.js`.
+- Handover commit `456649588fbddeb69829fe593749a4f8ab1b649e` changes exactly one file: `TASK1K_HANDOVER.md`.
+- Current `src/engine.js` blob is `9422c276e883c0abb18f699deae7897338270cb7`, matching C2 v2.
+- Run `48910810535` is SUCCESS; `qa/b1-results.json` reports source `2a8b17e`, `all_pass=true`, 74 tests, 0 failures.
+- Claude reports its local working tree was clean. The GitHub remote API cannot independently establish that local filesystem state.
+
+B1 stays NOT VISUALLY APPROVED until the owner accepts the remaining visual trade-offs.
