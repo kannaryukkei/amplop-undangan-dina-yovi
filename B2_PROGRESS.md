@@ -196,3 +196,16 @@ The diagnostic PNGs were uploaded to the Actions artifact before the workflow re
 No application source, runtime assets, references, or existing QA were changed by this probe. B1 remains frozen at `d50b28c31a523c0405f80e8ed0b8f5871aeb8aad`; production remains untouched.
 
 Next: **B2-CP1B2B2A — Probe evidence retention and positive-control diagnostics** (diagnosis/probe hardening only; no geometry implementation).
+
+
+### CP1B2B2A — Probe rerun diagnostics hardening (2026-12-12)
+
+The first live run `48978020642` generated all 214 captures with zero browser errors, but exited 2 because one card-shift positive control failed at t=4.40. Its median shift was exactly 5.0 px; the JSON did not include p95/max error, so the failing criterion could not be diagnosed from that run alone.
+
+Two narrow probe-only changes were pushed:
+- Workflow commit: `ccd503009817ceb4dd272e175da3d7bb022ffbb8` — retain diagnostic PNGs in generated output even if the probe exits non-zero. The workflow still fails the job when the probe exit code is non-zero.
+- Script commit: `8c4caae8854d86f6ee5c1b33c2bac4fa1cdba483` — record p95 and maximum absolute error for the 5 px card-shift positive control. The existing p95 threshold remains unchanged at 0.6 px; no tolerance was relaxed.
+
+Rerun `48978452684` was triggered from source SHA `8c4caae8854d86f6ee5c1b33c2bac4fa1cdba483`. At this progress update it is still running in dependency installation; no new runtime result is claimed yet. The next reviewer must read the run state and use outputs committed by this rerun, not the previous run's measurements.
+
+Next: verify run `48978452684`, inspect the retained PNGs and p95/max card-shift metrics, then append the definitive CP1B2B diagnosis. Do not modify geometry or assets.
