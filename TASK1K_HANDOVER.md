@@ -6,7 +6,7 @@ Production repo `kannaryukkei/undangan-dina-yovi`: STRICTLY OFF-LIMITS.
 
 GitHub is the source of truth. Chat history and session memory are not.
 
-**STATUS BANNER (2026-12-12, after C3 run 48908421388): C1 v2, F2 detector, C2 v2 and C3 QA migration are all implemented and pushed. The two obsolete gates are replaced and PASS; the new Ref04 hairline, monotonic-reveal and Ref04/05/06 flap-contour gates PASS. EXACTLY ONE gate is red: `flap-contour-matches-ref07-visible-rows` (engine flap right edge up to 15 px narrower than Ref07 at rows 538-556; real geometry difference, not a metric artifact as far as inspected). Do NOT loosen it. Read section 18 first; the next step needs an owner decision (section 18, "Open decisions").**
+**STATUS BANNER (2026-12-12, after C3 v3 / CI run 48910810535): the Ref07 gate is RESOLVED (it was a reference-contour measurement defect, engine untouched) and the t2.40 unrelated-region gate is tightened. CI run 48910810535 (source `2a8b17e`): 74 checks, 0 FAIL, all steps rc=0. C4 regression done locally (section 19). C5 final verification and the owner decisions in section 19 are OPEN. B1 is NOT visually approved. Read section 19 first.**
 
 ## 0. Verified repository state
 
@@ -115,15 +115,16 @@ Task 7 measured card top y=844 at offset 278.6. Ref04 needs top about 852, so of
 | Ref06/Ref07 compatibility probe | DONE (section 16) |
 | C2 v2 open-flap geometry | DONE (`a2d88f5`, section 17) |
 | C3 QA acceptance gate migration | IMPLEMENTED (`aa148bd`, `3d3bdcb`); run 48908421388: all gates PASS except `flap-contour-matches-ref07-visible-rows` (section 18) |
-| C4 full regression | NOT STARTED (blocked on the Ref07 decision) |
-| C5 CI and final verification | NOT STARTED |
+| C3 v3 (Ref07 metric + t2.40 zone) | DONE, commit `2a8b17e` (`qa/b1_c3.py` only), CI `48910810535` SUCCESS, bot commit `a5df155` |
+| C4 full regression | DONE locally (section 19); CI re-confirms 74/74 |
+| C5 CI and final verification | PARTIAL: CI green; handover push + final remote HEAD / changed-file / clean-tree verification pending |
 
-## 9. Exact next action
+## 9. Exact next action (updated after C3 v3)
 
-1. Do NOT repeat C1, F2, Ref06/07 diagnostics, C2 geometry exploration, or the C3 metric work.
-2. The only red gate is `flap-contour-matches-ref07-visible-rows`. Decide with the owner (section 18 "Open decisions"). Until then do not edit `src/engine.js` and do not loosen the gate.
-3. If the owner approves an engine change: make it time-local/open-pose-only (section 6), re-run the probe/asset-build, check that Ref04/05/06 contour gates, Ref08 gates, `unrelated-regions-unchanged-vs-approved-baseline` and `card-stable-between-7.15-and-7.20` stay PASS, and re-read `flap-contour-matches-ref07-visible-rows` (target: |edge error| <= 8 px at all 14 rows, mean <= 4 px).
-4. Then C4 (full regression review) and C5 (CI + remote HEAD verification).
+1. Do NOT repeat C1, F2, C2, or the C3 metric work, and do NOT edit `src/engine.js`.
+2. C5: verify the final remote HEAD (bot commits move it), the changed-file list of `2a8b17e` (only `qa/b1_c3.py`) and this handover commit (only `TASK1K_HANDOVER.md`), and a clean tree.
+3. Owner decisions (section 19, 'Open decisions').
+4. B1 visual approval belongs to the owner.
 
 ## 10. Resume instruction
 
@@ -212,3 +213,40 @@ All steps rc=0 (analyze, flap geometry, capture, standalone, `run_baseline_check
 - No local run was possible (no clone, no network in this session); every number above comes from the committed CI logs of runs 48907867648 and 48908421388.
 - Visual inspection of engine renders for the new gates was NOT performed in this session (failed runs commit text logs only); the contour/hairline gates are measurements and are supporting evidence, not visual approval. Only the pre-existing Ref07 own-contour overlay was viewed.
 - C4 (full regression) and C5 (final CI + remote HEAD verification) are NOT done. B1 stays NOT VISUALLY APPROVED.
+
+## 19. C3 v3 + C4 (2026-12-12, local clone + Chromium session)
+
+### Environment (changed from sections 1/18)
+This session had network to github.com/npm: `git clone` worked, Playwright's CDN did not. Chromium came from npm `@sparticuz/chromium` (`CHROMIUM_PATH=/tmp/chromium`, `LD_LIBRARY_PATH=/tmp`). `python3 qa/b1_checks.py` ran locally in about 37 s and reproduced CI numbers exactly. The pre-C1 engine (`044f4c6`) renders t=2.40 with 0 differing pixels from the approved baseline, so local rendering is deterministic and equal to CI. No push credentials in the shell: pushes go through `create_or_update_file`. `build_standalone.py` must run before `run_baseline_checks.py` locally.
+
+### Ref07 gate: measurement defect, engine NOT changed
+- The reference colour mask (`flap_mask`) accepts dark reddish blurred foliage; in Ref06/Ref07 the detected right edge leaked 5-15 px outward (zoomed overlays: old edge points float in the background). The engine flap is sharp and does not leak.
+- Raw luma profiles (dark interior 15-27, background >= 38) at rows 520/538/550 give true Ref07 right edge about 579/600/612 vs engine 577/598/611: error -1 to -3 px, the detector said -6/-11/-9.
+- Fix (`2a8b17e`): `refine_edge` = steepest luma step next to the mask edge (window 34 px, rows wider than 70 px), applied identically to reference and engine. Tolerances unchanged (crest 6, edge max 8, mean 4.0). The old mask-based errors are kept in each result as `unrefined_mask_edge_error_px`.
+- Effect (max edge error old -> refined): Ref04 5 -> 3, Ref05 4 -> 4, Ref06 8 -> 5, Ref07 15 -> 5 (mean 4.75 -> 2.79; right edge uniformly -2/-3). CI run 48910810535 confirms Ref07 max 5, mean 2.79.
+- Positive control `flap-contour-gate-positive-control-ref07`: engine right half shifted 14 px -> max error 12 -> the gate would FAIL (PASS as a control).
+- Real residuals (within tolerance): engine left edge 1-5 px narrower than Ref06/Ref07 on lower rows; engine right edge 2-3 px inside Ref07; Ref07 right edge is about 3 px wider than Ref06 (not 6-15).
+
+### t=2.40 unrelated-region gate: tightened
+Changed pixels vs approved baseline at t=2.40: 217,663 in the main zone (rows 442-889, x67-873), plus two clusters outside it:
+- 20 px, row 1416 only, x533-567, max 1/255. Layer `_drawCard` (stubbing `_drawCard` removes exactly these). C1 lowered the card (offset 237->284); card + shadow reach `ENV_BOTTOM-1` (ENV_BOTTOM=1417), the last clipped row, and show through the about 99.6 % opaque pocket edge. First appears at C1 v2 (`0f5985a`), not C2. Not visible.
+- 75 px, x856-858, y911-976, max 6/255. Layer `_drawPocket` (anti-aliasing of the pocket right silhouette after the C1 pocket-line change).
+The old zone (x0-941, y380-1418) is replaced by main zone (y440-895, x60-880) + two named residual rectangles capped by level and pixel count (`ZONE_MAIN`, `RESIDUALS` in `qa/b1_c3.py`). Positive control `unrelated-regions-gate-positive-control`: a +4 stray pixel at (300,1100) and a +20 pixel inside the residual rectangle both FAIL the gate (the old zone accepted both).
+
+### CI
+Run 48910810535, source `2a8b17e`, bot commit `a5df155` (assets + evidence regenerated, `src/engine.js` not changed): all steps rc=0, 74 checks, 0 FAIL, `all_pass: true`.
+
+### C4 regression (local, evidence not committed)
+- `run_baseline_checks`: 8/8 tests and 5/5 viewports PASS, no console/page errors.
+- Dense sweep current vs pre-C1 engine (t=0..11.1): t <= 1.9 and t = 10.8..11.1 are byte-identical (closed pose, attached seal, settling, Ref08). Changes only t=2.0..10.7 (C1 card/pocket, C2 flap; the C2 scale fades with push, 554 px / <= 14 levels left at t=10.7, 0 at 10.8).
+- Temporal smoothness (step 0.05 s, 1.9..11.1): no spikes in current or old; hold and push step magnitudes equal the old engine's.
+- Visual inspection (contact sheets): Ref04<->2.40, Ref06<->6.38, Ref07<->7.15, Ref08<->10.8 match in composition, flap size and card placement; push frames t=7.15..10.5 show no artifacts. Known: Ref05<->2.72 engine card strip is taller/brighter (bottom edge +5 px, tol 6).
+
+### Open decisions (owner)
+1. Accept the Ref07/Ref06 contour metric correction (section above), or request an engine widening instead (would alter protected Ref04/05/06/08 pixels).
+2. Ref05 mapping: gates use t=2.72; confirm or give another t.
+3. Card-asset grey rim (hairline thickness excess +3 at some columns, gate passes at the tolerance) and the 1-5 px left-edge narrowness: leave or fix.
+4. Known and unchanged: Ref06 pocket occlusion profile mismatch, Ref08 framing item, Ref05 card strip brightness/height.
+
+### Not verified
+C5 final remote verification after this handover commit. B1 stays NOT VISUALLY APPROVED.
