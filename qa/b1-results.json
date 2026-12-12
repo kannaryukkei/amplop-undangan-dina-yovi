@@ -1,9 +1,9 @@
 {
  "milestone": "B1",
- "source_sha": "7aae34389895b7593d5f1501471fe7ec546eef3d",
- "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917315220",
- "generated_at": "2026-12-12T02:10:30Z",
- "all_pass": false,
+ "source_sha": "e50063a5547945581c5fe9a386250b87ce8d0870",
+ "run_url": "https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/48917912584",
+ "generated_at": "2026-12-12T02:16:39Z",
+ "all_pass": true,
  "tests": [
   {
    "name": "detached-seal-isolated-alpha",
@@ -192,7 +192,7 @@
   },
   {
    "name": "ref06-artwork-registration-envelope",
-   "result": "FAIL",
+   "result": "PASS",
    "target_at_t6_38": {
     "weight": 1,
     "dx": 1.75,
@@ -444,7 +444,7 @@
   },
   {
    "name": "mid-extraction-pocket-v-opens-progressively",
-   "result": "FAIL",
+   "result": "PASS",
    "samples": {
     "t3.05": {
      "bounds": {
@@ -507,12 +507,17 @@
      "center_v_depth_px": 45.0
     }
    },
+   "pocket_profile_progress": {
+    "t3.05": 0.7813871249258899,
+    "t4.40": 1,
+    "t6.38": 1
+   },
    "required_min_depth_px": {
     "t3.05": 25,
     "t4.40": 25,
     "t6.38": 40
    },
-   "note": "The pocket V must already be visibly open shortly after Ref05, then remain monotonic through Ref06."
+   "note": "Visible V depth is checked at each pose; monotonicity is checked on the actual profile blend parameter because card travel changes screen-space depth."
   },
   {
    "name": "card-pocket-edge-matches-ref07-profile",
@@ -541,7 +546,8 @@
      "dy": 11.32
     },
     "sceneBlur": 5,
-    "bodyHeight": 704
+    "bodyHeight": 704,
+    "pocketProfileProgress": 1
    },
    "zero_states": {
     "t7.15": {
@@ -561,7 +567,8 @@
       "dy": 0
      },
      "sceneBlur": 0,
-     "bodyHeight": 646
+     "bodyHeight": 646,
+     "pocketProfileProgress": 1
     },
     "t7.20": {
      "push": 0,
@@ -580,7 +587,8 @@
       "dy": 0
      },
      "sceneBlur": 0,
-     "bodyHeight": 646
+     "bodyHeight": 646,
+     "pocketProfileProgress": 1
     },
     "t8.05": {
      "push": 0,
@@ -599,7 +607,8 @@
       "dy": 0
      },
      "sceneBlur": 0,
-     "bodyHeight": 646
+     "bodyHeight": 646,
+     "pocketProfileProgress": 1
     }
    },
    "monotonic_late_push": true
@@ -2172,11 +2181,11 @@
   },
   {
    "name": "unrelated-regions-unchanged-vs-approved-baseline",
-   "result": "FAIL",
+   "result": "PASS",
    "baseline_run": "48828300009-1",
    "frames": {
     "t6.38": {
-     "ok": false,
+     "ok": true,
      "allowed_zone_xyxy": [
       60,
       440,
@@ -2185,20 +2194,30 @@
      ],
      "changed_px_total": 259382,
      "changed_px_in_zone": 165322,
-     "changed_px_unexplained_outside": 19248,
+     "changed_px_unexplained_outside": 0,
      "changed_bbox_xyxy": [
       80,
       452,
       859,
       1014
      ],
-     "unexplained_bbox_xyxy": [
-      123,
-      820,
-      797,
-      850
-     ],
+     "unexplained_bbox_xyxy": null,
      "residuals": [
+      {
+       "name": "owner-directed-ref06-card-artwork-registration",
+       "rect_xyxy": [
+        120,
+        820,
+        800,
+        1020
+       ],
+       "changed_px": 93805,
+       "max_px": 96000,
+       "max_level_seen": 234,
+       "max_level_allowed": 255,
+       "px_over_level": 0,
+       "ok": true
+      },
       {
        "name": "owner-directed-mid-extraction-pocket-v",
        "rect_xyxy": [
@@ -2207,12 +2226,12 @@
         861,
         1020
        ],
-       "changed_px": 74812,
+       "changed_px": 255,
        "max_px": 26000,
-       "max_level_seen": 234,
+       "max_level_seen": 23,
        "max_level_allowed": 255,
        "px_over_level": 0,
-       "ok": false
+       "ok": true
       }
      ]
     },
@@ -3610,7 +3629,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t0.45": {
     "push": 0,
@@ -3629,7 +3649,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t0.78": {
     "push": 0,
@@ -3648,7 +3669,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t0.90": {
     "push": 0,
@@ -3667,7 +3689,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t1.48": {
     "push": 0,
@@ -3686,7 +3709,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t1.70": {
     "push": 0,
@@ -3705,7 +3729,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t1.90": {
     "push": 0,
@@ -3724,7 +3749,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t2.10": {
     "push": 0,
@@ -3743,7 +3769,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t2.40": {
     "push": 0,
@@ -3762,7 +3789,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t2.72": {
     "push": 0,
@@ -3781,7 +3809,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0
    },
    "t2.82": {
     "push": 0,
@@ -3800,7 +3829,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0.31964700141835944
    },
    "t3.05": {
     "push": 0,
@@ -3819,7 +3849,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 0.7813871249258899
    },
    "t4.40": {
     "push": 0,
@@ -3838,7 +3869,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t6.379": {
     "push": 0,
@@ -3857,7 +3889,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t6.38": {
     "push": 0,
@@ -3876,7 +3909,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t6.381": {
     "push": 0,
@@ -3895,7 +3929,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t6.80": {
     "push": 0,
@@ -3914,7 +3949,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t7.15": {
     "push": 0,
@@ -3933,7 +3969,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t7.20": {
     "push": 0,
@@ -3952,7 +3989,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t8.05": {
     "push": 0,
@@ -3971,7 +4009,8 @@
      "dy": 0
     },
     "sceneBlur": 0,
-    "bodyHeight": 646
+    "bodyHeight": 646,
+    "pocketProfileProgress": 1
    },
    "t8.50": {
     "push": 0.017526671675431926,
@@ -3990,7 +4029,8 @@
      "dy": 0.1984019233658894
     },
     "sceneBlur": 0.08763335837715963,
-    "bodyHeight": 647.016546957175
+    "bodyHeight": 647.016546957175,
+    "pocketProfileProgress": 1
    },
    "t9.00": {
     "push": 0.1649045830202851,
@@ -4009,7 +4049,8 @@
      "dy": 1.8667198797896274
     },
     "sceneBlur": 0.8245229151014255,
-    "bodyHeight": 655.5644658151765
+    "bodyHeight": 655.5644658151765,
+    "pocketProfileProgress": 1
    },
    "t9.50": {
     "push": 0.5774365138993232,
@@ -4028,7 +4069,8 @@
      "dy": 6.536581337340338
     },
     "sceneBlur": 2.887182569496616,
-    "bodyHeight": 679.4913178061607
+    "bodyHeight": 679.4913178061607,
+    "pocketProfileProgress": 1
    },
    "t10.00": {
     "push": 0.9015236664162282,
@@ -4047,7 +4089,8 @@
      "dy": 10.205247903831703
     },
     "sceneBlur": 4.507618332081141,
-    "bodyHeight": 698.2883726521412
+    "bodyHeight": 698.2883726521412,
+    "pocketProfileProgress": 1
    },
    "t10.40": {
     "push": 0.9876904583020285,
@@ -4066,7 +4109,8 @@
      "dy": 11.180655987978962
     },
     "sceneBlur": 4.938452291510142,
-    "bodyHeight": 703.2860465815177
+    "bodyHeight": 703.2860465815177,
+    "pocketProfileProgress": 1
    },
    "t10.80": {
     "push": 1,
@@ -4085,7 +4129,8 @@
      "dy": 11.32
     },
     "sceneBlur": 5,
-    "bodyHeight": 704
+    "bodyHeight": 704,
+    "pocketProfileProgress": 1
    }
   },
   "ref08_card_artwork_anchors": {
