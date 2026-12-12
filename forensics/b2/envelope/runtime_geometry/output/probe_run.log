@@ -1,21 +1,21 @@
-t=1.900 done in 1.97s
-t=1.920 done in 2.18s
-t=2.040 done in 2.16s
-t=2.100 done in 2.16s
-t=2.166 done in 2.17s
-t=2.400 done in 2.14s
-t=2.720 done in 2.18s
-t=3.550 done in 2.22s
-t=4.400 done in 2.19s
-t=6.380 done in 2.21s
-t=6.800 done in 2.27s
-t=7.140 done in 2.17s
-t=7.150 done in 2.13s
-t=7.200 done in 2.15s
+t=1.900 done in 1.92s
+t=1.920 done in 2.13s
+t=2.040 done in 2.12s
+t=2.100 done in 2.09s
+t=2.166 done in 2.06s
+t=2.400 done in 2.04s
+t=2.720 done in 2.06s
+t=3.550 done in 2.11s
+t=4.400 done in 2.09s
+t=6.380 done in 2.15s
+t=6.800 done in 2.18s
+t=7.140 done in 2.08s
+t=7.150 done in 2.06s
+t=7.200 done in 2.07s
 {
- "ok": false,
+ "ok": true,
  "page_errors": 0,
- "controls_all_pass": false,
- "elapsed_s": 36.2,
+ "controls_all_pass": true,
+ "elapsed_s": 34.6,
  "captures": 214
 }

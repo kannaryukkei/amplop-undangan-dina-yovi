@@ -1,5 +1,5 @@
 {
- "all_pass": false,
+ "all_pass": true,
  "controls": [
   {
    "control": "determinism_repeat_identical",
@@ -45,11 +45,71 @@
   {
    "control": "card_shift_5px_edge_follows",
    "t": 4.4,
-   "pass": false,
+   "pass": true,
+   "shift_px": 5.0,
+   "baseline_edge_diag": {
+    "search_rows": [
+     600,
+     1671
+    ],
+    "sampled_columns": 772,
+    "found_columns": 678,
+    "clamped_columns": 0,
+    "clamped_column_x": [],
+    "missing_columns": 94,
+    "status_runs": [
+     [
+      80,
+      121,
+      "missing"
+     ],
+     [
+      122,
+      799,
+      "ok"
+     ],
+     [
+      800,
+      851,
+      "missing"
+     ]
+    ]
+   },
+   "shifted_edge_diag": {
+    "search_rows": [
+     600,
+     1671
+    ],
+    "sampled_columns": 772,
+    "found_columns": 678,
+    "clamped_columns": 0,
+    "clamped_column_x": [],
+    "missing_columns": 94,
+    "status_runs": [
+     [
+      80,
+      121,
+      "missing"
+     ],
+     [
+      122,
+      799,
+      "ok"
+     ],
+     [
+      800,
+      851,
+      "missing"
+     ]
+    ]
+   },
+   "columns_present": 678,
+   "columns_absent_in_both": 94,
+   "valid": true,
    "columns": 678,
    "median_delta": 5.0,
-   "p95_abs_error": 5.0,
-   "max_abs_error": 5.0
+   "p95_abs_error": 0.0,
+   "max_abs_error": 0.009
   },
   {
    "control": "card_missing_boundary_not_detected",
@@ -103,6 +163,66 @@
    "control": "card_shift_5px_edge_follows",
    "t": 7.15,
    "pass": true,
+   "shift_px": 5.0,
+   "baseline_edge_diag": {
+    "search_rows": [
+     600,
+     1671
+    ],
+    "sampled_columns": 772,
+    "found_columns": 684,
+    "clamped_columns": 0,
+    "clamped_column_x": [],
+    "missing_columns": 88,
+    "status_runs": [
+     [
+      80,
+      119,
+      "missing"
+     ],
+     [
+      120,
+      803,
+      "ok"
+     ],
+     [
+      804,
+      851,
+      "missing"
+     ]
+    ]
+   },
+   "shifted_edge_diag": {
+    "search_rows": [
+     600,
+     1671
+    ],
+    "sampled_columns": 772,
+    "found_columns": 684,
+    "clamped_columns": 0,
+    "clamped_column_x": [],
+    "missing_columns": 88,
+    "status_runs": [
+     [
+      80,
+      119,
+      "missing"
+     ],
+     [
+      120,
+      803,
+      "ok"
+     ],
+     [
+      804,
+      851,
+      "missing"
+     ]
+    ]
+   },
+   "columns_present": 684,
+   "columns_absent_in_both": 88,
+   "valid": true,
    "columns": 684,
    "median_delta": 5.0,
    "p95_abs_error": 0.0,
