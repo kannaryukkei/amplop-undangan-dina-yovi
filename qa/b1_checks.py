@@ -310,7 +310,24 @@ def main():
     check_card_match('card-exposure-centerline-matches-05', K05, fr['t2.72'], 760, 1001, tol=6)
     results[-1].update(engine_time=2.72, retargeted_from_time=2.40, tolerance_px=6,
                        retarget_reason='engine t=2.40 is the Ref04 hairline state after C1; Ref05 timeline mapping (about 2.60-2.72) awaits owner confirmation')
-    check_card_match('card-exposure-centerline-matches-06', K06, fr['t6.38'], 500, 1100, tol=8)
+    # Ref06's original shallow lower edge is intentionally deepened by the owner-directed mid-extraction V.
+    # Preserve its card-top anchor, but compare the centerline bottom against the 35% Ref07 progression.
+    MID_EXTRACTION_V_FRACTION = 0.35
+    ref06_center = card_column_bounds(K06, 500, 1100)
+    got06_center = card_column_bounds(fr['t6.38'], 500, 1200)
+    if ref06_center and got06_center:
+        expected_center_bottom = (ref06_center[1] + 1) + MID_EXTRACTION_V_FRACTION * (1156.75 - (ref06_center[1] + 1))
+        start_error = abs(got06_center[0] - ref06_center[0])
+        end_error = abs(got06_center[1] - expected_center_bottom)
+        rec('card-exposure-centerline-matches-owner-directed-mid-extraction',
+            start_error <= 8 and end_error <= 8,
+            ref06_bounds_y_count=ref06_center, engine_bounds_y_count=got06_center,
+            expected_mid_v_bottom_px=round(expected_center_bottom, 2),
+            start_error_px=start_error, mid_v_end_error_px=round(end_error, 2), tolerance_px=8,
+            note='Ref06 remains the card-top/base pose; its lower edge is intentionally advanced 35% toward the Ref07 V profile.')
+    else:
+        rec('card-exposure-centerline-matches-owner-directed-mid-extraction', False,
+            ref06_bounds_y_count=ref06_center, engine_bounds_y_count=got06_center)
     check_card_match('card-exposure-centerline-matches-07', K07, fr['t7.15'], 400, 1300, tol=8)
 
     # Ref06 pose registration is measured independently from the pocket profile below.
@@ -397,11 +414,11 @@ def main():
     ref_art = {
         'dz_monogram':component_ink_bbox(K06, (420, 700, 515, 815)),
         'headline':visible_card_ink_bbox(K06, (325, 805, 625, 855), ref_card_edge),
-        'wordmark_visible':visible_card_ink_bbox(K06, (220, 845, 750, 960), ref_card_edge)}
+        'wordmark_visible':visible_card_ink_bbox(K06, (220, 845, 750, 930), ref_card_edge)}
     got_art = {
         'dz_monogram':component_ink_bbox(fr['t6.38'], (420, 700, 515, 815)),
         'headline':visible_card_ink_bbox(fr['t6.38'], (325, 805, 625, 855), got_card_edge),
-        'wordmark_visible':visible_card_ink_bbox(fr['t6.38'], (220, 845, 750, 960), got_card_edge)}
+        'wordmark_visible':visible_card_ink_bbox(fr['t6.38'], (220, 845, 750, 930), got_card_edge)}
     for key, tol in (('dz_monogram', 3), ('headline', 3), ('wordmark_visible', 3)):
         rb, gb = ref_art[key], got_art[key]
         if rb and gb:
@@ -457,7 +474,6 @@ def main():
         [660, 1012], [700, 975], [740, 939], [780, 902], [852, 850]
     ], dtype=np.float32)
     pocket_delta = np.abs(fr['t6.38'].astype(np.int16) - fr['t6.38-no-pocket'].astype(np.int16)).max(axis=2) > 8
-    MID_EXTRACTION_V_FRACTION = 0.35
     for x in ref06_profile_x:
         ref_bottom = float(ref06_edge[x - ref06_x0])
         target_bottom = float(np.interp(x, target_pocket[:, 0], target_pocket[:, 1]))
@@ -485,7 +501,7 @@ def main():
     # The card stays rectangular; verify the front-pocket occlusion creates a visibly growing V during extraction.
     v_progress = {}
     for key in ('t3.05', 't4.40', 't6.38'):
-        bounds = {x: ccb(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
+        bounds = {x: card_column_bounds(fr[key], 760, 1200, x=x) for x in (300, 465, 640)}
         if all(bounds.values()):
             depth = bounds[465][1] - (bounds[300][1] + bounds[640][1]) / 2
             v_progress[key] = {'bounds': {str(x): bounds[x] for x in bounds}, 'center_v_depth_px': round(depth, 2)}
