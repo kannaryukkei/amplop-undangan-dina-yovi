@@ -48,6 +48,59 @@ def lowfreq_gain(src, ref, valid, sigma=45):
 def save_webp(arr, path, mode):
     Image.fromarray(arr, mode).save(path, 'WEBP', lossless=True, method=6, exact=False)
 
+# B2-CP2 (D1 only): rounded card apex. These vertices must stay identical to the apex run of `target` in src/engine.js::_drawPocket
+# (qa/b2_cp2_checks.py asserts the equality). Scene coordinates == Ref07 pixel coordinates.
+D1_CARD_H = 612                      # 598 + 14 rows; the apex needs rows up to scene y=1165 (>= 606 rows), see CP2_PROGRESS.md
+D1_X0, D1_X1 = 440, 510              # pixel columns 440..509 are rebuilt; all other columns keep the CP1 alpha/RGB
+D1_GATE_X1 = 505                     # polyline-vs-Ref07 +-2 px guard covers x=440..504 (= formal acceptance window); x=505..509 sit on the unchanged shoulder segment (informational only)
+D1_APEX_BOUNDARY = [(440, 1146), (446, 1152), (450, 1155), (454, 1159), (458, 1161), (462, 1162), (466, 1163), (470, 1164),
+                    (474, 1164), (478, 1163), (482, 1163), (486, 1162), (490, 1161), (494, 1159), (498, 1157), (502, 1154), (510, 1147)]
+
+def extend_card_apex_d1(K07, rgba598, rep):
+    """Return the 684x612 card: rows/columns outside the D1 window are byte-identical to the 598-row asset (new rows are alpha 0).
+    Inside the window the alpha edge is the engine's pocket-clip boundary plus a 1 px tuck (so only the clip defines the visible edge);
+    RGB is real Ref07 paper down to its last paper row, then that row is replicated (no pocket-rim pixels are baked in)."""
+    x0, y0, w = 120, 560, 684
+    h_old = rgba598.shape[0]
+    crop = K07[y0:y0 + D1_CARD_H, x0:x0 + w].copy()
+    r, g, b = crop[..., 0].astype(np.int16), crop[..., 1].astype(np.int16), crop[..., 2].astype(np.int16)
+    paper = (r > 150) & (g > 125) & (b > 90) & ((g - b) > 10)
+    closed = ndi.binary_closing(paper, structure=np.ones((3, 3), dtype=bool))
+    labels, count = ndi.label(closed)
+    sizes = ndi.sum(closed, labels, range(1, count + 1))
+    body = labels == (1 + int(np.argmax(sizes)))
+    out = np.zeros((D1_CARD_H, w, 4), np.uint8)
+    out[:h_old] = rgba598
+    out[h_old:, :, :3] = 0
+    bx = np.array([p[0] for p in D1_APEX_BOUNDARY], np.float64); by = np.array([p[1] for p in D1_APEX_BOUNDARY], np.float64)
+    rows = (y0 + np.arange(D1_CARD_H, dtype=np.float64))
+    last_rows, edges, inherited = {}, {}, {}
+    for x in range(D1_X0, D1_X1):
+        xl = x - x0
+        ys = np.flatnonzero(body[:, xl])
+        if not len(ys):
+            raise ValueError(f"D1: no Ref07 paper in column {x}")
+        last = int(ys[-1])                       # last paper row (local)
+        L = y0 + last
+        edge = float(np.interp(x + 0.5, bx, by)) + 1.0     # clip boundary + 1 px tuck (scene y)
+        dev = (edge - 1.0) - (L + 1)
+        if x < D1_GATE_X1 and abs(dev) > 2.0:
+            raise ValueError(f"D1: polyline differs from Ref07 paper bottom by >2 px at x={x}: boundary {edge - 1:.2f} vs {L + 1}")
+        if x >= D1_GATE_X1:
+            inherited[x] = round(dev, 2)             # unchanged right-shoulder segment (500->540 line), deferred finding; recorded, not fixed
+        if last + 1 >= D1_CARD_H or edge > y0 + D1_CARD_H - 1:
+            raise ValueError(f"D1: card height {D1_CARD_H} is too small at x={x}")
+        a_new = np.clip(edge - rows, 0, 1)
+        a_old = out[:, xl, 3].astype(np.float64) / 255.0
+        out[:, xl, 3] = np.round(np.maximum(a_old, a_new) * 255).astype(np.uint8)
+        out[h_old:last + 1, xl, :3] = crop[h_old:last + 1, xl, :3]   # real Ref07 paper in the rows added below the old crop
+        out[last + 1:, xl, :3] = crop[last, xl, :3]      # replicate the last real paper pixel downwards
+        last_rows[x] = L; edges[x] = round(edge, 2)
+    rep['d1_apex'] = {'height': D1_CARD_H, 'window_columns': [D1_X0, D1_X1 - 1], 'last_paper_row': {str(k): v for k, v in last_rows.items() if k % 10 == 0},
+                      'alpha_edge_with_tuck': {str(k): v for k, v in edges.items() if k % 10 == 0},
+                      'inherited_shoulder_deviation_px_x505_509': {str(k): v for k, v in inherited.items()}}
+    return out
+
 def rebuild_card_from_ref07(K07, rep):
     """Rebuild the card from the approved final keyframe, with alpha at its true paper silhouette.
 
@@ -83,10 +136,11 @@ def rebuild_card_from_ref07(K07, rep):
     rows = np.arange(h, dtype=np.float32)[:, None]
     alpha = np.clip(edge[None, :] + 0.5 - rows, 0, 1)
     rgba = np.dstack([crop, np.round(alpha * 255).astype(np.uint8)])
+    rgba = extend_card_apex_d1(K07, rgba, rep)
     save_webp(rgba, AS / 'invitation-card-rect.webp', 'RGBA')
     Image.fromarray(rgba, 'RGBA').save(DBG / 'card_mask_preview.png')
     rep['card_from_ref07'] = {
-        'crop': [x0, y0, x1, y1], 'size': [w, h],
+        'crop': [x0, y0, x1, y1], 'size': [w, rgba.shape[0]],
         'opaque_px': int((alpha > .5).sum()),
         'edge_samples': {str(x): round(float(edge[x]), 1)
                          for x in (0, 5, 20, 100, 220, 300, 342, 380, 420, 500, 580, 650, 669, 680, 683)}

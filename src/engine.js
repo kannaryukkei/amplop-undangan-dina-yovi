@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const W=941,H=1672,CX=465,PIVOT_Y=1149,HINGE_Y=812,FLAP_DEPTH=346,FLAP_FOCAL=2200,CARD_PIVOT_X=335,CARD_PIVOT_Y=299;
-const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:684,h:598}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
+const BOX=Object.freeze({body:{x:75,y:812,w:792,h:646},pocket:{x:75,y:850,w:792,h:608},card:{x:120,y:560,w:684,h:612}});const ENV_BOTTOM=1417,LIP=Object.freeze({x:80,y:796,w:788,h:24}),MOUTH_CLIP=Object.freeze([[84,812],[854,812],[860.4,1162],[84.2,1162]]);
 // Ref06 lower card/pocket boundary measured from the visible cream-card component.
 // Samples are 8 scene px apart (plus the measured ends); linear segments preserve the
 // measured rounded side transitions without spline overshoot.
@@ -159,7 +159,7 @@ _drawPocket(ctx,t){
  const lip=this._pocketLip(t);
  // Ref07's card lower edge is a rounded V, not a straight two-segment V.
  // Ref06 uses its own measured, nearly level lower exposure before morphing to Ref07.
- const target=[[80,850],[120,877],[140,888],[160,906],[180,923],[200,940],[220,957],[240,974],[260,991],[280,1008],[300,1025],[320,1042],[340,1059],[360,1076],[380,1094],[400,1111],[420,1129],[440,1146],[460,1157],[480,1156],[500,1155],[540,1123],[580,1086],[620,1049],[660,1012],[700,975],[740,939],[780,902],[852,850]];
+ const target=[[80,850],[120,877],[140,888],[160,906],[180,923],[200,940],[220,957],[240,974],[260,991],[280,1008],[300,1025],[320,1042],[340,1059],[360,1076],[380,1094],[400,1111],[420,1129],[440,1146],[446,1152],[450,1155],[454,1159],[458,1161],[462,1162],[466,1163],[470,1164],[474,1164],[478,1163],[482,1163],[486,1162],[490,1161],[494,1159],[498,1157],[502,1154],[510,1147],[540,1123],[580,1086],[620,1049],[660,1012],[700,975],[740,939],[780,902],[852,850]];
  const profileAt=(points,x)=>{
   let lo=0,hi=points.length-1;
   while(hi-lo>1){const mid=(lo+hi)>>1;if(points[mid][0]<=x)lo=mid;else hi=mid;}
