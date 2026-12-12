@@ -170,7 +170,7 @@ _drawPocket(ctx,t){
  const ref06Blend=easeInOut(segment(t,2.4,6.38)),ref07Blend=easeInOut(segment(t,6.38,7.15)),ref08Blend=easeInOut(segment(t,...TIMELINE.pushIn));
  // Owner-directed correction: the pocket V must become visible during card extraction, not wait until the final reveal.
  // Keep Ref05 exactly mapped at t=2.72; deepen progressively toward 35% of the Ref07 silhouette by Ref06/t=6.38,
- // then continue the same motion into the exact Ref07 endpoint. The invitation card itself remains rectangular.
+ // then continue monotonically into the unchanged Ref07 endpoint. The invitation card itself remains rectangular.
  const MID_EXTRACTION_V_FRACTION=.35,midExtractionV=easeOut(segment(t,2.72,6.38))*MID_EXTRACTION_V_FRACTION;
  const yAt=(x)=>{
   if(t<=2.4)return c1Edge?Math.max(lip.left,Math.min(baseAt(x),c1Edge(x))):baseAt(x);
