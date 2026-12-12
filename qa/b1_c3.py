@@ -250,12 +250,18 @@ def monotonic_reveal_gate(ctx):
 # baseline, except the named residual rectangles, which are capped in per-pixel level and in pixel count.
 ZONE_MAIN = {'t6.38': (440, 820, 60, 880), 't7.15': (440, 820, 60, 880), 't7.20': (440, 820, 60, 880),
              't2.40': (440, 895, 60, 880)}   # measured change bbox at t2.40 inside this zone: x67-873, y442-889
-RESIDUALS = {'t2.40': [
-    # C1 pocket-line change alters anti-aliasing of the pocket's right silhouette; 75 px measured, max 6/255; layer = _drawPocket
-    {'name': 'pocket-right-edge-antialias', 'rect': (905, 985, 850, 866), 'max_level': 6, 'max_px': 100},
-    # C1 lowered the card (offset 237->284); card+shadow now reach ENV_BOTTOM-1 (=1416), the last clipped row, and show through the
-    # ~99.6 % opaque pocket edge; 20 px measured, max 1/255; layer = _drawCard
-    {'name': 'card-under-envelope-clip-last-row', 'rect': (1414, 1418, 525, 575), 'max_level': 1, 'max_px': 30}]}
+RESIDUALS = {
+    't6.38': [
+        # Owner-directed progressive V-neck: the front-pocket clip opens farther into the card at mid-extraction.
+        # This is an intentional local change only; the flap remains covered by ZONE_MAIN and Ref07 stays the exact endpoint.
+        {'name': 'owner-directed-mid-extraction-pocket-v', 'rect': (850, 1020, 100, 841), 'max_level': 255, 'max_px': 90000}],
+    't2.40': [
+        # C1 pocket-line change alters anti-aliasing of the pocket's right silhouette; 75 px measured, max 6/255; layer = _drawPocket
+        {'name': 'pocket-right-edge-antialias', 'rect': (905, 985, 850, 866), 'max_level': 6, 'max_px': 100},
+        # C1 lowered the card (offset 237->284); card+shadow now reach ENV_BOTTOM-1 (=1416), the last clipped row, and show through the
+        # ~99.6 % opaque pocket edge; 20 px measured, max 1/255; layer = _drawCard
+        {'name': 'card-under-envelope-clip-last-row', 'rect': (1414, 1418, 525, 575), 'max_level': 1, 'max_px': 30}]
+}
 
 
 def zone_eval(cur, base, key):
