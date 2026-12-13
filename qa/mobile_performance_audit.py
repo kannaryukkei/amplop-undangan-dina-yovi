@@ -307,7 +307,7 @@ def run_scenario(
         finally { perf.engineTickWorkMs.push(performance.now() - started); }
       };
       perf.renderStages = {};
-      for (const method of ['_drawBackground', '_drawEnvelopeLayers', '_drawFlap', '_drawCard', '_drawPocket', '_drawSeal', '_drawCurvedBackFlap', '_drawHoldRim']) {
+      for (const method of ['_drawBackground', '_drawEnvelopeLayers', '_drawFlap', '_drawCard', '_registeredCardArtwork', '_drawPocket', '_drawSeal', '_drawCurvedBackFlap', '_drawHoldRim']) {
         if (typeof engine[method] !== 'function') continue;
         const original = engine[method].bind(engine);
         engine[method] = (...args) => {
