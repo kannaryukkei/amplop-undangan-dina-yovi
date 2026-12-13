@@ -65,7 +65,13 @@
         replayButton.classList.remove('visible');
         stage.classList.add('is-playing');
         stage.classList.remove('is-complete');
-        engine.play();
+        engine.play().catch(error => {
+          console.error(error);
+          controls.hidden = false;
+          openButton.disabled = true;
+          hint.textContent = 'Animasi gagal disiapkan. Muat ulang halaman.';
+          stage.classList.remove('is-playing');
+        });
       }
       function replay() {
         controls.hidden = true;
