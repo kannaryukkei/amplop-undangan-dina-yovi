@@ -10,6 +10,7 @@ on:
       - index.html
       - qa/b2_d2_checks.py
       - qa/mobile_performance_audit.py
+      - qa/explore_scene_static_encoding.py
       - qa/build_d2_rectangular_card.py
       - qa/build_d3_hold_rim.py
       - assets/**
@@ -63,6 +64,12 @@ jobs:
           mkdir -p "$OUT"
           python qa/build_d2_rectangular_card.py
           python qa/build_d3_hold_rim.py
+
+      - name: Explore scene-static WebP encoding candidates (report only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u qa/explore_scene_static_encoding.py | tee "$OUT/scene-static-encoding.log"
 
       - name: Run strict B2 D2+D3 and B1 visual regression
         shell: bash
