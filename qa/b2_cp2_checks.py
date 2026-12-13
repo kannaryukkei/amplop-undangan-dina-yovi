@@ -30,8 +30,8 @@ SHOULDER_X = list(range(505, 511))    # informational ONLY: x = 505..510 (never 
 TOL_PX = 2
 TIP_BOX = (436, 1138, 518, 1172)      # x0, y0, x1, y1 (exclusive): the declared D1 region; includes the 1 px tuck / AA margin
 CONFINE_FRAMES = (0.78, 2.40, 6.38, 7.14, 7.15, 7.20, 8.5)
-CONFINE_OUTSIDE_MAX_LEVEL = 6         # measured raster noise from the taller card image is <= 5/255 (CP2_PROGRESS.md)
-CONFINE_OUTSIDE_MAX_PX = 100          # measured 3..73 px on rotated card edges at t=2.7..6.8
+CONFINE_OUTSIDE_MAX_LEVEL = 6         # owner-approved cap across CONFINE_FRAMES; measured noise is <= 5/255
+CONFINE_OUTSIDE_MAX_PX = 100          # owner-approved cap across CONFINE_FRAMES; t=0.78 has a separate exact-identity gate
 EXPECTED = {
     'engine_blob': '6d78612488a0a37a185c0b73365956869bc2e858',
     'asset_blob': 'fa7493229285fb1d0faac546d6e2ec9a22ddaca5',
@@ -246,8 +246,9 @@ D1_RESIDUAL_SNIPPET = f"""
 {D1_RESIDUAL_MARKER} (x=436..518, y=1138..1172, inclusive of the 1 px tuck): the only newly allowed changed region, capped by its own area.
 for _k in list(ZONE_MAIN):
     RESIDUALS.setdefault(_k, []).append({{'name': 'b2-cp2-d1-rounded-apex-tip-box', 'rect': (1138, 1172, 436, 518), 'max_level': 255, 'max_px': 82 * 34}})
-# Resampling noise of the taller (612-row) card image on the rotated card edges, proven by qa/b2_cp2_checks.py::noise-origin-control
-# (same 56 px / <=5 levels with the OLD pixels padded to 612 rows). Frame-specific (t6.38 only) and capped; not a global tolerance change.
+# B1 retarget residual: frame-specific (t=6.38 only), capped at 100 px / 6 levels, supported by the noise-origin control.
+# Separately, CP2 confinement applies the owner-approved 100 px / 6-level cap across CONFINE_FRAMES; t=0.78 remains exactly bit-identical.
+# These are bounded resampling allowances, not global tolerance changes.
 RESIDUALS.setdefault('t6.38', []).append({{'name': 'b2-cp2-d1-taller-image-resample-noise', 'rect': (700, 900, 100, 840), 'max_level': 6, 'max_px': 100}})
 """
 
