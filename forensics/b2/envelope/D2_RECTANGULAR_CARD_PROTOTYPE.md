@@ -28,7 +28,7 @@ D2 therefore implements a **full rectangular physical card**. It does not change
 1. Rebuild the current D1 asset deterministically from Ref07 using the already-reviewed generator path.
 2. Retain all existing RGB values for the actual Ref07 paper.
 3. For every sprite column, locate the final Ref07 paper row and the final existing D1-visible alpha row. Use the later of those boundaries as the RGB continuation point; replicate its paper RGB downward.
-4. Preserve every original D1 RGB/alpha pixel exactly. Set alpha to 255 only below each column's existing lower edge, through local row 611. This makes the lower edge straight without altering the outer silhouette or antialiasing.
+4. Preserve every original D1 RGB/alpha pixel exactly. Keep a one-pixel hidden tuck below the old V edge where space allows, then set alpha to 255 continuously through local row 611. This protects the front-pocket antialias seam while keeping the physical bottom edge straight.
 5. Save as lossless WebP and record dimensions, visible-region pixel hash, full RGBA hash, and generator provenance.
 6. Do not change the engine unless the visual comparison proves that the pocket or shadow does not fully occlude the new backing. Any such issue is a failing prototype, not a reason to relax a gate.
 
@@ -77,7 +77,22 @@ The D2 candidate remains isolated on this branch until visual review. No merge, 
 - Run `49046630832` built the first candidate but found RGB changes inside the old D1 visible region. The builder was corrected to start its RGB extension after the last old visible pixel.
 - Run `49046633938` confirmed that builder revision succeeded, but the candidate failed the strict composite identity test at 15 of 17 sampled timestamps. It also exposed a bug in the no-pocket positive-control helper (engine not initialized before use).
 - Visual/diff diagnosis: setting alpha=255 over the entire 684×612 sprite flattened the D1 antialiased outer silhouette and activated cropped pixels outside the physical sheet. This was not an acceptable representation of D2.
-- Refined D2 rule: keep every original D1 nontransparent RGB/alpha pixel byte-identical; only add backing below each column's existing V-shaped lower contour to local row 611. The entire new bottom edge must be opaque across all columns. Preserve top/side/rounded-apex antialiasing.
+- Refined D2 rule: keep every original D1 nontransparent RGB/alpha pixel byte-identical; only add backing below each column's existing V-shaped lower contour to local row 611. The entire new bottom edge must be opaque across all columns. Preserve top/side/rounded-apex antialiasing. Add a one-row safety clip at the bottom of the envelope so the physical sheet cannot bleed through the envelope's last raster row.
 - Builder commit: `0cf39ba5a87c0b18ef6dda17cbce110c65a281d8`.
 - QA runner commits: `cbee0203c099729272c818275817ff2eea0a4d9e` (initialize the no-pocket positive-control engine) and `c44a3de28b741e802c3fb11db518a950d072c2f2` (compare exact D1 alpha/RGB preservation and validate straight bottom edge).
 - These are prototype refinements only. No D1, B1, or production files were changed. The D2 candidate has not been accepted; exact composite identity remains a hard gate.
+
+
+## 8. D2 occlusion follow-up (2026-12-13)
+
+Run `49047128181` verified the refined rectangular asset: 684/684 bottom columns opaque; all 319,788 previously visible D1 RGB/alpha pixels preserved exactly; 98,820 new backing pixels; no black pixels. Composite diffs still isolated to two seams:
+- t=1.92–2.72: a single bottom-envelope raster row (`y=1416`, 122–295 pixels).
+- t=7.14–7.20 and t=8.50: approx. 300 pixels along the diagonal front-pocket antialias edge.
+
+The follow-up implementation adds:
+- one-pixel hidden tuck beneath the original D1 lower edge, where at least two backing rows are available;
+- a D2-only one-row reduction to the card's envelope-bottom clipping rectangle, leaving the physical sheet behind the final envelope raster row;
+- a D2 Ref08 regression retarget: the physical rectangle must continue past both viewport sides, while the original top-edge registration limits remain unchanged;
+- OD-1 stays classified as `OPEN_OWNER_DECISION`, not a D2 regression failure.
+
+These adjustments are prototype-only and must pass the strict 17-frame pixel-identity matrix before D2 can be considered accepted.
