@@ -93,7 +93,7 @@ jobs:
                   "",
                   f"**Open owner decisions:** {', '.join(s.get('open_owner_decisions', [])) or 'none'}",
                   "",
-                  "The D2 asset, report, frame comparisons, B1 regression output and logs are included in the workflow artifact."
+                  "The D2 card asset, separate D1 shadow mask, asset report, frame comparisons, B1 regression output and logs are included in the workflow artifact."
               ]
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
                   f.write("\n".join(rows) + "\n")
