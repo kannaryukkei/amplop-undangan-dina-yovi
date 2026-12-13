@@ -309,6 +309,7 @@ def run_scenario(
       const originalPlay = engine.play.bind(engine);
       engine.play = (...args) => {
         perf.animationStartedAtMs = performance.now();
+        perf.lastEngineFrameTimestamp = null;
         const promise = originalPlay(...args);
         promise.then(() => { perf.animationCompletedAtMs = performance.now(); });
         return promise;
@@ -330,6 +331,64 @@ def run_scenario(
     })""")
     playback_summary = summarize_frame_metrics(playback)
     surfaces_after_playback = page.evaluate(canvas_surface_report())
+
+    # A replay must recreate the released phase caches before ticking, then release
+    # them again after the 10.8 s sequence completes.
+    page.locator("#replay-button").click(timeout=10_000)
+    page.wait_for_function("""() => {
+      const e = window.envelopeDemo.engine;
+      return e.state === 'playing' && !!e._ref08BlurredScene && !!e._ref08FlapBlend
+        && !!e._cardArtworkContext && !!e.settleComposite;
+    }""", timeout=20_000)
+    replay_cache_rehydrated = page.evaluate("""() => {
+      const e = window.envelopeDemo.engine;
+      return {
+        state: e.state,
+        late_caches: !!e._ref08BlurredScene && !!e._ref08FlapBlend,
+        card_cache: !!e._cardArtworkContext,
+        settle_cache: !!e.settleComposite
+      };
+    }""")
+    page.wait_for_function(
+        "document.querySelector('.stage')?.dataset.state === 'complete'",
+        timeout=30_000,
+    )
+    replay_final_state = page.evaluate("""() => {
+      const e = window.envelopeDemo.engine;
+      return {
+        state: e.state,
+        time_seconds: e.time,
+        late_caches_released: !e._ref08BlurredScene && !e._ref08FlapBlend,
+        card_cache_released: !e._cardArtworkContext && !e._cardArtworkCanvas && !e._cardArtworkRgb,
+        settle_cache_released: !e.settleComposite,
+        canvas_surfaces: Object.keys(e).filter(k => e[k] instanceof HTMLCanvasElement).length
+      };
+    }""")
+    replay_validation = {
+        "cache_rehydrated_before_replay_ticks": bool(
+            replay_cache_rehydrated["late_caches"]
+            and replay_cache_rehydrated["card_cache"]
+            and replay_cache_rehydrated["settle_cache"]
+        ),
+        "completed_full_timeline": replay_final_state["state"] == "complete"
+            and abs(replay_final_state["time_seconds"] - TIMELINE_SECONDS) < 0.01,
+        "phase_caches_released_again": bool(
+            replay_final_state["late_caches_released"]
+            and replay_final_state["card_cache_released"]
+            and replay_final_state["settle_cache_released"]
+        ),
+        "rehydrated_state": replay_cache_rehydrated,
+        "final_state": replay_final_state,
+    }
+    if not all((
+        replay_validation["cache_rehydrated_before_replay_ticks"],
+        replay_validation["completed_full_timeline"],
+        replay_validation["phase_caches_released_again"],
+    )):
+        raise RuntimeError(f"{name}: replay/cache lifecycle validation failed: {replay_validation}")
+    surfaces_after_replay = page.evaluate(canvas_surface_report())
+    page.screenshot(path=str(out / f"{name}-replay-complete.png"))
+
     observed_intervals = playback_summary["observed_frame_intervals"]["count"]
     playback_summary["sample_quality"] = (
         "ADEQUATE" if observed_intervals >= 100 else "LOW_SAMPLE_COUNT"
@@ -355,11 +414,13 @@ def run_scenario(
         },
         "startup": ready,
         "playback": playback_summary,
+        "replay_validation": replay_validation,
         "memory": {
             "js_heap_used_bytes_after_playback": js_heap_used,
             "js_heap_total_bytes_after_playback": js_heap_total,
             "canvas_surfaces_at_ready": ready["canvas_surfaces"],
             "canvas_surfaces_after_playback": surfaces_after_playback,
+            "canvas_surfaces_after_replay": surfaces_after_replay,
         },
         "browser_errors": browser_errors,
         "scenario_elapsed_seconds": round(time.monotonic() - started, 2),
@@ -407,6 +468,10 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
             )
         )
     lines += [
+        "",
+        "## Replay and cache lifecycle",
+        "",
+        "The audit replays the full 10.8-second sequence after the first completion. It verifies that the settle, card and Ref08 caches are recreated before replay ticks, that replay reaches the complete state, and that all phase caches are released again.",
         "",
         "## Interpretation limits",
         "",
