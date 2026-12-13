@@ -1,0 +1,117 @@
+{
+  "seal_assets": {
+    "dz-seal.webp": {
+      "shape": [
+        156,
+        156,
+        4
+      ],
+      "transparent_px": 6967,
+      "transparent_nonzero_rgb_px": 6967,
+      "transparent_red_dom_px": 4576,
+      "semi_px": 1356,
+      "semi_red_dom_px": 888,
+      "opaque_red_dom_px": 14654,
+      "semi_mean_rgb": [
+        77.49,
+        31.15,
+        18.82
+      ],
+      "trans_mean_rgb": [
+        90.03,
+        43.22,
+        21.32
+      ]
+    },
+    "dz-seal-coin.webp": {
+      "shape": [
+        156,
+        156,
+        4
+      ],
+      "transparent_px": 11192,
+      "transparent_nonzero_rgb_px": 11192,
+      "transparent_red_dom_px": 10441,
+      "semi_px": 348,
+      "semi_red_dom_px": 334,
+      "opaque_red_dom_px": 12512,
+      "semi_mean_rgb": [
+        143.91,
+        91.98,
+        45.73
+      ],
+      "trans_mean_rgb": [
+        141.59,
+        93.87,
+        50.14
+      ]
+    }
+  },
+  "def015_consec_diffs": [
+    {
+      "pair": "5.70->5.90",
+      "mean_abs": 8.488,
+      "max": 212
+    },
+    {
+      "pair": "5.90->6.10",
+      "mean_abs": 8.892,
+      "max": 222
+    },
+    {
+      "pair": "6.10->6.38",
+      "mean_abs": 10.447,
+      "max": 226
+    },
+    {
+      "pair": "6.38->6.60",
+      "mean_abs": 12.475,
+      "max": 223
+    },
+    {
+      "pair": "6.60->6.80",
+      "mean_abs": 14.336,
+      "max": 236
+    },
+    {
+      "pair": "6.80->7.00",
+      "mean_abs": 12.729,
+      "max": 233
+    },
+    {
+      "pair": "7.00->7.10",
+      "mean_abs": 8.713,
+      "max": 238
+    },
+    {
+      "pair": "7.10->7.12",
+      "mean_abs": 2.669,
+      "max": 130
+    },
+    {
+      "pair": "7.12->7.14",
+      "mean_abs": 1.578,
+      "max": 69
+    },
+    {
+      "pair": "7.14->7.15",
+      "mean_abs": 0.54,
+      "max": 20
+    },
+    {
+      "pair": "7.15->7.20",
+      "mean_abs": 0.0,
+      "max": 0
+    },
+    {
+      "pair": "7.20->7.30",
+      "mean_abs": 0.0,
+      "max": 0
+    }
+  ],
+  "t10_80_vs_ref08": {
+    "mean_abs_luma_diff": 20.429,
+    "p95_luma_diff": 76.155,
+    "pct_gt_12": 42.12
+  }
+}

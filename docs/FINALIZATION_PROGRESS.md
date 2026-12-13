@@ -1,7 +1,6 @@
 # Finalization Progress Tracker
 
-**Working Branch:** `finalization/release-candidate`  
-**Base Commit:** `a2c621da54c66d6177592c182bad79fa96324dac`  
+**Working Branch:** `fix/owner-visual-acceptance` (branched from `finalization/release-candidate` `186e0d300313be7c65927a518ac7c7e6356f4c59`)  
 **Last Updated:** 2026-12-14
 
 ---

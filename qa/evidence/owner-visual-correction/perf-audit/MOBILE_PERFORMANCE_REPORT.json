@@ -1,0 +1,1864 @@
+{
+  "status": "MEASURED",
+  "generated_at_utc": "2026-12-13T18:53:52.539614+00:00",
+  "branch": "fix/owner-visual-acceptance",
+  "tested_commit": "working-tree",
+  "test_method": "Playwright Chromium mobile emulation; CPU x4 and throttled 4G scenario",
+  "physical_device_test": false,
+  "performance_thresholds": "informational only; no hard pass/fail FPS threshold on CI software rendering",
+  "viewport_css_px": {
+    "width": 412,
+    "height": 915
+  },
+  "device_scale_factor": 2.625,
+  "animation_duration_seconds": 10.8,
+  "asset_manifest": {
+    "count": 13,
+    "total_bytes": 1975320,
+    "total_kib": 1929.0,
+    "largest_assets": [
+      {
+        "file": "scene-static.webp",
+        "bytes": 729644,
+        "dimensions": [
+          941,
+          1672
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "invitation-card-rect.webp",
+        "bytes": 303676,
+        "dimensions": [
+          684,
+          612
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "invitation-card-shadow.webp",
+        "bytes": 302738,
+        "dimensions": [
+          684,
+          612
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "envelope-body-open.webp",
+        "bytes": 231666,
+        "dimensions": [
+          792,
+          646
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "front-pocket.webp",
+        "bytes": 215388,
+        "dimensions": [
+          792,
+          608
+        ],
+        "format": "WEBP"
+      }
+    ],
+    "files": [
+      {
+        "file": "scene-static.webp",
+        "bytes": 729644,
+        "dimensions": [
+          941,
+          1672
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "envelope-body-open.webp",
+        "bytes": 231666,
+        "dimensions": [
+          792,
+          646
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "inner-mouth.webp",
+        "bytes": 1740,
+        "dimensions": [
+          783,
+          350
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "front-pocket.webp",
+        "bytes": 215388,
+        "dimensions": [
+          792,
+          608
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "foreground-plants.webp",
+        "bytes": 68016,
+        "dimensions": [
+          941,
+          1672
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "flap-front.webp",
+        "bytes": 30292,
+        "dimensions": [
+          772,
+          346
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "flap-back.webp",
+        "bytes": 7704,
+        "dimensions": [
+          772,
+          370
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "invitation-card-rect.webp",
+        "bytes": 303676,
+        "dimensions": [
+          684,
+          612
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "invitation-card-shadow.webp",
+        "bytes": 302738,
+        "dimensions": [
+          684,
+          612
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "hold-rim-ref07.webp",
+        "bytes": 23100,
+        "dimensions": [
+          941,
+          1672
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "dz-seal.webp",
+        "bytes": 25298,
+        "dimensions": [
+          156,
+          156
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "dz-seal-coin.webp",
+        "bytes": 21348,
+        "dimensions": [
+          156,
+          156
+        ],
+        "format": "WEBP"
+      },
+      {
+        "file": "top-lip.webp",
+        "bytes": 14710,
+        "dimensions": [
+          788,
+          24
+        ],
+        "format": "WEBP"
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario": "mobile-standard-baseline",
+      "staged_scene_loading": false,
+      "emulation": {
+        "viewport_css_px": {
+          "width": 412,
+          "height": 915
+        },
+        "device_scale_factor": 2.625,
+        "render_dpr_override": null,
+        "effective_canvas_dpr_cap": 2,
+        "mobile": true,
+        "touch": true,
+        "cpu_throttle_rate": 1,
+        "network_profile": "unthrottled",
+        "browser_version": "159.0.8154.6"
+      },
+      "startup": {
+        "previewAtMs": 326.40000000596046,
+        "readyAtMs": 468.59999999403954,
+        "firstCanvasFrameMs": 282.5,
+        "navigation": {
+          "domContentLoadedMs": 216.8,
+          "loadEventMs": 326.4,
+          "responseStartMs": 175.2
+        },
+        "firstContentfulPaintMs": 220,
+        "resources": [
+          {
+            "url": "/assets/scene-static.webp",
+            "durationMs": 12.2,
+            "responseEndMs": 228.3,
+            "transferSize": 729944,
+            "encodedBodySize": 729644,
+            "decodedBodySize": 729644
+          },
+          {
+            "url": "/assets/envelope-body-open.webp",
+            "durationMs": 10,
+            "responseEndMs": 226.2,
+            "transferSize": 231966,
+            "encodedBodySize": 231666,
+            "decodedBodySize": 231666
+          },
+          {
+            "url": "/assets/front-pocket.webp",
+            "durationMs": 10.7,
+            "responseEndMs": 226.9,
+            "transferSize": 215688,
+            "encodedBodySize": 215388,
+            "decodedBodySize": 215388
+          },
+          {
+            "url": "/assets/flap-back.webp",
+            "durationMs": 7.5,
+            "responseEndMs": 252.1,
+            "transferSize": 8004,
+            "encodedBodySize": 7704,
+            "decodedBodySize": 7704
+          },
+          {
+            "url": "/assets/invitation-card-shadow.webp",
+            "durationMs": 12.5,
+            "responseEndMs": 257.3,
+            "transferSize": 303038,
+            "encodedBodySize": 302738,
+            "decodedBodySize": 302738
+          },
+          {
+            "url": "/assets/invitation-card-rect.webp",
+            "durationMs": 18.2,
+            "responseEndMs": 263,
+            "transferSize": 303976,
+            "encodedBodySize": 303676,
+            "decodedBodySize": 303676
+          },
+          {
+            "url": "/assets/hold-rim-ref07.webp",
+            "durationMs": 19,
+            "responseEndMs": 263.9,
+            "transferSize": 23400,
+            "encodedBodySize": 23100,
+            "decodedBodySize": 23100
+          },
+          {
+            "url": "/assets/dz-seal-coin.webp",
+            "durationMs": 19.8,
+            "responseEndMs": 264.7,
+            "transferSize": 21648,
+            "encodedBodySize": 21348,
+            "decodedBodySize": 21348
+          },
+          {
+            "url": "/assets/inner-mouth.webp",
+            "durationMs": 20,
+            "responseEndMs": 264.9,
+            "transferSize": 2040,
+            "encodedBodySize": 1740,
+            "decodedBodySize": 1740
+          },
+          {
+            "url": "/assets/foreground-plants.webp",
+            "durationMs": 22.5,
+            "responseEndMs": 267.5,
+            "transferSize": 68316,
+            "encodedBodySize": 68016,
+            "decodedBodySize": 68016
+          },
+          {
+            "url": "/assets/flap-front.webp",
+            "durationMs": 23.9,
+            "responseEndMs": 269,
+            "transferSize": 30592,
+            "encodedBodySize": 30292,
+            "decodedBodySize": 30292
+          },
+          {
+            "url": "/assets/dz-seal.webp",
+            "durationMs": 26.7,
+            "responseEndMs": 271.8,
+            "transferSize": 25598,
+            "encodedBodySize": 25298,
+            "decodedBodySize": 25298
+          },
+          {
+            "url": "/assets/top-lip.webp",
+            "durationMs": 28,
+            "responseEndMs": 273.3,
+            "transferSize": 15010,
+            "encodedBodySize": 14710,
+            "decodedBodySize": 14710
+          }
+        ],
+        "longTasks": [
+          {
+            "startTimeMs": 273.80000001192093,
+            "durationMs": 53
+          },
+          {
+            "startTimeMs": 327.40000000596046,
+            "durationMs": 119
+          }
+        ],
+        "preview_to_ready_ms": 142.2,
+        "post_asset_processing_ms": 195.3,
+        "long_task_summary": {
+          "count": 2,
+          "total_ms": 172,
+          "max_ms": 119,
+          "over_100ms": 1
+        },
+        "resource_transfer_bytes": 1979220,
+        "resource_decoded_bytes": 1975320,
+        "canvas_surfaces": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_ref08BlurredScene",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_ref08FlapBase",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapTarget",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapBlend",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            }
+          ],
+          "estimated_rgba_bytes": 25181968,
+          "estimated_rgba_mib": 24.02
+        }
+      },
+      "playback": {
+        "wall_duration_seconds": 10.965,
+        "observed_frame_intervals": {
+          "count": 157,
+          "p50": 66.7,
+          "p95": 116.62,
+          "max": 133.3,
+          "mean": 68.787
+        },
+        "average_observed_fps": 14.54,
+        "intervals_over_20ms": 156,
+        "intervals_over_33_3ms": 156,
+        "intervals_over_50ms": 110,
+        "engine_tick_work_ms": {
+          "count": 158,
+          "p50": 2.2,
+          "p95": 8.3,
+          "max": 51.8,
+          "mean": 4.062
+        },
+        "render_work_ms": {
+          "count": 159,
+          "p50": 2.1,
+          "p95": 8.21,
+          "max": 49.9,
+          "mean": 4.013
+        },
+        "render_stage_work_ms": {
+          "_drawBackground": {
+            "count": 159,
+            "total": 0.3,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "_drawCard_total": {
+            "count": 145,
+            "total": 477.8,
+            "p50": 5.4,
+            "p95": 7.5,
+            "max": 9.5
+          },
+          "_drawPocket": {
+            "count": 145,
+            "total": 9.1,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.7
+          },
+          "_drawHoldRim": {
+            "count": 145,
+            "total": 1,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "_drawFlap": {
+            "count": 145,
+            "total": 42.7,
+            "p50": 0,
+            "p95": 1.2,
+            "max": 1.7
+          },
+          "_drawSeal": {
+            "count": 145,
+            "total": 11.5,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.5
+          },
+          "_drawEnvelopeLayers": {
+            "count": 145,
+            "total": 540.4,
+            "p50": 5.4,
+            "p95": 7.7,
+            "max": 9.7
+          },
+          "_registeredCardArtwork": {
+            "count": 123,
+            "total": 5.1,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.9
+          },
+          "drawImage_card_shadow": {
+            "count": 172,
+            "total": 5.1,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 2.4
+          },
+          "card_cache_transform": {
+            "count": 74,
+            "total": 0.7,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.6
+          },
+          "card_cache_clear": {
+            "count": 74,
+            "total": 0.3,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "card_cache_draw_rgb_source": {
+            "count": 296,
+            "total": 2,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.2
+          },
+          "card_cache_draw_shadow_mask": {
+            "count": 74,
+            "total": 0.8,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "drawImage_registered_card_artwork": {
+            "count": 74,
+            "total": 463.5,
+            "p50": 6,
+            "p95": 7.9,
+            "max": 9.3
+          },
+          "_drawCurvedBackFlap": {
+            "count": 36,
+            "total": 37.9,
+            "p50": 1,
+            "p95": 1.6,
+            "max": 1.7
+          }
+        },
+        "sample_quality": "ADEQUATE",
+        "sample_warning": null
+      },
+      "replay_validation": {
+        "cache_rehydrated_before_replay_ticks": true,
+        "completed_full_timeline": true,
+        "phase_caches_released_again": true,
+        "rehydrated_state": {
+          "state": "playing",
+          "time_seconds": 0,
+          "late_caches": true,
+          "card_cache": true,
+          "settle_cache": true,
+          "first_tick_at_ms": 13333.199999988079
+        },
+        "final_state": {
+          "state": "complete",
+          "time_seconds": 10.8,
+          "late_caches_released": true,
+          "card_cache_released": true,
+          "settle_cache_released": true,
+          "canvas_surfaces": 1
+        }
+      },
+      "memory": {
+        "js_heap_used_bytes_after_playback": 3619824,
+        "js_heap_total_bytes_after_playback": 6430720,
+        "canvas_surfaces_at_ready": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_ref08BlurredScene",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_ref08FlapBase",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapTarget",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapBlend",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            }
+          ],
+          "estimated_rgba_bytes": 25181968,
+          "estimated_rgba_mib": 24.02
+        },
+        "canvas_surfaces_after_playback": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        },
+        "canvas_surfaces_after_replay": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        }
+      },
+      "browser_errors": [],
+      "scenario_elapsed_seconds": 25.08
+    },
+    {
+      "scenario": "mobile-standard-staged",
+      "staged_scene_loading": true,
+      "emulation": {
+        "viewport_css_px": {
+          "width": 412,
+          "height": 915
+        },
+        "device_scale_factor": 2.625,
+        "render_dpr_override": null,
+        "effective_canvas_dpr_cap": 2,
+        "mobile": true,
+        "touch": true,
+        "cpu_throttle_rate": 1,
+        "network_profile": "unthrottled",
+        "browser_version": "159.0.8154.6"
+      },
+      "startup": {
+        "previewAtMs": 137.09999999403954,
+        "readyAtMs": 231.40000000596046,
+        "firstCanvasFrameMs": 98.19999998807907,
+        "navigation": {
+          "domContentLoadedMs": 35.2,
+          "loadEventMs": 230.9,
+          "responseStartMs": 3.3
+        },
+        "firstContentfulPaintMs": 40,
+        "resources": [
+          {
+            "url": "/assets/scene-preview-80.webp",
+            "durationMs": 10,
+            "responseEndMs": 44.6,
+            "transferSize": 107892,
+            "encodedBodySize": 107592,
+            "decodedBodySize": 107592
+          },
+          {
+            "url": "/assets/envelope-body-open.webp",
+            "durationMs": 12.2,
+            "responseEndMs": 46.8,
+            "transferSize": 231966,
+            "encodedBodySize": 231666,
+            "decodedBodySize": 231666
+          },
+          {
+            "url": "/assets/front-pocket.webp",
+            "durationMs": 12.4,
+            "responseEndMs": 47.1,
+            "transferSize": 215688,
+            "encodedBodySize": 215388,
+            "decodedBodySize": 215388
+          },
+          {
+            "url": "/assets/flap-back.webp",
+            "durationMs": 8.2,
+            "responseEndMs": 69.1,
+            "transferSize": 8004,
+            "encodedBodySize": 7704,
+            "decodedBodySize": 7704
+          },
+          {
+            "url": "/assets/invitation-card-rect.webp",
+            "durationMs": 13.2,
+            "responseEndMs": 74.3,
+            "transferSize": 303976,
+            "encodedBodySize": 303676,
+            "decodedBodySize": 303676
+          },
+          {
+            "url": "/assets/hold-rim-ref07.webp",
+            "durationMs": 13.8,
+            "responseEndMs": 75,
+            "transferSize": 23400,
+            "encodedBodySize": 23100,
+            "decodedBodySize": 23100
+          },
+          {
+            "url": "/assets/invitation-card-shadow.webp",
+            "durationMs": 15.7,
+            "responseEndMs": 76.9,
+            "transferSize": 303038,
+            "encodedBodySize": 302738,
+            "decodedBodySize": 302738
+          },
+          {
+            "url": "/assets/dz-seal-coin.webp",
+            "durationMs": 18.7,
+            "responseEndMs": 80,
+            "transferSize": 21648,
+            "encodedBodySize": 21348,
+            "decodedBodySize": 21348
+          },
+          {
+            "url": "/assets/scene-static.webp",
+            "durationMs": 32.9,
+            "responseEndMs": 94.3,
+            "transferSize": 729944,
+            "encodedBodySize": 729644,
+            "decodedBodySize": 729644
+          },
+          {
+            "url": "/assets/inner-mouth.webp",
+            "durationMs": 18.9,
+            "responseEndMs": 80.4,
+            "transferSize": 2040,
+            "encodedBodySize": 1740,
+            "decodedBodySize": 1740
+          },
+          {
+            "url": "/assets/flap-front.webp",
+            "durationMs": 21.6,
+            "responseEndMs": 83.2,
+            "transferSize": 30592,
+            "encodedBodySize": 30292,
+            "decodedBodySize": 30292
+          },
+          {
+            "url": "/assets/foreground-plants.webp",
+            "durationMs": 23.7,
+            "responseEndMs": 85.3,
+            "transferSize": 68316,
+            "encodedBodySize": 68016,
+            "decodedBodySize": 68016
+          },
+          {
+            "url": "/assets/dz-seal.webp",
+            "durationMs": 27.2,
+            "responseEndMs": 88.8,
+            "transferSize": 25598,
+            "encodedBodySize": 25298,
+            "decodedBodySize": 25298
+          },
+          {
+            "url": "/assets/top-lip.webp",
+            "durationMs": 28.2,
+            "responseEndMs": 89.9,
+            "transferSize": 15010,
+            "encodedBodySize": 14710,
+            "decodedBodySize": 14710
+          }
+        ],
+        "longTasks": [
+          {
+            "startTimeMs": 137.09999999403954,
+            "durationMs": 91
+          }
+        ],
+        "preview_to_ready_ms": 94.3,
+        "post_asset_processing_ms": 137.1,
+        "long_task_summary": {
+          "count": 1,
+          "total_ms": 91,
+          "max_ms": 91,
+          "over_100ms": 0
+        },
+        "resource_transfer_bytes": 2087112,
+        "resource_decoded_bytes": 2082912,
+        "canvas_surfaces": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_ref08BlurredScene",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_ref08FlapBase",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapTarget",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapBlend",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            }
+          ],
+          "estimated_rgba_bytes": 25181968,
+          "estimated_rgba_mib": 24.02
+        }
+      },
+      "playback": {
+        "wall_duration_seconds": 11.0,
+        "observed_frame_intervals": {
+          "count": 150,
+          "p50": 66.7,
+          "p95": 116.655,
+          "max": 133.4,
+          "mean": 72.109
+        },
+        "average_observed_fps": 13.87,
+        "intervals_over_20ms": 149,
+        "intervals_over_33_3ms": 147,
+        "intervals_over_50ms": 121,
+        "engine_tick_work_ms": {
+          "count": 151,
+          "p50": 2.2,
+          "p95": 8.75,
+          "max": 58.1,
+          "mean": 4.368
+        },
+        "render_work_ms": {
+          "count": 152,
+          "p50": 2.2,
+          "p95": 8.69,
+          "max": 55,
+          "mean": 4.31
+        },
+        "render_stage_work_ms": {
+          "_drawBackground": {
+            "count": 152,
+            "total": 0.4,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "_drawCard_total": {
+            "count": 137,
+            "total": 488.3,
+            "p50": 0.3,
+            "p95": 8.3,
+            "max": 9.4
+          },
+          "_drawPocket": {
+            "count": 137,
+            "total": 8.7,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.5
+          },
+          "_drawHoldRim": {
+            "count": 137,
+            "total": 0.5,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "_drawFlap": {
+            "count": 137,
+            "total": 45.4,
+            "p50": 0,
+            "p95": 1.5,
+            "max": 2.4
+          },
+          "_drawSeal": {
+            "count": 137,
+            "total": 10.3,
+            "p50": 0.1,
+            "p95": 0.2,
+            "max": 0.3
+          },
+          "_drawEnvelopeLayers": {
+            "count": 137,
+            "total": 552,
+            "p50": 2.8,
+            "p95": 8.4,
+            "max": 9.8
+          },
+          "_registeredCardArtwork": {
+            "count": 114,
+            "total": 6.4,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 1.2
+          },
+          "drawImage_card_shadow": {
+            "count": 160,
+            "total": 3.1,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "card_cache_transform": {
+            "count": 68,
+            "total": 1.1,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.8
+          },
+          "card_cache_clear": {
+            "count": 68,
+            "total": 0.4,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "card_cache_draw_rgb_source": {
+            "count": 272,
+            "total": 2.1,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "card_cache_draw_shadow_mask": {
+            "count": 68,
+            "total": 1.1,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "drawImage_registered_card_artwork": {
+            "count": 68,
+            "total": 475.8,
+            "p50": 6.7,
+            "p95": 8.4,
+            "max": 9.3
+          },
+          "_drawCurvedBackFlap": {
+            "count": 35,
+            "total": 40.7,
+            "p50": 1,
+            "p95": 1.9,
+            "max": 2.4
+          }
+        },
+        "sample_quality": "ADEQUATE",
+        "sample_warning": null
+      },
+      "replay_validation": {
+        "cache_rehydrated_before_replay_ticks": true,
+        "completed_full_timeline": true,
+        "phase_caches_released_again": true,
+        "rehydrated_state": {
+          "state": "playing",
+          "time_seconds": 0,
+          "late_caches": true,
+          "card_cache": true,
+          "settle_cache": true,
+          "first_tick_at_ms": 13407.299999982119
+        },
+        "final_state": {
+          "state": "complete",
+          "time_seconds": 10.8,
+          "late_caches_released": true,
+          "card_cache_released": true,
+          "settle_cache_released": true,
+          "canvas_surfaces": 1
+        }
+      },
+      "memory": {
+        "js_heap_used_bytes_after_playback": 2748636,
+        "js_heap_total_bytes_after_playback": 6168576,
+        "canvas_surfaces_at_ready": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_ref08BlurredScene",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_ref08FlapBase",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapTarget",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            },
+            {
+              "label": "_ref08FlapBlend",
+              "width": 772,
+              "height": 347,
+              "estimated_rgba_bytes": 1071536
+            }
+          ],
+          "estimated_rgba_bytes": 25181968,
+          "estimated_rgba_mib": 24.02
+        },
+        "canvas_surfaces_after_playback": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        },
+        "canvas_surfaces_after_replay": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        }
+      },
+      "browser_errors": [],
+      "scenario_elapsed_seconds": 25.24
+    },
+    {
+      "scenario": "mobile-constrained-baseline",
+      "staged_scene_loading": false,
+      "emulation": {
+        "viewport_css_px": {
+          "width": 412,
+          "height": 915
+        },
+        "device_scale_factor": 2.625,
+        "render_dpr_override": null,
+        "effective_canvas_dpr_cap": 2,
+        "mobile": true,
+        "touch": true,
+        "cpu_throttle_rate": 4,
+        "network_profile": "slow-4g",
+        "browser_version": "159.0.8154.6"
+      },
+      "startup": {
+        "previewAtMs": 8882.90000000596,
+        "readyAtMs": 11034.700000017881,
+        "firstCanvasFrameMs": 8718.5,
+        "navigation": {
+          "domContentLoadedMs": 661.8,
+          "loadEventMs": 11035.3,
+          "responseStartMs": 153.2
+        },
+        "firstContentfulPaintMs": 520,
+        "resources": [
+          {
+            "url": "/assets/scene-static.webp",
+            "durationMs": 6093.1,
+            "responseEndMs": 6743.6,
+            "transferSize": 729944,
+            "encodedBodySize": 729644,
+            "decodedBodySize": 729644
+          },
+          {
+            "url": "/assets/envelope-body-open.webp",
+            "durationMs": 3574.2,
+            "responseEndMs": 4225.9,
+            "transferSize": 231966,
+            "encodedBodySize": 231666,
+            "decodedBodySize": 231666
+          },
+          {
+            "url": "/assets/front-pocket.webp",
+            "durationMs": 3402.8,
+            "responseEndMs": 4055.4,
+            "transferSize": 215688,
+            "encodedBodySize": 215388,
+            "decodedBodySize": 215388
+          },
+          {
+            "url": "/assets/flap-back.webp",
+            "durationMs": 390.6,
+            "responseEndMs": 7146,
+            "transferSize": 8004,
+            "encodedBodySize": 7704,
+            "decodedBodySize": 7704
+          },
+          {
+            "url": "/assets/invitation-card-rect.webp",
+            "durationMs": 4199.2,
+            "responseEndMs": 10955.7,
+            "transferSize": 303976,
+            "encodedBodySize": 303676,
+            "decodedBodySize": 303676
+          },
+          {
+            "url": "/assets/invitation-card-shadow.webp",
+            "durationMs": 4198.7,
+            "responseEndMs": 10955.4,
+            "transferSize": 303038,
+            "encodedBodySize": 302738,
+            "decodedBodySize": 302738
+          },
+          {
+            "url": "/assets/inner-mouth.webp",
+            "durationMs": 248.1,
+            "responseEndMs": 7005.1,
+            "transferSize": 2040,
+            "encodedBodySize": 1740,
+            "decodedBodySize": 1740
+          },
+          {
+            "url": "/assets/dz-seal-coin.webp",
+            "durationMs": 772.5,
+            "responseEndMs": 7529.5,
+            "transferSize": 21648,
+            "encodedBodySize": 21348,
+            "decodedBodySize": 21348
+          },
+          {
+            "url": "/assets/hold-rim-ref07.webp",
+            "durationMs": 786.8,
+            "responseEndMs": 7543.8,
+            "transferSize": 23400,
+            "encodedBodySize": 23100,
+            "decodedBodySize": 23100
+          },
+          {
+            "url": "/assets/foreground-plants.webp",
+            "durationMs": 1933.8,
+            "responseEndMs": 8691,
+            "transferSize": 68316,
+            "encodedBodySize": 68016,
+            "decodedBodySize": 68016
+          },
+          {
+            "url": "/assets/flap-front.webp",
+            "durationMs": 1405,
+            "responseEndMs": 8162.8,
+            "transferSize": 30592,
+            "encodedBodySize": 30292,
+            "decodedBodySize": 30292
+          },
+          {
+            "url": "/assets/dz-seal.webp",
+            "durationMs": 1591.2,
+            "responseEndMs": 8350,
+            "transferSize": 25598,
+            "encodedBodySize": 25298,
+            "decodedBodySize": 25298
+          },
+          {
+            "url": "/assets/top-lip.webp",
+            "durationMs": 1373.1,
+            "responseEndMs": 8132.2,
+            "transferSize": 15010,
+            "encodedBodySize": 14710,
+            "decodedBodySize": 14710
+          }
+        ],
+        "longTasks": [
+          {
+            "startTimeMs": 8692.700000017881,
+            "durationMs": 190
+          },
+          {
+            "startTimeMs": 8882.90000000596,
+            "durationMs": 586
+          },
+          {
+            "startTimeMs": 10960.40000000596,
+            "durationMs": 77
+          }
+        ],
+        "preview_to_ready_ms": 2151.8,
+        "post_asset_processing_ms": 79.0,
+        "long_task_summary": {
+          "count": 3,
+          "total_ms": 853,
+          "max_ms": 586,
+          "over_100ms": 2
+        },
+        "resource_transfer_bytes": 1979220,
+        "resource_decoded_bytes": 1975320,
+        "canvas_surfaces": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            }
+          ],
+          "estimated_rgba_bytes": 15673952,
+          "estimated_rgba_mib": 14.95
+        }
+      },
+      "playback": {
+        "wall_duration_seconds": 11.664,
+        "observed_frame_intervals": {
+          "count": 35,
+          "p50": 283.4,
+          "p95": 488.28,
+          "max": 516.7,
+          "mean": 312.843
+        },
+        "average_observed_fps": 3.2,
+        "intervals_over_20ms": 34,
+        "intervals_over_33_3ms": 34,
+        "intervals_over_50ms": 34,
+        "engine_tick_work_ms": {
+          "count": 36,
+          "p50": 12.7,
+          "p95": 30.95,
+          "max": 240.8,
+          "mean": 22.506
+        },
+        "render_work_ms": {
+          "count": 37,
+          "p50": 11.7,
+          "p95": 30.74,
+          "max": 231.1,
+          "mean": 21.695
+        },
+        "render_stage_work_ms": {
+          "_drawBackground": {
+            "count": 37,
+            "total": 0.7,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.4
+          },
+          "_drawCard_total": {
+            "count": 33,
+            "total": 398.5,
+            "p50": 2.2,
+            "p95": 27.3,
+            "max": 29.3
+          },
+          "_drawPocket": {
+            "count": 33,
+            "total": 15.3,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 2.5
+          },
+          "_drawHoldRim": {
+            "count": 33,
+            "total": 1.7,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.4
+          },
+          "_drawFlap": {
+            "count": 33,
+            "total": 75.1,
+            "p50": 0.2,
+            "p95": 7.9,
+            "max": 12.9
+          },
+          "_drawSeal": {
+            "count": 33,
+            "total": 17,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 2.8
+          },
+          "_drawEnvelopeLayers": {
+            "count": 33,
+            "total": 506.3,
+            "p50": 13,
+            "p95": 27.9,
+            "max": 29.9
+          },
+          "_registeredCardArtwork": {
+            "count": 29,
+            "total": 11.4,
+            "p50": 0.2,
+            "p95": 0.8,
+            "max": 4.2
+          },
+          "drawImage_card_shadow": {
+            "count": 42,
+            "total": 3.8,
+            "p50": 0,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "card_cache_transform": {
+            "count": 16,
+            "total": 3.5,
+            "p50": 0,
+            "p95": 0.3,
+            "max": 3.1
+          },
+          "card_cache_clear": {
+            "count": 16,
+            "total": 0.4,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          },
+          "card_cache_draw_rgb_source": {
+            "count": 64,
+            "total": 2.5,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.3
+          },
+          "card_cache_draw_shadow_mask": {
+            "count": 16,
+            "total": 1.5,
+            "p50": 0,
+            "p95": 0.3,
+            "max": 0.3
+          },
+          "drawImage_registered_card_artwork": {
+            "count": 16,
+            "total": 377.5,
+            "p50": 23.2,
+            "p95": 26.7,
+            "max": 28.8
+          },
+          "_drawCurvedBackFlap": {
+            "count": 10,
+            "total": 69.2,
+            "p50": 6.2,
+            "p95": 8.3,
+            "max": 12.7
+          }
+        },
+        "sample_quality": "LOW_SAMPLE_COUNT",
+        "sample_warning": "Only 35 frame intervals were captured; treat FPS and percentile estimates as low-confidence under this emulation."
+      },
+      "replay_validation": {
+        "cache_rehydrated_before_replay_ticks": true,
+        "completed_full_timeline": true,
+        "phase_caches_released_again": true,
+        "rehydrated_state": {
+          "state": "playing",
+          "time_seconds": 0,
+          "late_caches": true,
+          "card_cache": true,
+          "settle_cache": true,
+          "first_tick_at_ms": 25892.600000023842
+        },
+        "final_state": {
+          "state": "complete",
+          "time_seconds": 10.8,
+          "late_caches_released": true,
+          "card_cache_released": true,
+          "settle_cache_released": true,
+          "canvas_surfaces": 1
+        }
+      },
+      "memory": {
+        "js_heap_used_bytes_after_playback": 3213696,
+        "js_heap_total_bytes_after_playback": 5644288,
+        "canvas_surfaces_at_ready": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            },
+            {
+              "label": "_cardArtworkRgb",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            },
+            {
+              "label": "_cardArtworkCanvas",
+              "width": 684,
+              "height": 612,
+              "estimated_rgba_bytes": 1674432
+            }
+          ],
+          "estimated_rgba_bytes": 15673952,
+          "estimated_rgba_mib": 14.95
+        },
+        "canvas_surfaces_after_playback": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        },
+        "canvas_surfaces_after_replay": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        }
+      },
+      "browser_errors": [],
+      "scenario_elapsed_seconds": 38.65
+    },
+    {
+      "scenario": "mobile-constrained-staged",
+      "staged_scene_loading": true,
+      "emulation": {
+        "viewport_css_px": {
+          "width": 412,
+          "height": 915
+        },
+        "device_scale_factor": 2.625,
+        "render_dpr_override": null,
+        "effective_canvas_dpr_cap": 2,
+        "mobile": true,
+        "touch": true,
+        "cpu_throttle_rate": 4,
+        "network_profile": "slow-4g",
+        "browser_version": "159.0.8154.6"
+      },
+      "startup": {
+        "previewAtMs": 6419.0999999940395,
+        "readyAtMs": 7038,
+        "firstCanvasFrameMs": 6154.9000000059605,
+        "navigation": {
+          "domContentLoadedMs": 645.4,
+          "loadEventMs": 0,
+          "responseStartMs": 152.1
+        },
+        "firstContentfulPaintMs": 488,
+        "resources": [
+          {
+            "url": "/assets/scene-preview-80.webp",
+            "durationMs": 1765.6,
+            "responseEndMs": 2403.2,
+            "transferSize": 107892,
+            "encodedBodySize": 107592,
+            "decodedBodySize": 107592
+          },
+          {
+            "url": "/assets/envelope-body-open.webp",
+            "durationMs": 2935.5,
+            "responseEndMs": 3573.7,
+            "transferSize": 231966,
+            "encodedBodySize": 231666,
+            "decodedBodySize": 231666
+          },
+          {
+            "url": "/assets/front-pocket.webp",
+            "durationMs": 2855.5,
+            "responseEndMs": 3494.4,
+            "transferSize": 215688,
+            "encodedBodySize": 215388,
+            "decodedBodySize": 215388
+          },
+          {
+            "url": "/assets/flap-back.webp",
+            "durationMs": 398.2,
+            "responseEndMs": 3976.5,
+            "transferSize": 8004,
+            "encodedBodySize": 7704,
+            "decodedBodySize": 7704
+          },
+          {
+            "url": "/assets/hold-rim-ref07.webp",
+            "durationMs": 802.7,
+            "responseEndMs": 4382.4,
+            "transferSize": 23400,
+            "encodedBodySize": 23100,
+            "decodedBodySize": 23100
+          },
+          {
+            "url": "/assets/dz-seal-coin.webp",
+            "durationMs": 786.7,
+            "responseEndMs": 4366.6,
+            "transferSize": 21648,
+            "encodedBodySize": 21348,
+            "decodedBodySize": 21348
+          },
+          {
+            "url": "/assets/inner-mouth.webp",
+            "durationMs": 629.7,
+            "responseEndMs": 4210.6,
+            "transferSize": 2040,
+            "encodedBodySize": 1740,
+            "decodedBodySize": 1740
+          },
+          {
+            "url": "/assets/foreground-plants.webp",
+            "durationMs": 2531.7,
+            "responseEndMs": 6113.1,
+            "transferSize": 68316,
+            "encodedBodySize": 68016,
+            "decodedBodySize": 68016
+          },
+          {
+            "url": "/assets/flap-front.webp",
+            "durationMs": 1833,
+            "responseEndMs": 5415,
+            "transferSize": 30592,
+            "encodedBodySize": 30292,
+            "decodedBodySize": 30292
+          },
+          {
+            "url": "/assets/dz-seal.webp",
+            "durationMs": 1707.6,
+            "responseEndMs": 5290.2,
+            "transferSize": 25598,
+            "encodedBodySize": 25298,
+            "decodedBodySize": 25298
+          },
+          {
+            "url": "/assets/top-lip.webp",
+            "durationMs": 2233.5,
+            "responseEndMs": 5816.7,
+            "transferSize": 15010,
+            "encodedBodySize": 14710,
+            "decodedBodySize": 14710
+          }
+        ],
+        "longTasks": [
+          {
+            "startTimeMs": 6119,
+            "durationMs": 300
+          },
+          {
+            "startTimeMs": 6419.0999999940395,
+            "durationMs": 597
+          }
+        ],
+        "preview_to_ready_ms": 618.9,
+        "post_asset_processing_ms": 924.9,
+        "long_task_summary": {
+          "count": 2,
+          "total_ms": 897,
+          "max_ms": 597,
+          "over_100ms": 2
+        },
+        "resource_transfer_bytes": 750154,
+        "resource_decoded_bytes": 746854,
+        "canvas_surfaces": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            }
+          ],
+          "estimated_rgba_bytes": 12325088,
+          "estimated_rgba_mib": 11.75
+        }
+      },
+      "playback": {
+        "wall_duration_seconds": 13.517,
+        "observed_frame_intervals": {
+          "count": 29,
+          "p50": 383.2,
+          "p95": 723.26,
+          "max": 816.5,
+          "mean": 400.559
+        },
+        "average_observed_fps": 2.5,
+        "intervals_over_20ms": 29,
+        "intervals_over_33_3ms": 29,
+        "intervals_over_50ms": 29,
+        "engine_tick_work_ms": {
+          "count": 30,
+          "p50": 14.25,
+          "p95": 102.63,
+          "max": 183.5,
+          "mean": 37.327
+        },
+        "render_work_ms": {
+          "count": 32,
+          "p50": 14.2,
+          "p95": 142.355,
+          "max": 270.5,
+          "mean": 43.228
+        },
+        "render_stage_work_ms": {
+          "_drawBackground": {
+            "count": 32,
+            "total": 0.2,
+            "p50": 0,
+            "p95": 0,
+            "max": 0.1
+          },
+          "_drawCard_total": {
+            "count": 30,
+            "total": 683.4,
+            "p50": 0.2,
+            "p95": 79,
+            "max": 112.1
+          },
+          "_drawPocket": {
+            "count": 30,
+            "total": 15.4,
+            "p50": 0.2,
+            "p95": 1.5,
+            "max": 4.8
+          },
+          "_drawHoldRim": {
+            "count": 30,
+            "total": 1.3,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.6
+          },
+          "_drawFlap": {
+            "count": 30,
+            "total": 87.9,
+            "p50": 1.4,
+            "p95": 9.3,
+            "max": 16.6
+          },
+          "_drawSeal": {
+            "count": 29,
+            "total": 13.2,
+            "p50": 0.2,
+            "p95": 1.2,
+            "max": 3.1
+          },
+          "_drawEnvelopeLayers": {
+            "count": 30,
+            "total": 805.6,
+            "p50": 8.9,
+            "p95": 79.9,
+            "max": 112.8
+          },
+          "_registeredCardArtwork": {
+            "count": 28,
+            "total": 9.4,
+            "p50": 0,
+            "p95": 0.9,
+            "max": 4.2
+          },
+          "drawImage_card_shadow": {
+            "count": 46,
+            "total": 2.7,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.5
+          },
+          "card_cache_transform": {
+            "count": 10,
+            "total": 2.9,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 2.8
+          },
+          "card_cache_clear": {
+            "count": 10,
+            "total": 0.5,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.2
+          },
+          "card_cache_draw_rgb_source": {
+            "count": 40,
+            "total": 1.2,
+            "p50": 0,
+            "p95": 0.2,
+            "max": 0.2
+          },
+          "card_cache_draw_shadow_mask": {
+            "count": 10,
+            "total": 1.1,
+            "p50": 0,
+            "p95": 0.3,
+            "max": 0.3
+          },
+          "drawImage_registered_card_artwork": {
+            "count": 10,
+            "total": 665.6,
+            "p50": 65.8,
+            "p95": 84.7,
+            "max": 111.8
+          },
+          "_drawCurvedBackFlap": {
+            "count": 16,
+            "total": 83.6,
+            "p50": 4.2,
+            "p95": 10,
+            "max": 16.6
+          }
+        },
+        "sample_quality": "LOW_SAMPLE_COUNT",
+        "sample_warning": "Only 29 frame intervals were captured; treat FPS and percentile estimates as low-confidence under this emulation."
+      },
+      "replay_validation": {
+        "cache_rehydrated_before_replay_ticks": true,
+        "completed_full_timeline": true,
+        "phase_caches_released_again": true,
+        "rehydrated_state": {
+          "state": "playing",
+          "time_seconds": 0,
+          "late_caches": true,
+          "card_cache": true,
+          "settle_cache": true,
+          "first_tick_at_ms": 23301.5
+        },
+        "final_state": {
+          "state": "complete",
+          "time_seconds": 10.8,
+          "late_caches_released": true,
+          "card_cache_released": true,
+          "settle_cache_released": true,
+          "canvas_surfaces": 1
+        }
+      },
+      "memory": {
+        "js_heap_used_bytes_after_playback": 3112492,
+        "js_heap_total_bytes_after_playback": 6168576,
+        "canvas_surfaces_at_ready": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            },
+            {
+              "label": "settleComposite",
+              "width": 941,
+              "height": 1672,
+              "estimated_rgba_bytes": 6293408
+            }
+          ],
+          "estimated_rgba_bytes": 12325088,
+          "estimated_rgba_mib": 11.75
+        },
+        "canvas_surfaces_after_playback": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        },
+        "canvas_surfaces_after_replay": {
+          "surfaces": [
+            {
+              "label": "canvas",
+              "width": 824,
+              "height": 1830,
+              "estimated_rgba_bytes": 6031680
+            }
+          ],
+          "estimated_rgba_bytes": 6031680,
+          "estimated_rgba_mib": 5.75
+        }
+      },
+      "browser_errors": [],
+      "scenario_elapsed_seconds": 37.02
+    }
+  ]
+}

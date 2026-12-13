@@ -1,5 +1,20 @@
 # Continuation State
 
+## Handover — Owner Visual Acceptance Iteration (`fix/owner-visual-acceptance`), 2026-12-14
+- **Repository:** `kannaryukkei/amplop-undangan-dina-yovi`
+- **Working Branch:** `fix/owner-visual-acceptance` (branched from `finalization/release-candidate` `186e0d300313be7c65927a518ac7c7e6356f4c59`). `main`, `finalization/release-candidate`, and `kannaryukkei/undangan-dina-yovi` remain untouched.
+- **Five Owner Criticisms (`DEF-013`..`DEF-017`) — All `VERIFIED`:**
+  - `DEF-013`: Decontaminated burgundy edge bleed from `assets/dz-seal.webp` and `assets/dz-seal-coin.webp` via `qa/clean_seal_assets.py`.
+  - `DEF-014`: Replaced abrupt `8.00–8.05s` `holdRim` fadeout with `1 - push` blend across `pushIn`, added foreground plant bokeh (`blur(2.5*s.push px)`), and preserved `Ref 08` anchor registration at `t=10.80s`.
+  - `DEF-015`: Replaced piecewise stop-start `cardOffset` at `t=6.38s` with a `C¹` cubic Hermite spline (`hermite(...)`) and ramped `holdRim` smoothly over `6.40–7.14s`.
+  - `DEF-016`: Preserved `flapOutline` rounded shoulder fillet (`rf=100`) when `push > 0` in `_drawFlap`.
+  - `DEF-017`: Gentle `smoothStep5` `pushIn` onset from `7.55–10.80s` (`t=7.15`/`7.20` remain exact `Ref 07`).
+- **Evidence & Report:** `docs/OWNER_VISUAL_CORRECTION_REPORT.md`, `qa/evidence/owner-visual-correction/review.html`, `playback_after_30fps.mp4`, `contact_sheet_after.png`, `cmp_def013_seal.png`, `cmp_def014_zoom.png`, `cmp_def015_shading_diff.png`, `cmp_def016_corner.png`.
+- **QA Results:** `qa/m4_interaction_checks.py` **10/10 PASS**; B1 retargeted suite **84 PASS / 5 expected non-PASS** (only `OD-1` + the 4 gates directly tied to the intentional `DEF-013`..`017` fixes); `qa/mobile_performance_audit.py` run on `fix/owner-visual-acceptance`.
+- **Next:** Owner visual sign-off on `qa/evidence/owner-visual-correction/review.html` and physical Android check (`docs/ANDROID_DEVICE_TEST_CHECKLIST.md`) before merge/integration.
+
+---
+
 ## Handover — Finalization Release Candidate (M0–M8), 2026-12-14
 - **Repository:** `kannaryukkei/amplop-undangan-dina-yovi`
 - **Active Working Branch:** `finalization/release-candidate` (branched from `experiment/mobile-staged-loading-cache` `a2c621da54c66d6177592c182bad79fa96324dac`). `main`, `b1/scene-static-reconstruction`, `b2/cp2-rounded-apex`, and `kannaryukkei/undangan-dina-yovi` remain untouched.
