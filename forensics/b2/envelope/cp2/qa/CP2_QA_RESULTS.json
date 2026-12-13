@@ -13,7 +13,31 @@
   "open_owner_decisions": [
    "c7-owner-silhouette-t2.40"
   ],
-  "note": "PASS is never claimed for skipped/inconclusive checks; OD-1 is reported separately and is not counted as PASS."
+  "note": "PASS is never claimed for skipped/inconclusive checks; OD-1 is reported separately and is not counted as PASS. Owner-approved resampling allowance is bounded as recorded in owner_approvals; t=0.78 remains exactly identical.",
+  "owner_approvals": [
+   {
+    "id": "b2-cp2-taller-card-resampling-noise",
+    "status": "APPROVED",
+    "approved_on": "2026-12-13",
+    "decision": "Allow up to 100 changed pixels and a maximum 6/255 channel difference for the bounded resampling-noise checks.",
+    "scope": {
+     "b1_retarget_identity_residual_frame": 6.38,
+     "cp2_confinement_frames": [
+      0.78,
+      2.4,
+      6.38,
+      7.14,
+      7.15,
+      7.2,
+      8.5
+     ],
+     "outside_tip_box_max_changed_pixels": 100,
+     "max_channel_difference": 6,
+     "exact_identity_frame": 0.78
+    },
+    "evidence": "The t=6.38 noise-origin control reproduces the same 56 changed pixels with a maximum 5/255 channel difference using the old pixels padded to 612 rows."
+   }
+  ]
  },
  "phases": {
   "b1-baseline": {
