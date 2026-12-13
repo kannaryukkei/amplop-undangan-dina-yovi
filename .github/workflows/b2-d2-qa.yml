@@ -9,7 +9,9 @@ on:
       - .github/workflows/b2-d2-qa.yml
       - qa/build_d2_rectangular_card.py
       - qa/b2_d2_checks.py
+      - qa/build_d3_hold_rim.py
       - qa/b2_cp2_checks.py
+      - b1_geometry.py
       - qa/b1_checks.py
       - qa/b1_c3.py
       - qa/_browser.py
@@ -56,17 +58,19 @@ jobs:
           python -m pip install -r requirements-b1.txt
           python -m playwright install --with-deps chromium
 
-      - name: Build D2 rectangular card asset only
+      - name: Build D2 card and D3 hold-rim runtime assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$D2_OUT"
           python qa/build_d2_rectangular_card.py
+          python qa/build_d3_hold_rim.py
           git status --short --untracked-files=all -- assets > "$D2_OUT-assets-diff.txt"
           cat "$D2_OUT-assets-diff.txt"
-          test "$(wc -l < "$D2_OUT-assets-diff.txt")" -eq 2
+          test "$(wc -l < "$D2_OUT-assets-diff.txt")" -eq 3
           grep -q "assets/invitation-card-rect.webp" "$D2_OUT-assets-diff.txt"
           grep -q "assets/invitation-card-shadow.webp" "$D2_OUT-assets-diff.txt"
+          grep -q "assets/hold-rim-ref07.webp" "$D2_OUT-assets-diff.txt"
 
       - name: Run D2 occlusion and regression QA
         shell: bash
