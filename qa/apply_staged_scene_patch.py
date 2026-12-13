@@ -16,11 +16,11 @@ replacements = [
     ),
     (
         "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));",
-        "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));\n  const sceneUpgradePromise=staged?loadImage(map.sceneFull||this.options.assetBase+'scene-static.webp','low').then(scene=>{\n   this.assets.scene=scene;\n   this._buildSettleComposite();\n   if(this._lateCacheHandle!=null&&typeof window.cancelIdleCallback==='function'){window.cancelIdleCallback(this._lateCacheHandle);this._lateCacheHandle=null;}\n   if(this._lateCacheTimer!=null){window.clearTimeout(this._lateCacheTimer);this._lateCacheTimer=null;}\n   this._ref08BlurredScene=null;this._ref08FlapBlend=null;this._lateCachesReady=false;this._lateCachePromise=null;\n   this._scheduleLateCaches();\n   if(this.state!=='playing')this.render(this.time);\n   return {loaded:true,at:performance.now()};\n  },error=>({error})):Promise.resolve({loaded:true,at:performance.now()});",
+        "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));\n  const sceneUpgradePromise=staged?loadImage(map.sceneFull||this.options.assetBase+'scene-static.webp','low').then(scene=>({scene}),error=>({error})):Promise.resolve({loaded:true,at:performance.now()});",
     ),
     (
         "  this.state='ready';this._emitState();\n  this._scheduleLateCaches();",
-        "  this.state='ready';this._emitState();\n  this.sceneUpgradePromise=sceneUpgradePromise;\n  this._scheduleLateCaches();",
+        "  this.state='ready';this._emitState();\n  this.sceneUpgradePromise=sceneUpgradePromise.then(result=>{\n   if(result.error)return {error:result.error};\n   if(result.scene){\n    this.assets.scene=result.scene;\n    this._buildSettleComposite();\n    if(this._lateCacheHandle!=null&&typeof window.cancelIdleCallback==='function'){window.cancelIdleCallback(this._lateCacheHandle);this._lateCacheHandle=null;}\n    if(this._lateCacheTimer!=null){window.clearTimeout(this._lateCacheTimer);this._lateCacheTimer=null;}\n    this._ref08BlurredScene=null;this._ref08FlapBlend=null;this._lateCachesReady=false;this._lateCachePromise=null;\n    this._scheduleLateCaches();\n    if(this.state!=='playing')this.render(this.time);\n   }\n   return {loaded:true,at:performance.now()};\n  });\n  this._scheduleLateCaches();",
     ),
     (
         " this._ensureLateCaches().then(()=>{",
