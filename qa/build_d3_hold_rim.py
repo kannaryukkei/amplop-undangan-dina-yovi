@@ -130,7 +130,7 @@ def main() -> None:
         "horizontal_edge_alpha_samples": {
             str(x): round(float(horizontal_weights.get(x, 0.0)), 6)
             for x in (X_RANGE[0], X_RANGE[0] + 12, X_RANGE[0] + 24, X_CORE[0],
-                      X_CORE[1] - 1, X_CORE[1], X_CORE[1] + 24, X_RANGE[1] - 1)
+                      X_CORE[1] - 1, X_CORE[1], X_CORE[1] + 23, X_RANGE[1] - 1)
         },
         "paper_edge_detection": {
             "method": "largest 3x3-closed component using the approved Ref07 cream-paper threshold",
