@@ -111,3 +111,15 @@ These adjustments are prototype-only and must pass the strict 17-frame pixel-ide
 - QA verifies the shadow mask is byte/pixel identical to the D1 source, pins the visual baseline to the approved D1 checkpoint, compares all 17 timestamps with zero tolerance, and checks the no-pocket positive control.
 
 This is prototype-only. The D2 card and shadow-mask assets are generated in CI and included in its artifact; neither is committed to the D1 branch or production.
+
+
+## 10. Runtime safety-mask and B1 diagnostic alignment (2026-12-13)
+
+The candidate after run #22 keeps the *physical source asset* rectangular while the normal renderer applies the exact D1 silhouette as a registered-card safety mask. The D1 mask is also the shadow source. This is an explicit occlusion layer, not a change to the physical asset: the D2 no-pocket positive control bypasses it and removes the pocket, exposing the full rectangular backing.
+
+The B1 scratch retarget now reflects the two distinct roles:
+- The Ref06 artwork alpha-preservation diagnostic compares the registered artwork alpha with `cardShadow` (the exact D1 mask) and expects the 684×612 D2 sprite dimensions.
+- The Ref08 physical-boundary diagnostic explicitly enables `_d2BypassCardMask` for its isolated alpha measurement, so the full rectangle is measured rather than the safety silhouette.
+- No B1 source file is modified; these two changes are made only in the D2 scratch copy by exact-once replacements.
+
+Strict full-composite equality to D1 remains the acceptance gate at all 17 timestamps. If the safety-mask design does not pass that gate, D2 remains unaccepted. The latest run after this diagnostic alignment is required before any acceptance claim.
