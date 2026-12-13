@@ -18,7 +18,7 @@ D2 therefore implements a **full rectangular physical card**. It does not change
 - Preserve D1 rounded-apex engine geometry, D1 acceptance window, card placement, pivot, scale, registration, timing, and all envelope/pocket geometry.
 - Preserve the current card sprite dimensions: **684 × 612**. Do not change `BOX.card`, `CARD_PIVOT_X/Y`, offsets, or the card's top/side registration.
 - Change only the card asset's lower alpha geometry and the RGB hidden beneath the existing pocket occlusion.
-- The physical card alpha becomes a complete rectangle over the 684 × 612 sprite. The previously clipped lower V region becomes real card backing.
+- Preserve the complete existing D1 alpha silhouette at the top and sides, including its antialiased pixels. Extend only below the old V-shaped lower edge until local row 611 is opaque across all 684 columns. This creates a straight physical bottom edge without turning the sprite's cropped top/side padding opaque.
 - For newly backed pixels, keep the visible Ref07 paper untouched. Extend RGB from the last valid paper pixel in each column; these pixels are required to remain occluded by the foreground pocket.
 - The existing `_drawPocket` path remains the sole source of the visible inverted-V contour. No geometry retarget or tolerance change is permitted in D2.
 - Work only on this branch. Do not modify `main`, B1 branches, `b2/card-envelope-geometry`, production, or the D1 checkpoint branch.
@@ -36,8 +36,8 @@ D2 therefore implements a **full rectangular physical card**. It does not change
 
 ### Asset invariants
 - Exact dimensions 684 × 612.
-- Alpha is 255 for every pixel in the physical sheet rectangle.
-- The existing visible paper area retains the D1 RGB and D1 rounded-apex pixels exactly.
+- Every pixel in bottom row 611 is alpha 255 across all 684 columns; newly backed lower-corner pixels are opaque.
+- Every D1 pixel that was previously nontransparent retains its exact RGB and alpha bytes, including antialiasing at top, sides, and rounded apex.
 - Newly backed RGB comes from the last valid paper pixel in the same column; no black fill or pocket-colour contamination.
 - Generator output is deterministic.
 
@@ -69,3 +69,15 @@ The D2 candidate remains isolated on this branch until visual review. No merge, 
 
 - OD-1 `c7-owner-silhouette-t2.40` remains open at approximately 30 px against 26 px. D2 does not waive or retarget it.
 - D3 (hold-time baked pocket rim / dark crescent) remains untouched and requires its own diagnosis and owner acceptance.
+
+
+## 7. CI findings and refinement (2026-12-13)
+
+- D2 CI run `49046598449` failed before tests because the initial workflow expression was escaped literally; workflow interpolation was corrected.
+- Run `49046630832` built the first candidate but found RGB changes inside the old D1 visible region. The builder was corrected to start its RGB extension after the last old visible pixel.
+- Run `49046633938` confirmed that builder revision succeeded, but the candidate failed the strict composite identity test at 15 of 17 sampled timestamps. It also exposed a bug in the no-pocket positive-control helper (engine not initialized before use).
+- Visual/diff diagnosis: setting alpha=255 over the entire 684×612 sprite flattened the D1 antialiased outer silhouette and activated cropped pixels outside the physical sheet. This was not an acceptable representation of D2.
+- Refined D2 rule: keep every original D1 nontransparent RGB/alpha pixel byte-identical; only add backing below each column's existing V-shaped lower contour to local row 611. The entire new bottom edge must be opaque across all columns. Preserve top/side/rounded-apex antialiasing.
+- Builder commit: `0cf39ba5a87c0b18ef6dda17cbce110c65a281d8`.
+- QA runner commits: `cbee0203c099729272c818275817ff2eea0a4d9e` (initialize the no-pocket positive-control engine) and `c44a3de28b741e802c3fb11db518a950d072c2f2` (compare exact D1 alpha/RGB preservation and validate straight bottom edge).
+- These are prototype refinements only. No D1, B1, or production files were changed. The D2 candidate has not been accepted; exact composite identity remains a hard gate.
