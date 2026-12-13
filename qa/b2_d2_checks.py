@@ -309,6 +309,9 @@ def main() -> int:
            path="assets/hold-rim-ref07.webp")
     if hold_rim_path.is_file():
         shutil.copy2(hold_rim_path, d2_root / "assets" / "hold-rim-ref07.webp")
+        hold_rim_alpha = np.asarray(Image.open(hold_rim_path).convert("RGBA"))[..., 3] > 0
+    else:
+        hold_rim_alpha = np.zeros((H, W), dtype=bool)
 
     baseline_frames = cp2.render(baseline_root, TIMES, errors)
     candidate_frames = cp2.render(d2_root, TIMES, errors)
@@ -325,9 +328,18 @@ def main() -> int:
                     int(coords[:, 1].max()) + 1, int(coords[:, 0].max()) + 1]
             amplified = np.clip(diff.max(axis=2) * 8, 0, 255).astype(np.uint8)
             Image.fromarray(np.repeat(amplified[..., None], 3, axis=2)).save(out / f"d2_vs_d1_diff_t{t:.3f}.png")
-        item = {"time": t, "changed_px": count, "max_channel_delta": int(diff.max()), "bbox_xyxy": bbox}
+        active_d3_window = 7.10 < t < 8.05
+        item = {"time": t, "changed_px": count, "max_channel_delta": int(diff.max()),
+                "bbox_xyxy": bbox, "d3_hold_window": active_d3_window}
         frame_results.append(item)
-        record(results, f"composite-identical-to-d1-t{t:.3f}", count == 0, **item)
+        if active_d3_window:
+            changed_outside_overlay = int(np.count_nonzero(mask & ~hold_rim_alpha))
+            record(results, f"d3-hold-change-confined-to-overlay-t{t:.3f}",
+                   changed_outside_overlay == 0, **item,
+                   changed_outside_overlay_px=changed_outside_overlay,
+                   overlay_nonzero_px=int(hold_rim_alpha.sum()))
+        else:
+            record(results, f"composite-identical-to-d1-t{t:.3f}", count == 0, **item)
 
     # Positive control: with the foreground pocket removed, the newly filled lower backing
     # must reveal pixels that D1's V-shaped lower alpha did not contain. The pre-existing D1
@@ -353,6 +365,8 @@ def main() -> int:
     scratch = Path(tempfile.mkdtemp(prefix="b2d2-b1-"))
     cp2.copy_worktree(scratch)
     shutil.copy2(shadow_path, scratch / "assets" / "invitation-card-shadow.webp")
+    if hold_rim_path.is_file():
+        shutil.copy2(hold_rim_path, scratch / "assets" / "hold-rim-ref07.webp")
     applied = patch_d1_b1_suite(scratch)
     b1_log = out / "b1_d2_retargeted.log"
     rc = subprocess.run([sys.executable, "-u", "qa/b1_checks.py", str(out / "b1_out")],
@@ -405,7 +419,7 @@ def main() -> int:
         "frame_comparisons": frame_results,
         "b1_counts": b1_counts,
         "open_owner_decisions": [t["name"] for t in b1_open],
-        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1; the source asset is rectangular, while the D1 silhouette is used as the runtime occlusion safety mask and bypassed in the no-pocket positive control."
+        "note": "OD-1 remains separate and is not counted as PASS. D2 composites must remain pixel-identical to D1 outside the approved D3 hold window; within that window, all changed pixels must remain inside the Ref07 overlay alpha mask. The physical card asset is rectangular while the D1 silhouette remains the runtime occlusion safety mask."
     }
     (out / "D2_QA_RESULTS.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
