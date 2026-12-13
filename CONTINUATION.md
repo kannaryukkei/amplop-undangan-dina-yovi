@@ -75,3 +75,11 @@ Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
   - `5841b9a` implementation specification
 - Pending: validate script compilation and GitHub Actions run; inspect the uploaded full-frame and enlarged crop artifact manually. Do not call D3 visually accepted until the hold looks natural and no rim pop/texture seam is visible.
 - No D1, B1, D2 source assets, D2 branch, `main`, or production repo were modified. No merge/release authorized.
+
+
+### D3 side-boundary refinement — latest
+- First verified candidate run: `49051482478`, SHA `01a1cb72cadc166b00c9c743af6b2e2f4ea9fdf6`, 45 PASS / 0 FAIL. Main hold rim moved to Ref07; exact D2 outside-window identity and the 7.10–8.05 timing gates passed.
+- Manual D2-vs-D3 visual review found a visible vertical seam at the initial overlay's hard x=300/642 cutoffs. Do not accept that version.
+- Builder now extends the patch to scene x=252..689, keeps the full-strength central core at x=300..641, and adds 48 px smoothstep horizontal feathering at left/right edges.
+- QA adds edge-alpha smoothness assertions plus enlarged left/right boundary crops. Runner update: `3d476651b1566361fb57a112e87aaee97d7a47e1`; builder update: `1b6f4820a66226b43888d2821f1d938f697938af`.
+- Next: run fresh CI; visually inspect the separate boundary crops and confirm the seam is gone before D3 is considered review-ready.
