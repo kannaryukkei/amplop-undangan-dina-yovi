@@ -472,7 +472,7 @@ def phase_aggregate(out, baseline_ref):
     summary = dict(overall=overall, counts=dict(c), head=git('rev-parse', 'HEAD'), branch=git('rev-parse', '--abbrev-ref', 'HEAD'), baseline_ref=baseline_ref,
                    generated_at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), open_owner_decisions=[OD1_NAME],
                    note='PASS is never claimed for skipped/inconclusive checks; OD-1 is reported separately and is not counted as PASS.')
-    (out / 'CP2_QA_RESULTS.json').write_text(json.dumps(dict(summary=summary, phases={k: (v and v.get('summary')) for k, v in parts.items()}, results=allres), indent=1, default=str))
+    (out / 'CP2_QA_RESULTS.json').write_text(json.dumps(dict(summary=summary, phases={k: (v and (v.get('summary') or dict(Counter(r['result'] for r in v['results'])))) for k, v in parts.items()}, results=allres), indent=1, default=str))
     print(json.dumps(summary, indent=1))
     return summary
 

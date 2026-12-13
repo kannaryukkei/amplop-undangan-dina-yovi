@@ -9,7 +9,7 @@
   "head": "0c3fd6442c5f8ca132c03b0b649c7027e7585c7d",
   "branch": "b2/cp2-rounded-apex",
   "baseline_ref": "186c347dc0482b33dfd1d1e75eb46bd9d9bfcb1b",
-  "generated_at": "2026-12-12T23:52:23Z",
+  "generated_at": "2026-12-13T00:08:42Z",
   "open_owner_decisions": [
    "c7-owner-silhouette-t2.40"
   ],
@@ -26,7 +26,10 @@
    "passed": 88,
    "retargets": 9
   },
-  "cp2": null
+  "cp2": {
+   "PASS": 38,
+   "INFO": 3
+  }
  },
  "results": [
   {

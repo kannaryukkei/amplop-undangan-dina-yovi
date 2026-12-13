@@ -66,3 +66,19 @@ Deviation from the patch: `D1_GATE_X1` 507 -> 505 so the generator's +-2 px guar
 **Known/unchanged:** the dark crescent and baked rim under the tip remain (D3, not touched). OD-1 `c7-owner-silhouette-t2.40` unresolved (~30 px vs 26 px tolerance; tolerance and annotation untouched). D2/D3 not started.
 
 **Next action:** push (see above), then run the parked workflow or CI on the pushed commit; owner to decide OD-1 and the t6.38 residual.
+
+## CP2 reporting correction (2026-12-13; LOCAL, NOT pushed, NO CI run)
+
+**Recovery.** The session-of-record commits `0c3fd64` and `c552bf8` were recovered from `cp2-full.bundle` (sha256 `48cf214a...`). The remote `b2/cp2-rounded-apex` HEAD was checked through the GitHub connector and equals the bundle prerequisite `186c347`. No Git clone was possible (sandbox network disabled).
+
+**Fix.** `CP2_QA_RESULTS.json` had `phases.cp2 = null` because `phase_cp2.json` carries no `summary` key. `phase_aggregate` in `qa/b2_cp2_checks.py` now falls back to counting that phase's results.
+
+**Regeneration.** Only the aggregate function was run, on the existing phase files. No rendering, asset generation or test phase was repeated. `results` is unchanged; `summary.head` still names the tested commit `0c3fd64`; only `phases.cp2` and `summary.generated_at` differ.
+
+**Aggregate.** `PASS_WITH_OPEN_OWNER_DECISION`: 127 PASS, 3 INFO, 1 OPEN_OWNER_DECISION, 0 FAIL, 0 INCONCLUSIVE. Per phase: b1-baseline 89/89 (counted as one aggregate entry); b1 retargeted 88 PASS + 1 open; cp2 38 PASS + 3 INFO.
+
+**Owner decisions (both unresolved).**
+- t=6.38 resampling residual: **PENDING owner approval, not approved.** Proposed limits: t=6.38 only, at most 100 changed pixels, at most 6/255 channel difference, no global tolerance change. The QA runner already applies this proposed residual, so the PASS counts above depend on it.
+- OD-1 `c7-owner-silhouette-t2.40`: **OPEN.** The 26 px tolerance and the owner annotation are unchanged.
+
+**Next action:** owner publishes the bundle (fast-forward only), decides OD-1 and the t6.38 residual, then CI runs on the pushed commit.
