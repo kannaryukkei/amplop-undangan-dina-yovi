@@ -322,19 +322,21 @@ def main() -> int:
     current_engine = (ROOT / "src" / "engine.js").read_text(encoding="utf-8")
     d3_hold_asset_ok = current_engine.count("holdRim:'hold-rim-ref07.webp'") == 1
     d3_draw_call_ok = current_engine.count("this._drawPocket(ctx,t);this._drawHoldRim(ctx,t);") == 1
-    d3_method = (
-        "_holdRimWeight(t){\\n"
-        " const fadeIn=easeInOut(segment(t,7.10,7.14));\\n"
-        " const fadeOut=1-easeInOut(segment(t,8.00,8.05));\\n"
-        " return clamp(fadeIn*fadeOut,0,1);\\n"
-        "}\\n"
-        "_drawHoldRim(ctx,t){\\n"
-        " const weight=this._holdRimWeight(t);\\n"
-        " if(weight<=0||!this.assets.holdRim)return;\\n"
-        " ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();\\n"
-        "}\\n"
-    )
-    d3_method_ok = current_engine.count(d3_method) == 1
+    expected_d3_methods = """_holdRimWeight(t){
+ const fadeIn=easeInOut(segment(t,7.10,7.14));
+ const fadeOut=1-easeInOut(segment(t,8.00,8.05));
+ return clamp(fadeIn*fadeOut,0,1);
+}
+_drawHoldRim(ctx,t){
+ const weight=this._holdRimWeight(t);
+ if(weight<=0||!this.assets.holdRim)return;
+ ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();
+}
+"""
+    method_start = current_engine.find("_holdRimWeight(t){")
+    method_end = current_engine.find("\\n\\n_drawEnvelopeLayers", method_start)
+    actual_d3_methods = current_engine[method_start:method_end + 1] if method_start >= 0 and method_end >= 0 else ""
+    d3_method_ok = actual_d3_methods == expected_d3_methods
     d3_engine_patch_ok = d3_hold_asset_ok and d3_draw_call_ok and d3_method_ok
     record(results, "d3-overlay-engine-additions-are-exact",
            d3_engine_patch_ok, hold_asset=d3_hold_asset_ok,
