@@ -104,14 +104,16 @@ async preload(){
  const loadGroup=async(files,priority)=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file,priority)])));
  try{
   Object.assign(this.assets,await loadGroup(criticalCore,'high'));
-  const deferredPromise=loadGroup(deferred,'low');
+  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));
   Object.assign(this.assets,await loadGroup(criticalRest,'high'));
   this._buildSettleComposite();
   this.render(0);
   this.state='preview';this._emitState();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   this.state='loading-secondary';this._emitState();
-  Object.assign(this.assets,await deferredPromise);
+  const deferredResult=await deferredPromise;
+  if(deferredResult.error)throw deferredResult.error;
+  Object.assign(this.assets,deferredResult.value);
   this._buildCardArtworkCache();
   this.render(0);
   this.state='ready';this._emitState();
@@ -141,11 +143,13 @@ _ensureLateCachesSync(){
  this._lateCachesReady=true;
 }
 async _ensureLateCaches(){
- if(this._lateCachePromise){
-  const ready=await this._lateCachePromise;
-  if(!ready&&this._lateCacheError)throw this._lateCacheError;
+ if(this._lateCachesReady&&this._ref08BlurredScene&&this._ref08FlapBlend)return;
+ if(this._lateCacheHandle!=null&&typeof window.cancelIdleCallback==='function'){
+  window.cancelIdleCallback(this._lateCacheHandle);this._lateCacheHandle=null;
  }
- if(!this._ref08BlurredScene||!this._ref08FlapBlend)this._ensureLateCachesSync();
+ if(this._lateCacheTimer!=null){window.clearTimeout(this._lateCacheTimer);this._lateCacheTimer=null;}
+ this._lateCachePromise=null;
+ this._ensureLateCachesSync();
 }
 _releaseCanvasSurface(surface){
  if(surface){surface.width=0;surface.height=0;}
