@@ -98,23 +98,23 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
     )
     new = (
         "alpha_match = (card_asset.shape[:2] == (612, 684) and "
-        "bool(np.all(card_asset[..., 3] == 255)))"
+        "bool(np.all(card_asset[-1, :, 3] == 255)))"
     )
     if text.count(old) != 1:
         raise RuntimeError("D2 alpha-contract retarget did not match exactly once")
     text = text.replace(old, new)
     old = "rec('card-alpha-matches-ref07-silhouette', alpha_match,"
-    new = "rec('card-asset-is-full-rectangle', alpha_match,"
+    new = "rec('card-asset-has-straight-backed-bottom', alpha_match,"
     if text.count(old) != 1:
         raise RuntimeError("D2 full-rectangle test label did not match exactly once")
     text = text.replace(old, new)
     old = "lower_corners_clear = (int(card_asset[-8:, :24, 3].max()) == 0 and int(card_asset[-8:, -24:, 3].max()) == 0)"
-    new = "lower_corners_clear = bool(np.all(card_asset[..., 3] == 255))"
+    new = "lower_corners_clear = bool(np.all(card_asset[-1, :24, 3] == 255) and np.all(card_asset[-1, -24:, 3] == 255))"
     if text.count(old) != 1:
         raise RuntimeError("D2 lower-corner retarget did not match exactly once")
     text = text.replace(old, new)
     old = "rec('card-lower-corners-transparent', lower_corners_clear,"
-    new = "rec('card-full-rectangle-alpha-opaque', lower_corners_clear,"
+    new = "rec('card-lower-rectangle-corners-backed', lower_corners_clear,"
     if text.count(old) != 1:
         raise RuntimeError("D2 opaque-rectangle test label did not match exactly once")
     text = text.replace(old, new)
@@ -135,12 +135,27 @@ def main() -> int:
 
     asset_path = ROOT / "assets" / "invitation-card-rect.webp"
     asset = np.asarray(Image.open(asset_path).convert("RGBA"))
+    d1_asset_bytes = subprocess.check_output(
+        ["git", "show", f"{args.baseline_ref}:assets/invitation-card-rect.webp"], cwd=ROOT
+    )
+    d1_asset = np.asarray(Image.open(io.BytesIO(d1_asset_bytes)).convert("RGBA"))
     record(results, "asset-size-684x612", asset.shape == (612, 684, 4), size_wh=[asset.shape[1], asset.shape[0]])
-    record(results, "asset-straight-bottom-edge-backed", asset.shape == (612, 684, 4) and bool(np.all(asset[-1, :, 3] == 255)),
+    record(results, "asset-straight-bottom-edge-backed",
+           asset.shape == (612, 684, 4) and bool(np.all(asset[-1, :, 3] == 255)),
            bottom_opaque_columns=int(np.count_nonzero(asset[-1, :, 3] == 255)))
-    record(results, "asset-original-d1-alpha-silhouette-preserved",
-           asset.shape == (612, 684, 4) and bool(np.all(asset[..., 3][asset[..., 3] > 0] > 0)),
-           nontransparent_px=int(np.count_nonzero(asset[..., 3] > 0)))
+    original_mask = d1_asset[..., 3] > 0
+    alpha_preserved = (asset.shape == d1_asset.shape
+                       and np.array_equal(asset[..., 3][original_mask], d1_asset[..., 3][original_mask]))
+    rgb_preserved = (asset.shape == d1_asset.shape
+                     and np.array_equal(asset[..., :3][original_mask], d1_asset[..., :3][original_mask]))
+    record(results, "asset-original-d1-visible-alpha-preserved", bool(alpha_preserved),
+           original_visible_px=int(original_mask.sum()))
+    record(results, "asset-original-d1-visible-rgb-preserved", bool(rgb_preserved),
+           original_visible_px=int(original_mask.sum()))
+    new_backing_mask = (~original_mask) & (asset[..., 3] > 0)
+    record(results, "asset-new-backing-has-no-black-pixels",
+           bool(np.all(asset[..., :3][new_backing_mask].max(axis=1) > 10)),
+           newly_backed_px=int(new_backing_mask.sum()))
     if asset.shape != (612, 684, 4):
         raise RuntimeError("Unexpected D2 asset dimensions")
 
