@@ -86,7 +86,7 @@ function drawMeshTriangle(ctx,img,src,dst){
  ctx.transform(m.a,m.b,m.c,m.d,m.e,m.f);ctx.drawImage(img,0,0);ctx.restore();
 }
 function drawPerspectiveMesh(ctx,img,m){
- const x0=32,y0=770,x1=910,y1=1518,cols=12,rows=12,src=[],dst=[];
+ const x0=32,y0=770,x1=910,y1=1518,cols=8,rows=8,src=[],dst=[];
  for(let j=0;j<=rows;j++){
   src[j]=[];dst[j]=[];const y=y0+(y1-y0)*j/rows;
   for(let i=0;i<=cols;i++){const x=x0+(x1-x0)*i/cols;src[j][i]={x,y};dst[j][i]=projectHomography(m,x,y);}
@@ -169,6 +169,7 @@ _scheduleLateCaches(){
 _ensureLateCachesSync(){
  if(!this._ref08BlurredScene)this._buildRef08SceneBlurCache();
  if(!this._ref08FlapBlend)this._buildRef08FlapCache();
+ if(!this._plantsBlurredCache&&this.assets.plants)this._buildPlantsBlurCache();
  this._lateCachesReady=true;
 }
 async _ensureLateCaches(){
@@ -191,7 +192,8 @@ _releaseSettleComposite(){
 _releaseCardArtworkCache(){
  this._releaseCanvasSurface(this._cardArtworkRgb);
  this._releaseCanvasSurface(this._cardArtworkCanvas);
- this._cardArtworkRgb=null;this._cardArtworkCanvas=null;this._cardArtworkContext=null;
+ this._releaseCanvasSurface(this._cardBlurredShadow);
+ this._cardArtworkRgb=null;this._cardArtworkCanvas=null;this._cardArtworkContext=null;this._cardBlurredShadow=null;
 }
 _releaseBgCache(){
  this._releaseCanvasSurface(this._bgCache);
@@ -204,10 +206,13 @@ _releaseLateCaches(){
  this._releaseCanvasSurface(this._ref08FlapBase);
  this._releaseCanvasSurface(this._ref08FlapTarget);
  this._releaseCanvasSurface(this._ref08FlapBlend);
+ this._releaseCanvasSurface(this._plantsBlurredCache);
  this._ref08BlurredScene=null;this._ref08FlapBase=null;this._ref08FlapTarget=null;
- this._ref08FlapBlend=null;this._ref08FlapBlendContext=null;
+ this._ref08FlapBlend=null;this._ref08FlapBlendContext=null;this._plantsBlurredCache=null;
  this._lateCachesReady=false;this._lateCachePromise=null;this._lateCacheError=null;
 }
+_buildPlantsBlurCache(){const x=0,y=1068,w=412,h=454,pad=16,c=document.createElement('canvas');c.width=w+pad*2;c.height=h+pad*2;const g=c.getContext('2d');g.filter='blur(2.5px)';g.drawImage(this.assets.plants,x,y,w,h,pad,pad,w,h);g.filter='none';this._plantsBlurredCache=c;this._plantsBlurredRect={x:x-pad,y:y-pad,w:w+pad*2,h:h+pad*2};}
+_ensureSealShadowCache(){if(this._sealShadowCache)return this._sealShadowCache;const c=document.createElement('canvas');c.width=160;c.height=90;const g=c.getContext('2d');g.filter='blur(8px)';g.fillStyle='rgba(17,7,5,.7)';g.beginPath();g.ellipse(80,45,52,16,0,0,Math.PI*2);g.fill();g.filter='none';this._sealShadowCache=c;return c;}
 _buildRef08SceneBlurCache(){const pad=18,c=document.createElement('canvas');c.width=W+pad*2;c.height=H+pad*2;const g=c.getContext('2d');g.filter='blur(5px)';g.drawImage(this.assets.scene,pad,pad,W,H);g.filter='none';const crop=document.createElement('canvas');crop.width=W;crop.height=H;crop.getContext('2d').drawImage(c,pad,pad,W,H,0,0,W,H);this._ref08BlurredScene=crop;}
 _buildRef08FlapCache(){const width=772,theta=Math.PI*.995,tip=this._flapPoint(CX,theta),height=Math.ceil(HINGE_Y-tip.y),source=document.createElement('canvas');source.width=width;source.height=370;const sg=source.getContext('2d',{willReadFrequently:true});sg.drawImage(this.assets.flapBack,0,0,width,370);const src=sg.getImageData(0,0,width,370).data,base=document.createElement('canvas');base.width=width;base.height=height;const bg=base.getContext('2d');drawTriangle(bg,this.assets.flapBack,[{x:0,y:370},{x:772,y:370},{x:386,y:0}],[{x:0,y:height},{x:width,y:height},{x:width/2,y:0}]);const target=document.createElement('canvas');target.width=width;target.height=height;const tg=target.getContext('2d'),out=tg.createImageData(width,height);for(let y=0;y<height;y++){const wanted=y+.5;let lo=0,hi=1;for(let k=0;k<24;k++){const mid=(lo+hi)/2;if(mid*height+this._ref08FlapBend(mid)<wanted)lo=mid;else hi=mid;}const v=(lo+hi)/2,left=width/2-width/2*v,right=width/2+width/2*v,sy=370*v,y0=Math.min(369,Math.floor(sy)),y1=Math.min(369,y0+1),fy=sy-y0;for(let x=Math.max(0,Math.ceil(left-.5));x<Math.min(width,Math.ceil(right-.5));x++){const u=clamp((x+.5-left)/(right-left),0,1),sx=width/2-width/2*v+width*v*u,x0=Math.min(width-1,Math.floor(sx)),x1=Math.min(width-1,x0+1),fx=sx-x0,di=(y*width+x)*4,i00=(y0*width+x0)*4,i10=(y0*width+x1)*4,i01=(y1*width+x0)*4,i11=(y1*width+x1)*4;for(let c=0;c<4;c++){const a=src[i00+c]*(1-fx)+src[i10+c]*fx,b=src[i01+c]*(1-fx)+src[i11+c]*fx;out.data[di+c]=Math.round(a*(1-fy)+b*fy);}}}tg.putImageData(out,0,0);const blend=document.createElement('canvas');blend.width=width;blend.height=height;this._ref08FlapBase=base;this._ref08FlapTarget=target;this._ref08FlapBlend=blend;this._ref08FlapBlendContext=blend.getContext('2d');this._ref08FlapTop=tip.y;}
 resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}this.render(this.time);}
@@ -257,10 +262,10 @@ _sealPose(t){
   attached:false
  };
 }
-_drawSeal(ctx,t){const p=this._sealPose(t),frame=this.sample(t).sealFraming||{scale:1,dx:0,dy:0};ctx.save();ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';ctx.beginPath();ctx.ellipse(p.x+3+frame.dx,p.y+8+frame.dy,52*frame.scale,16*frame.scale,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.translate(p.x+frame.dx,p.y+frame.dy);ctx.rotate(p.rot);ctx.scale(p.sx*frame.scale,p.sy*frame.scale);ctx.drawImage(p.attached?this.assets.seal:this.assets.sealCoin,-73,-73,146,146);ctx.restore();}
-_buildCardArtworkCache(){const card=this.assets.card,w=card.naturalWidth||card.width,h=card.naturalHeight||card.height,rgb=document.createElement('canvas');rgb.width=w;rgb.height=h;const rctx=rgb.getContext('2d',{willReadFrequently:true});rctx.drawImage(card,0,0,w,h);const pixels=rctx.getImageData(0,0,w,h);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=255;rctx.putImageData(pixels,0,0);this._cardArtworkRgb=rgb;this._cardArtworkCanvas=document.createElement('canvas');this._cardArtworkCanvas.width=w;this._cardArtworkCanvas.height=h;this._cardArtworkContext=this._cardArtworkCanvas.getContext('2d');}
+_drawSeal(ctx,t){const p=this._sealPose(t),frame=this.sample(t).sealFraming||{scale:1,dx:0,dy:0},sc=this._ensureSealShadowCache();ctx.save();ctx.globalAlpha=.18+.27*p.shadow;ctx.drawImage(sc,p.x+3+frame.dx-80*frame.scale,p.y+8+frame.dy-45*frame.scale,160*frame.scale,90*frame.scale);ctx.restore();ctx.save();ctx.translate(p.x+frame.dx,p.y+frame.dy);ctx.rotate(p.rot);ctx.scale(p.sx*frame.scale,p.sy*frame.scale);ctx.drawImage(p.attached?this.assets.seal:this.assets.sealCoin,-73,-73,146,146);ctx.restore();}
+_buildCardArtworkCache(){const card=this.assets.card,w=card.naturalWidth||card.width,h=card.naturalHeight||card.height,rgb=document.createElement('canvas');rgb.width=w;rgb.height=h;const rctx=rgb.getContext('2d',{willReadFrequently:true});rctx.drawImage(card,0,0,w,h);const pixels=rctx.getImageData(0,0,w,h);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=255;rctx.putImageData(pixels,0,0);this._cardArtworkRgb=rgb;this._cardArtworkCanvas=document.createElement('canvas');this._cardArtworkCanvas.width=w;this._cardArtworkCanvas.height=h;this._cardArtworkContext=this._cardArtworkCanvas.getContext('2d');if(this.assets.cardShadow){const pad=24,sc=document.createElement('canvas');sc.width=w+pad*2;sc.height=h+pad*2;const sg=sc.getContext('2d');sg.shadowColor='rgba(18,5,7,.82)';sg.shadowBlur=18;sg.shadowOffsetY=12;sg.drawImage(this.assets.cardShadow,pad,pad,w,h);this._cardBlurredShadow=sc;}}
 _registeredCardArtwork(registration,rotation,scaleX,scaleY){if(registration?.weight&&!this._cardArtworkContext)this._buildCardArtworkCache();if(!registration?.weight||!this._cardArtworkContext)return this._d2BypassCardMask?this.assets.card:this.assets.cardShadow;const src=this._cardArtworkRgb,mask=this._d2BypassCardMask?this.assets.card:this.assets.cardShadow,ctx=this._cardArtworkContext,w=src.width,h=src.height,cos=Math.cos(rotation),sin=Math.sin(rotation),dx=(cos*registration.dx+sin*registration.dy)/scaleX,dy=(-sin*registration.dx+cos*registration.dy)/scaleY;ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(src,dx,dy);if(dx>0)ctx.drawImage(src,0,0,1,h,0,dy,dx,h);else if(dx<0)ctx.drawImage(src,w-1,0,1,h,w+dx,dy,-dx,h);if(dy>0)ctx.drawImage(src,0,0,w,1,dx,0,w,dy);else if(dy<0)ctx.drawImage(src,0,h-1,w,1,dx,h+dy,w,-dy);if(dx&&dy){const sx=dx>0?0:w-1,sy=dy>0?0:h-1,tx=dx>0?0:w+dx,ty=dy>0?0:h+dy;ctx.drawImage(src,sx,sy,1,1,tx,ty,Math.abs(dx),Math.abs(dy));}ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);ctx.globalCompositeOperation='source-over';return this._cardArtworkCanvas;}
-_drawCard(ctx,s,t){if(t<C1.start)return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=smoothStep5(segment(t,...TIMELINE.cardExtract)),pose=s.cardPose||{scaleX:1,scaleY:1,rotation:0,dx:0,dy:0},frame=s.cardFraming||{scaleX:1,scaleY:1,dx:0,dy:0},rotation=s.cardTilt+pose.rotation,scaleX=s.cardScale*pose.scaleX*frame.scaleX,scaleY=lerp(.975,1,progress)*pose.scaleY*frame.scaleY,artwork=this._registeredCardArtwork(s.cardArtwork,rotation,scaleX,scaleY);ctx.save();ctx.translate(x+CARD_PIVOT_X+pose.dx+frame.dx,y+CARD_PIVOT_Y+pose.dy+frame.dy);ctx.rotate(rotation);ctx.scale(scaleX,scaleY);ctx.translate(-CARD_PIVOT_X,-CARD_PIVOT_Y);ctx.save();ctx.globalAlpha=s.cardShadow;ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.cardShadow,2,3,b.w,b.h);ctx.restore();ctx.drawImage(artwork,0,0,b.w,b.h);ctx.restore();}
+_drawCard(ctx,s,t){if(t<C1.start)return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=smoothStep5(segment(t,...TIMELINE.cardExtract)),pose=s.cardPose||{scaleX:1,scaleY:1,rotation:0,dx:0,dy:0},frame=s.cardFraming||{scaleX:1,scaleY:1,dx:0,dy:0},rotation=s.cardTilt+pose.rotation,scaleX=s.cardScale*pose.scaleX*frame.scaleX,scaleY=lerp(.975,1,progress)*pose.scaleY*frame.scaleY,artwork=this._registeredCardArtwork(s.cardArtwork,rotation,scaleX,scaleY);ctx.save();ctx.translate(x+CARD_PIVOT_X+pose.dx+frame.dx,y+CARD_PIVOT_Y+pose.dy+frame.dy);ctx.rotate(rotation);ctx.scale(scaleX,scaleY);ctx.translate(-CARD_PIVOT_X,-CARD_PIVOT_Y);ctx.save();ctx.globalAlpha=s.cardShadow;if(this._cardBlurredShadow)ctx.drawImage(this._cardBlurredShadow,-22,-21,b.w+48,b.h+48);else{ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.cardShadow,2,3,b.w,b.h);}ctx.restore();ctx.drawImage(artwork,0,0,b.w,b.h);ctx.restore();}
 _pocketLip(t){
  let left=850,center=1158,right=850;
  if(t<2.4){const u=easeInOut(segment(t,1.92,2.4));left=lerp(850,890,u);center=lerp(1158,890,u);right=lerp(850,890,u);}
@@ -368,8 +373,7 @@ _drawSealOnSettlingPlane(ctx,m,settle){
  const center=projectHomography(m,p.x,p.y),px=projectHomography(m,p.x+1,p.y),py=projectHomography(m,p.x,p.y+1);
  const cx=center.x+lerp(SEAL_SETTLED.dx,SEAL_SETTLE_START.dx,amount),cy=center.y+lerp(SEAL_SETTLED.dy,SEAL_SETTLE_START.dy,amount);
  const plane=(scale)=>{const a=(px.x-center.x)*scale,b=(px.y-center.y)*scale,c=(py.x-center.x)*scale,d=(py.y-center.y)*scale;return[a,b,c,d,cx-a*p.x-c*p.y,cy-b*p.x-d*p.y];};
- ctx.save();ctx.transform(...plane(1+.05*amount));ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';
- ctx.beginPath();ctx.ellipse(p.x+3,p.y+8,52,16,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.transform(...plane(1+.05*amount));ctx.globalAlpha=.18+.27*p.shadow;ctx.drawImage(this._ensureSealShadowCache(),p.x+3-80,p.y+8-45,160,90);ctx.restore();
  ctx.save();ctx.transform(...plane(lerp(SEAL_SETTLED.scale,SEAL_SETTLE_START.scale,amount)));ctx.drawImage(this.assets.seal,p.x-73,p.y-73,146,146);ctx.restore();
 }
 _drawSettlingPose(ctx,settle){
@@ -385,7 +389,7 @@ render(t=this.time){
  const sealPose=this._sealPose(this.time);
  if(s.settle<1-1e-8&&this.settleComposite)this._drawSettlingPose(ctx,s.settle);
  else{ctx.save();this._drawEnvelopeLayers(ctx,s,this.time,true);ctx.restore();}
- if(s.push>0){ctx.save();ctx.filter='blur('+(2.5*s.push).toFixed(2)+'px)';ctx.drawImage(this.assets.plants,0,0,W,H);ctx.restore();}else{ctx.drawImage(this.assets.plants,0,0,W,H);}
+ if(s.push>0&&this._plantsBlurredCache){const r=this._plantsBlurredRect;if(s.push<1){ctx.save();ctx.globalAlpha=1-s.push;ctx.drawImage(this.assets.plants,0,0,W,H);ctx.restore();}ctx.save();ctx.globalAlpha=s.push;ctx.drawImage(this._plantsBlurredCache,r.x,r.y,r.w,r.h);ctx.restore();}else{ctx.drawImage(this.assets.plants,0,0,W,H);}
  if(!sealPose.attached)this._drawSeal(ctx,this.time);
  if(this.time>=TIMELINE.objectSettle[1])this._releaseSettleComposite();
  if(this.time>=TIMELINE.fullReveal[1])this._releaseCardArtworkCache();
@@ -417,7 +421,7 @@ _tick(now){if(this.state!=='playing')return;this.time=Math.min(TIMELINE.duration
 finish(){cancelAnimationFrame(this.raf);this.raf=0;this.time=TIMELINE.duration;this.render(this.time);this.state='complete';this._emitState();if(!this.completeNotified){this.completeNotified=true;this.options.onComplete?.();}this.resolvePlay?.();this.resolvePlay=null;}
 skip(){this.finish();}
 reset(){cancelAnimationFrame(this.raf);this.raf=0;this.time=0;this.state='ready';this.completeNotified=false;if(!this.settleComposite)this._buildSettleComposite();this.render(0);this._emitState();return this;}
-destroy(){cancelAnimationFrame(this.raf);this.raf=0;window.removeEventListener('resize',this._resize);this._releaseSettleComposite();this._releaseCardArtworkCache();this._releaseLateCaches();this._releaseBgCache();this.state='destroyed';this._emitState();}
+destroy(){cancelAnimationFrame(this.raf);this.raf=0;window.removeEventListener('resize',this._resize);this._releaseSettleComposite();this._releaseCardArtworkCache();this._releaseLateCaches();this._releaseBgCache();this._releaseCanvasSurface(this._sealShadowCache);this._sealShadowCache=null;this.state='destroyed';this._emitState();}
 }
 DZEnvelopeEngine.TIMELINE=TIMELINE;DZEnvelopeEngine.create=(canvas,options)=>new DZEnvelopeEngine(canvas,options);window.DZEnvelopeEngine=DZEnvelopeEngine;
 })();
