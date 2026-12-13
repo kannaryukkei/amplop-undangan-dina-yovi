@@ -25,6 +25,10 @@ import b2_cp2_checks as cp2  # noqa: E402
 TIMES = (0.78, 1.90, 1.92, 2.04, 2.166, 2.40, 2.72, 3.55, 4.40,
          5.50, 6.38, 6.80, 7.14, 7.15, 7.20, 8.50, 10.80)
 D2_TUCK_PX = 1
+D1_BASELINE_REF = "2dfdad2b645e8c6ae73b522307559963b2c23d2b"
+D1_ENGINE_BLOB = "6d78612488a0a37a185c0b73365956869bc2e858"
+D1_ASSET_BLOB = "fa7493229285fb1d0faac546d6e2ec9a22ddaca5"
+D1_GENERATOR_BLOB = "8b2c7a3fa5f74520e44939caf3a0358d0693ebdb"
 OD1_NAME = "c7-owner-silhouette-t2.40"
 
 
@@ -141,7 +145,7 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "forensics" / "b2" / "envelope" / "d2" / "qa"))
-    ap.add_argument("--baseline-ref", default="HEAD")
+    ap.add_argument("--baseline-ref", default=D1_BASELINE_REF)
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -192,6 +196,23 @@ def main() -> int:
         raise RuntimeError("Unexpected D2 asset dimensions")
 
     # D2 permits exactly one engine adjustment: stop the card at the envelope's final interior row.
+    baseline_engine_blob = subprocess.check_output(
+        ["git", "rev-parse", f"{args.baseline_ref}:src/engine.js"], cwd=ROOT, text=True
+    ).strip()
+    baseline_asset_blob = subprocess.check_output(
+        ["git", "rev-parse", f"{args.baseline_ref}:assets/invitation-card-rect.webp"], cwd=ROOT, text=True
+    ).strip()
+    baseline_generator_blob = subprocess.check_output(
+        ["git", "rev-parse", f"{args.baseline_ref}:prepare_assets_b1.py"], cwd=ROOT, text=True
+    ).strip()
+    record(results, "baseline-is-approved-d1-checkpoint",
+           baseline_engine_blob == D1_ENGINE_BLOB
+           and baseline_asset_blob == D1_ASSET_BLOB
+           and baseline_generator_blob == D1_GENERATOR_BLOB,
+           baseline_ref=args.baseline_ref,
+           engine_blob=baseline_engine_blob,
+           asset_blob=baseline_asset_blob,
+           generator_blob=baseline_generator_blob)
     d1_engine = subprocess.check_output(
         ["git", "show", f"{args.baseline_ref}:src/engine.js"], cwd=ROOT
     ).decode("utf-8")
