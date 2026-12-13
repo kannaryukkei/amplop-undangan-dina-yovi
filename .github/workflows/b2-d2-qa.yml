@@ -1,5 +1,5 @@
 name: B2 D2 rectangular-card prototype QA
-# Full-rectangle backing uses the D1 silhouette only as a runtime occlusion safety mask.
+# Full-rectangle backing uses the D1 silhouette only as a runtime occlusion safety mask; B1 scratch gate retarget fixed.
 
 on:
   push:
