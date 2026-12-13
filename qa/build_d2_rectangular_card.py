@@ -59,25 +59,36 @@ def main() -> None:
     candidate = d1.copy()
     visible_mask = d1[..., 3] > 0
     original_visible_rgb = d1[..., :3][visible_mask].copy()
+    original_visible_alpha = d1[..., 3][visible_mask].copy()
+    extension_px = 0
 
-    # Extend only hidden backing RGB. Retain every existing D1 pixel where it was visible.
+    # Preserve the entire D1 silhouette and all antialiased top/side/apex pixels.
+    # Extend ONLY below each column's existing lower card edge so the physical sheet
+    # has one straight bottom edge at local row 611. The foreground pocket must hide
+    # this added backing in every normal composite frame.
     for x in range(684):
-        y = int(last[x])
+        paper_stop = int(last[x])
         old_visible_rows = np.flatnonzero(d1[:, x, 3] > 0)
-        stop = max(y, int(old_visible_rows[-1]) if len(old_visible_rows) else y)
+        if not len(old_visible_rows):
+            raise RuntimeError(f"D2: D1 card has no visible alpha in column {x}")
+        stop = max(paper_stop, int(old_visible_rows[-1]))
         if stop + 1 < 612:
             candidate[stop + 1:, x, :3] = candidate[stop, x, :3]
+            candidate[stop + 1:, x, 3] = 255
+            extension_px += 612 - stop - 1
 
-    # Physical stationery is a complete rectangle. Its lower extension must be occluded
-    # by the existing front-pocket path; the render QA compares the complete composite to D1.
-    candidate[..., 3] = 255
+    # The existing D1 card pixels (including their alpha fringe) must remain byte-identical.
     if not np.array_equal(candidate[..., :3][visible_mask], original_visible_rgb):
         raise AssertionError("D2 changed RGB in the pre-existing D1 visible-card region")
+    if not np.array_equal(candidate[..., 3][visible_mask], original_visible_alpha):
+        raise AssertionError("D2 changed alpha in the pre-existing D1 visible-card region")
 
     Image.fromarray(candidate, "RGBA").save(asset_path, "WEBP", lossless=True, method=6, exact=True)
     reloaded = np.asarray(Image.open(asset_path).convert("RGBA"))
-    if reloaded.shape != (612, 684, 4) or not np.all(reloaded[..., 3] == 255):
-        raise AssertionError("Encoded D2 asset is not a fully opaque 684x612 rectangle")
+    if reloaded.shape != (612, 684, 4) or not np.all(reloaded[-1, :, 3] == 255):
+        raise AssertionError("Encoded D2 asset does not have a fully backed straight bottom edge across 684 columns")
+    if not np.array_equal(reloaded[..., 3][visible_mask], original_visible_alpha):
+        raise AssertionError("WebP encoding changed the original D1 alpha silhouette")
 
     Image.fromarray(reloaded, "RGBA").save(report_dir / "D2_CARD_PREVIEW.png")
     report = {
@@ -88,6 +99,10 @@ def main() -> None:
         "alpha_opaque_px": int(np.count_nonzero(reloaded[..., 3] == 255)),
         "alpha_nonopaque_px": int(np.count_nonzero(reloaded[..., 3] != 255)),
         "newly_backed_px": int(np.count_nonzero(~visible_mask)),
+        "bottom_edge_opaque_columns": int(np.count_nonzero(reloaded[-1, :, 3] == 255)),
+        "bottom_edge_is_straight": bool(np.all(reloaded[-1, :, 3] == 255)),
+        "original_d1_alpha_preserved": bool(np.array_equal(reloaded[..., 3][visible_mask], original_visible_alpha)),
+        "newly_filled_pixels": extension_px,
         "d1_visible_rgb_preserved": True,
         "d1_visible_rgb_sha256": sha256(original_visible_rgb),
         "d2_rgb_sha256": sha256(reloaded[..., :3]),
