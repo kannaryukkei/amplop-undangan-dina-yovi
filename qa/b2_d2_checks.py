@@ -279,8 +279,8 @@ def main() -> int:
             "this._drawPocket(ctx,t);this._drawHoldRim(ctx,t);",
         ),
         (
-            "\\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
-            "\\n_holdRimWeight(t){\\n const fadeIn=easeInOut(segment(t,7.10,7.14));\\n const fadeOut=1-easeInOut(segment(t,8.00,8.05));\\n return clamp(fadeIn*fadeOut,0,1);\\n}\\n_drawHoldRim(ctx,t){\\n const weight=this._holdRimWeight(t);\\n if(weight<=0||!this.assets.holdRim)return;\\n ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();\\n}\\n\\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
+            "\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
+            "\n_holdRimWeight(t){\n const fadeIn=easeInOut(segment(t,7.10,7.14));\n const fadeOut=1-easeInOut(segment(t,8.00,8.05));\n return clamp(fadeIn*fadeOut,0,1);\n}\n_drawHoldRim(ctx,t){\n const weight=this._holdRimWeight(t);\n if(weight<=0||!this.assets.holdRim)return;\n ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();\n}\n\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
         ),
     ]
     d3_engine_patch_ok = True
