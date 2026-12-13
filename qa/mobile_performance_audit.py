@@ -343,6 +343,44 @@ def run_scenario(
           rows.push(performance.now() - started);
         }
       };
+      // Attribute the expensive offscreen card-artwork work to its exact operation.
+      const originalRegisteredArtwork = engine._registeredCardArtwork.bind(engine);
+      engine._registeredCardArtwork = (...args) => {
+        const target = engine._cardArtworkContext;
+        if (!target) return originalRegisteredArtwork(...args);
+        const originalDrawImage = target.drawImage;
+        const originalClearRect = target.clearRect;
+        const originalSetTransform = target.setTransform;
+        const record = (name, started) => {
+          const rows = perf.renderStages['card_cache_' + name] || (perf.renderStages['card_cache_' + name] = []);
+          rows.push(performance.now() - started);
+        };
+        target.drawImage = function(source, ...drawArgs) {
+          const started = performance.now();
+          let label = 'other_source';
+          if (source === engine._cardArtworkRgb) label = 'rgb_source';
+          else if (source === engine.assets.cardShadow) label = 'shadow_mask';
+          else if (source === engine.assets.card) label = 'card_mask';
+          try { return originalDrawImage.call(this, source, ...drawArgs); }
+          finally { record('draw_' + label, started); }
+        };
+        target.clearRect = function(...args) {
+          const started = performance.now();
+          try { return originalClearRect.apply(this, args); }
+          finally { record('clear', started); }
+        };
+        target.setTransform = function(...args) {
+          const started = performance.now();
+          try { return originalSetTransform.apply(this, args); }
+          finally { record('transform', started); }
+        };
+        try { return originalRegisteredArtwork(...args); }
+        finally {
+          target.drawImage = originalDrawImage;
+          target.clearRect = originalClearRect;
+          target.setTransform = originalSetTransform;
+        }
+      };
       perf.replayStages = [];
       perf.captureReplayTick = false;
       perf.replayFirstTickCacheFlags = null;
