@@ -104,7 +104,7 @@ def main() -> int:
     alpha = overlay[..., 3]
     horizontal = asset_report["horizontal_edge_alpha_samples"]
     left_samples = [float(horizontal[str(x)]) for x in (252, 264, 276, 300)]
-    right_samples = [float(horizontal[str(x)]) for x in (642, 643, 667, 689)]
+    right_samples = [float(horizontal[str(x)]) for x in (642, 643, 666, 689)]
     left_smooth = (left_samples[0] == 0.0 and left_samples[-1] == 1.0
                    and all(a <= b for a, b in zip(left_samples, left_samples[1:]))
                    and max(b - a for a, b in zip(left_samples, left_samples[1:])) <= 0.51)
