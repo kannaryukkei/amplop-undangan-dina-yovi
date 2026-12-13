@@ -204,6 +204,7 @@ def run_scenario(
     name: str,
     cpu_throttle_rate: int,
     network_profile: str,
+    render_dpr_override: float | None = None,
 ) -> dict[str, Any]:
     context = browser.new_context(
         viewport=VIEWPORT,
@@ -213,6 +214,11 @@ def run_scenario(
         locale="id-ID",
     )
     page = context.new_page()
+    if render_dpr_override is not None:
+        page.add_init_script(
+            "Object.defineProperty(window, 'devicePixelRatio', "
+            f"{{get: () => {render_dpr_override}}});"
+        )
     page.add_init_script(INSTRUMENTATION)
 
     browser_errors: list[str] = []
@@ -541,6 +547,8 @@ def run_scenario(
         "emulation": {
             "viewport_css_px": VIEWPORT,
             "device_scale_factor": DPR,
+            "render_dpr_override": render_dpr_override,
+            "effective_canvas_dpr_cap": render_dpr_override if render_dpr_override is not None else min(2, DPR),
             "mobile": True,
             "touch": True,
             "cpu_throttle_rate": cpu_throttle_rate,
