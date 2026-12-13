@@ -1,4 +1,5 @@
 name: B2 D2 rectangular-card prototype QA
+# Full-rectangle card backing; preserve the approved D1 visible shadow silhouette.
 
 on:
   push:
