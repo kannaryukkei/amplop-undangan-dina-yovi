@@ -16,7 +16,7 @@ The engine loads the eight assets required for the initial closed-envelope compo
 - Scene, open envelope body, inner mouth, front pocket and foreground plants.
 - Front flap, attached seal, and top lip.
 
-It builds the initial settle composite, renders time zero, emits a `preview` state and yields two animation frames so the preview can actually paint. The remaining five assets (back flap, card, D1 shadow mask, Ref07 hold rim and dropped-seal artwork) then load as a second group. The open button remains disabled until all runtime assets and the card registration cache are ready.
+Both groups begin downloading together. The eight initial-composition assets are assigned high fetch priority; the five later-phase assets (back flap, card, D1 shadow mask, Ref07 hold rim and dropped-seal artwork) are assigned low priority. The engine waits only for the initial group, builds the initial settle composite, renders time zero, emits a `preview` state and yields two animation frames so the preview can actually paint. It then waits for the deferred group and builds the card registration cache. The open button remains disabled until all runtime assets and the required caches are ready.
 
 The intended UX improvement is earlier visibility of the composed envelope while secondary animation assets continue loading. It does not claim that animation can safely start before all required assets are ready.
 
