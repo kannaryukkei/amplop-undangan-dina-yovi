@@ -306,6 +306,15 @@ def run_scenario(
         try { return originalTick(timestamp); }
         finally { perf.engineTickWorkMs.push(performance.now() - started); }
       };
+      perf.replayStages = [];
+      for (const method of ['reset', '_buildSettleComposite', '_ensureLateCachesSync', '_buildCardArtworkCache']) {
+        const original = engine[method].bind(engine);
+        engine[method] = (...args) => {
+          const started = performance.now();
+          try { return original(...args); }
+          finally { perf.replayStages.push({method, durationMs: performance.now() - started, atMs: performance.now()}); }
+        };
+      }
       const originalPlay = engine.play.bind(engine);
       engine.play = (...args) => {
         perf.animationStartedAtMs = performance.now();
@@ -335,11 +344,31 @@ def run_scenario(
     # A replay must recreate the released phase caches before ticking, then release
     # them again after the 10.8 s sequence completes.
     page.locator("#replay-button").click(timeout=10_000)
-    page.wait_for_function("""() => {
-      const e = window.envelopeDemo.engine;
-      return e.state === 'playing' && !!e._ref08BlurredScene && !!e._ref08FlapBlend
-        && !!e._cardArtworkContext && !!e.settleComposite;
-    }""", timeout=20_000)
+    try:
+        page.wait_for_function("""() => {
+          const e = window.envelopeDemo.engine;
+          return e.state === 'playing' && !!e._ref08BlurredScene && !!e._ref08FlapBlend
+            && !!e._cardArtworkContext && !!e.settleComposite;
+        }""", timeout=20_000)
+    except PlaywrightTimeoutError as error:
+        replay_diagnostic = page.evaluate("""() => {
+          const e = window.envelopeDemo.engine, p = window.__mobilePerf;
+          return {
+            state: e.state,
+            time_seconds: e.time,
+            cache_flags: {
+              blurred_scene: !!e._ref08BlurredScene,
+              flap_blend: !!e._ref08FlapBlend,
+              card_context: !!e._cardArtworkContext,
+              settle_composite: !!e.settleComposite
+            },
+            replay_stages: p.replayStages || [],
+            late_cache_ready: e._lateCachesReady,
+            late_cache_error: e._lateCacheError ? String(e._lateCacheError) : null,
+            browser_errors: p.errors || []
+          };
+        }""")
+        raise RuntimeError(f"{name}: replay cache setup exceeded 20s; diagnostic={replay_diagnostic}") from error
     replay_cache_rehydrated = page.evaluate("""() => {
       const e = window.envelopeDemo.engine;
       return {
