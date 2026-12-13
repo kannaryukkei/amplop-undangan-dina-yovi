@@ -24,7 +24,7 @@ import b2_cp2_checks as cp2  # noqa: E402
 
 TIMES = (0.78, 1.90, 1.92, 2.04, 2.166, 2.40, 2.72, 3.55, 4.40,
          5.50, 6.38, 6.80, 7.14, 7.15, 7.20, 8.50, 10.80)
-D2_TUCK_PX = 1
+D2_TUCK_PX = 0
 D1_BASELINE_REF = "2dfdad2b645e8c6ae73b522307559963b2c23d2b"
 D1_ENGINE_BLOB = "6d78612488a0a37a185c0b73365956869bc2e858"
 D1_ASSET_BLOB = "fa7493229285fb1d0faac546d6e2ec9a22ddaca5"
@@ -162,6 +162,12 @@ def main() -> int:
     record(results, "asset-straight-bottom-edge-backed",
            asset.shape == (612, 684, 4) and bool(np.all(asset[-1, :, 3] == 255)),
            bottom_opaque_columns=int(np.count_nonzero(asset[-1, :, 3] == 255)))
+    shadow_path = ROOT / "assets" / "invitation-card-shadow.webp"
+    shadow_asset = np.asarray(Image.open(shadow_path).convert("RGBA"))
+    shadow_matches_d1 = shadow_asset.shape == d1_asset.shape and np.array_equal(shadow_asset, d1_asset)
+    record(results, "shadow-mask-is-exact-d1-alpha-and-rgb", bool(shadow_matches_d1),
+           shadow_size_wh=[shadow_asset.shape[1], shadow_asset.shape[0]],
+           d1_size_wh=[d1_asset.shape[1], d1_asset.shape[0]])
     original_mask = d1_asset[..., 3] > 0
     alpha_preserved = (asset.shape == d1_asset.shape
                        and np.array_equal(asset[..., 3][original_mask], d1_asset[..., 3][original_mask]))
@@ -216,22 +222,31 @@ def main() -> int:
     d1_engine = subprocess.check_output(
         ["git", "show", f"{args.baseline_ref}:src/engine.js"], cwd=ROOT
     ).decode("utf-8")
-    expected_d2_engine = d1_engine.replace(
-        "ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM)",
-        "ctx.rect(-2000,-2000,5000,1999+ENV_BOTTOM)"
-    )
+    expected_d2_engine = d1_engine
+    engine_replacements = [
+        ("card:'invitation-card-rect.webp',seal:'dz-seal.webp'",
+         "card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',seal:'dz-seal.webp'"),
+        ("ctx.drawImage(this.assets.card,2,3,b.w,b.h);",
+         "ctx.drawImage(this.assets.cardShadow,2,3,b.w,b.h);"),
+    ]
+    engine_patch_ok = True
+    for old, new in engine_replacements:
+        if expected_d2_engine.count(old) != 1:
+            engine_patch_ok = False
+        else:
+            expected_d2_engine = expected_d2_engine.replace(old, new)
     current_engine = (ROOT / "src" / "engine.js").read_text(encoding="utf-8")
     engine_blob = subprocess.check_output(["git", "hash-object", "src/engine.js"], cwd=ROOT, text=True).strip()
-    record(results, "d2-engine-is-only-envelope-bottom-clip-change",
-           d1_engine.count("ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM)") == 1
-           and current_engine == expected_d2_engine,
-           blob=engine_blob, changed_lines=1)
+    record(results, "d2-engine-uses-d1-shadow-mask-only",
+           engine_patch_ok and current_engine == expected_d2_engine,
+           blob=engine_blob, exact_d2_changes=2, envelope_bottom_clip_unchanged=True)
 
     # Build D1 baseline from the exact checked-out commit and D2 candidate from the working tree.
     baseline_root = Path(tempfile.mkdtemp(prefix="b2d2-d1-"))
     d2_root = Path(tempfile.mkdtemp(prefix="b2d2-candidate-"))
     cp2.export_ref(args.baseline_ref, baseline_root)
     cp2.copy_worktree(d2_root)
+    shutil.copy2(shadow_path, d2_root / "assets" / "invitation-card-shadow.webp")
 
     baseline_frames = cp2.render(baseline_root, TIMES, errors)
     candidate_frames = cp2.render(d2_root, TIMES, errors)
@@ -275,6 +290,7 @@ def main() -> int:
     # and only the two D2 card-alpha contract retargets. The checked-in B1 files remain unchanged.
     scratch = Path(tempfile.mkdtemp(prefix="b2d2-b1-"))
     cp2.copy_worktree(scratch)
+    shutil.copy2(shadow_path, scratch / "assets" / "invitation-card-shadow.webp")
     applied = patch_d1_b1_suite(scratch)
     b1_log = out / "b1_d2_retargeted.log"
     rc = subprocess.run([sys.executable, "-u", "qa/b1_checks.py", str(out / "b1_out")],
