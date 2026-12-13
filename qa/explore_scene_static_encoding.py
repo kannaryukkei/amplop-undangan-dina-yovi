@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Explore scene-static WebP encodings without replacing the production asset."""
+# Triggered by the isolated mobile-optimization experiment workflow.
 from __future__ import annotations
 import json
 from pathlib import Path
