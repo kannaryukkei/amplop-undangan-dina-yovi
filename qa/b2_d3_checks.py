@@ -184,9 +184,36 @@ def main() -> int:
     baseline_root = Path(tempfile.mkdtemp(prefix="b2d3-d2-"))
     candidate_root = Path(tempfile.mkdtemp(prefix="b2d3-candidate-"))
     cp2.export_ref(D2_BASELINE_REF, baseline_root)
+
+    # Runtime WebP outputs are intentionally generated in CI rather than committed.
+    # Rebuild the exact D2 card + D1 shadow assets in both the baseline and candidate trees.
+    import shutil
+    baseline_build_log = out / "d2-baseline-asset-build.log"
+    baseline_build = subprocess.run(
+        [sys.executable, "qa/build_d2_rectangular_card.py"],
+        cwd=baseline_root,
+        stdout=baseline_build_log.open("w", encoding="utf-8"),
+        stderr=subprocess.STDOUT,
+        timeout=300
+    )
+    record(results, "approved-d2-baseline-assets-rebuilt", baseline_build.returncode == 0,
+           returncode=baseline_build.returncode)
+    if baseline_build.returncode != 0:
+        raise RuntimeError("Could not rebuild runtime assets for the approved D2 baseline")
+
+    required_runtime_assets = (
+        ROOT / "assets" / "invitation-card-rect.webp",
+        ROOT / "assets" / "invitation-card-shadow.webp",
+    )
+    missing = [str(p) for p in required_runtime_assets if not p.is_file()]
+    record(results, "candidate-d2-runtime-assets-present", not missing, missing=missing)
+    if missing:
+        raise RuntimeError("D2 runtime assets missing in the candidate working tree")
+
     cp2.copy_worktree(candidate_root)
     (candidate_root / "assets").mkdir(parents=True, exist_ok=True)
-    import shutil
+    for source in required_runtime_assets:
+        shutil.copy2(source, candidate_root / "assets" / source.name)
     shutil.copy2(overlay_path, candidate_root / "assets" / "hold-rim-ref07.webp")
 
     baseline_frames = cp2.render(baseline_root, TIMES, errors)
