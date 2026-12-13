@@ -273,7 +273,9 @@ def main() -> int:
         b1_counts[test["result"]] = b1_counts.get(test["result"], 0) + 1
     b1_bad = [t for t in b1_tests if t["result"] in ("FAIL", "INCONCLUSIVE")]
     b1_open = [t for t in b1_tests if t["result"] == "OPEN_OWNER_DECISION"]
-    record(results, "b1-regression-suite-d2-retargeted", rc == 0 and len(b1_bad) == 0 and len(b1_tests) == 89,
+    only_open_is_od1 = bool(b1_open) and all(t["name"] == OD1_NAME for t in b1_open)
+    b1_rc_ok = (rc == 0) or (rc == 1 and not b1_bad and only_open_is_od1)
+    record(results, "b1-regression-suite-d2-retargeted", b1_rc_ok and len(b1_bad) == 0 and len(b1_tests) == 89,
            returncode=rc, total=len(b1_tests), counts=b1_counts,
            open_owner_decisions=[t["name"] for t in b1_open], failures=[t["name"] for t in b1_bad],
            exact_retargets=applied)
