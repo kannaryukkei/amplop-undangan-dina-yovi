@@ -83,3 +83,15 @@ Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
 - Builder now extends the patch to scene x=252..689, keeps the full-strength central core at x=300..641, and adds 48 px smoothstep horizontal feathering at left/right edges.
 - QA adds edge-alpha smoothness assertions plus enlarged left/right boundary crops. Runner update: `3d476651b1566361fb57a112e87aaee97d7a47e1`; builder update: `1b6f4820a66226b43888d2821f1d938f697938af`.
 - Next: run fresh CI; visually inspect the separate boundary crops and confirm the seam is gone before D3 is considered review-ready.
+
+
+### D3 Option B — final verified checkpoint (2026-12-13)
+- Final tested source SHA: `3d43faa75dcf825aec7ab65e15f176bcaa9233cc`.
+- GitHub Actions [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072) is green. Artifact: `b2-d3-qa-49052546072` (30-day retention; uploaded and inspected).
+- Result: **46 PASS / 0 FAIL**.
+- 22 timestamps checked against D2 final `38fae684324229783cef805b4d9d4daf78dd6b46`. All 13 sampled timestamps outside the hold/fade interval are pixel-identical to D2; active-frame changes stay fully within the overlay alpha mask (0 changed pixels outside).
+- Ref07 edge detector: y=1163.0; overlay opaque core covers both target rim y≈1166 and previous baked rim y≈1178. RGB is exact Ref07. Core Ref07 mismatch at t=7.15 is 0px; corresponding D2 mismatch was 10,289px.
+- Hard vertical overlay cutoff was found in manual review and corrected. Final patch spans x=252..689 with 48px horizontal smoothstep feather; full-strength core x=300..642 inclusive. Left/right alpha sample sequences pass the smoothness gate; visual side crops no longer show the former hard seam.
+- Timing: fade in 7.10–7.14, hold to 8.00, fade out by 8.05; Ref04–06 and Ref08 frames remain exactly at D2.
+- The final full-frame, center-rim, left-edge and right-edge crops were downloaded and manually reviewed. No visible hard boundary seam remains in the enlarged boundary crops.
+- D3 is ready for owner review as an isolated prototype. No merge into D2, `main`, or production was made. OD-1 remains separately OPEN.
