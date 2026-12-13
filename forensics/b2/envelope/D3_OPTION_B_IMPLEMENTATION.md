@@ -1,6 +1,6 @@
 # B2-D3 Option B — Ref07 hold-only rim overlay
 
-Status: **implementation candidate; pending GitHub Actions visual QA and owner review.**
+Status: **prototype technically verified; pending final owner review before promotion.**
 Branch: `b2/d3-hold-rim-option-b`
 Exact baseline: D2 final checkpoint `38fae684324229783cef805b4d9d4daf78dd6b46`.
 No source texture mutation, merge, release, or production integration.
@@ -15,7 +15,7 @@ Option B is implemented as a **hold-only Ref07-derived pocket-rim overlay**. The
 
 - Use the same approved cream-paper detector and 684×612 Ref07 crop as the existing D1 card generator.
 - Detect the last paper row per column to find the actual Ref07 card edge.
-- Add a full-scene 941×1672 RGBA overlay across scene x=252..689, with the central full-strength rim span x=300..641.
+- Add a full-scene 941×1672 RGBA overlay across scene x=252..689, with the central full-strength rim span x=300..642.
 - Begin alpha strictly below the detected paper edge, so the card artwork and rounded apex are not painted over.
 - Keep a 30-row opaque core below the card edge. This covers the stale Ref04-derived rim at approximately 11.5 px below the Ref07 edge.
 - Feather the source-derived velvet patch over the next 24 rows to blend into the original pocket texture. Add a 48 px smoothstep fade on the left and right edges; the core span retains full strength.
@@ -38,7 +38,7 @@ No transition changes the earlier Ref04/05/06 states. The source pixels are the 
 
 `qa/b2_d3_checks.py` compares the candidate to D2 checkpoint above. It must establish:
 
-1. Ref07 detected notch edge is within 1.5 px of the diagnosed y=1166.08.
+1. Ref07 paper edge is detected at y=1163 within 1.5 px; the overlay covers both the diagnosed Ref07 rim line at y≈1166 and the old baked rim at y≈1178.
 2. Overlay is 941×1672; RGB is pixel-exact to Ref07; opaque core does not cover cream-card pixels; horizontal bounds and 48 px side feathers are verified.
 3. Full D2 frames at 2.40, 3.55, 4.40, 5.50, 6.38, 7.00, 7.05, 7.10, 8.05, 8.10, 8.50, 9.50 and 10.80 are pixel-identical to D2.
 4. At active hold frames, all differences are inside the independently rendered overlay alpha mask.
@@ -61,3 +61,31 @@ If any gate fails or visual review rejects the blend, remove the `holdRim` prelo
 The first visual review of run `49051482478` confirmed the central double rim was covered, but side-by-side comparison against D2 showed a visible vertical seam at the overlay's former x=300 and x=642 cutoffs. This was a real visual defect not captured by the first mask-confinement QA.
 
 The overlay now extends to scene x=252..689. The former core span x=300..641 remains at full horizontal strength; each side uses a 48 px smoothstep fade (zero at x=252 and effectively zero at x=689). QA now checks the measured edge-alpha samples on both sides and emits separate enlarged boundary crops at hold and transition frames. The exact-D2 outside-mask comparison remains unchanged.
+
+
+## 7. Final technical verification (2026-12-13)
+
+**Final tested source SHA:** `3d43faa75dcf825aec7ab65e15f176bcaa9233cc` on `b2/d3-hold-rim-option-b`.
+
+**GitHub Actions:** [run 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072) — `success`. All workflow steps completed, including D2 asset rebuild, Ref07 overlay build, D3 render QA, summary publication, and artifact upload. Artifact `b2-d3-qa-49052546072` was downloaded and inspected.
+
+**Aggregate:** 46 PASS, 0 FAIL.
+
+**Reference / asset checks**
+- Ref07 detected paper edge at scene y=1163.0 (0.0 px error against measured paper edge).
+- Overlay core covers both target Ref07 rim point [474,1166] and old baked-rim point [470,1178].
+- Overlay is 941×1672, RGB is copied exactly from Ref07, and opaque core does not cover cream-card pixels.
+- Full-strength center span is x=300..642 inclusive. Total support is x=254..688 after alpha quantization, within the declared 48 px feather range x=252..689.
+- Side feather alpha samples: left [0.0, 0.15625, 0.5, 1.0], right [1.0, 0.998716, 0.5, 0.001284]. Maximum sampled step is 0.5 (limit 0.51).
+
+**Temporal / confinement regression**
+- 22 timestamps were checked against D2 final baseline `38fae684324229783cef805b4d9d4daf78dd6b46`.
+- All 13 timestamps outside the active hold/fade interval are exactly pixel-identical to D2 (zero changed pixels, zero channel delta).
+- At active hold frames, 23,006 pixels change at full overlay strength; every changed pixel remains inside the rendered overlay alpha mask (zero outside-mask pixels).
+- At t=8.049 the fade is effectively zero and the frame is pixel-identical; at t=8.05 and all sampled push-in frames the overlay is fully off.
+- Ref07 opaque core has 0 pixel mismatches. The D2 baseline had 10,289 mismatching pixels within the same core.
+- Shifted-rim and abrupt-transition positive controls pass. No browser errors or failed requests.
+
+**Visual review:** downloaded enlarged crops at the central rim and both horizontal boundaries were inspected. The hard vertical cutoff seen in the first candidate is no longer visible after the 48 px horizontal feather. The older Ref04–06 textures remain unchanged.
+
+**Promotion status:** D3 Option B is a green, visually reviewed prototype on its own branch. It has not been merged to D2, `main`, or production. OD-1 remains an independent open owner decision. The next promotion step is a review-only PR or explicit owner sign-off; the D3 CI pass does not change the production branch.
