@@ -101,3 +101,14 @@ D3 Option B is now integrated into the D2 prototype branch through the already-m
 - Visual spot review of t=2.40, t=7.15 and the enlarged hold-rim crop found no obvious seam in the reviewed normal composite. Full-speed end-to-end playback remains pending.
 - Draft review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) presents the combined prototype against `b2/cp2-rounded-apex`. It is review-only and is not a merge request to `main` or production.
 - OD-1 has been decided separately: keep D1 geometry and the current seal-fall timeline. Its diagnostic mismatch remains explicitly recorded as an accepted deviation, not a passing test.
+
+
+## 9. 30 fps combined playback verification (2026-12-13)
+
+D3 Option B has now been reviewed in the combined D2+D3 rendered playback.
+
+- Workflow [run #38 / 49057827078](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49057827078): success.
+- Deterministic playback capture: t=0.0–10.8 at 30 fps, 325 frames encoded, no browser errors. Files: `combined-envelope-playback-30fps.mp4`, `combined-envelope-playback-contact-sheet.jpg`, and `PLAYBACK_CAPTURE.json` in artifact `b2-d2-qa-49057827078`.
+- Dense visual sheets at 30 fps were inspected around the initial reveal and D3 transition. The D3 7.10–8.05 hold/fade shows no obvious boundary seam or frame pop in the reviewed sequence.
+- The capture is deterministic time-sampled rendering; it does not measure real-time mobile/browser performance.
+- Combined D2+D3 review PR #2 is now review-ready against `b2/cp2-rounded-apex`; there is no merge to `main` or production.

@@ -113,3 +113,18 @@ Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
 ### Next action
 
 Complete a full-speed visual playback review through the entire envelope sequence, with particular attention to seal detachment, paper extraction continuity, hold-rim transition (7.10–8.05), and the final push-in. Only after that review should PR #2 be considered for promotion into the B2 checkpoint. Do not merge this experiment into `main` or production as part of this checkpoint.
+
+
+## B2 D2 + D3 playback review — completed (2026-12-13)
+
+- Playback capture implementation: `qa/capture_b2_d2_playback.py`; workflow now records a deterministic `engine.render(t)` sequence from 0.0 to 10.8 seconds at 30 fps.
+- Latest CI [run #38 / 49057827078](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49057827078): **success**. D2 regression, playback capture, summary and artifact upload all completed.
+- Playback artifact files: `combined-envelope-playback-30fps.mp4`, `combined-envelope-playback-contact-sheet.jpg`, `PLAYBACK_CAPTURE.json`.
+- Capture report: 325/325 frames, 30 fps, 941×1672 source, one-pixel right padding for the encoded 942×1672 MP4, no browser errors.
+- Visual review covered the full sequence with contact-sheet sampling, plus dense 30 fps frame sheets around t=1.80–2.50 and t=7.00–8.10. The hold/fade side boundary shows no visible hard seam; no unexpected silhouette jump or missing frame was found in the reviewed sequence. Final push-in progresses consistently through t=10.80.
+- **Limitation:** this is deterministic time-sampled rendering, not a real-time mobile/browser performance benchmark. It validates visual continuity of the engine timeline, not device FPS or loading latency.
+- Review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) is ready for review against `b2/cp2-rounded-apex`. It is not merged. `main` and production remain untouched.
+
+### Current recommendation
+
+Proceed with review of PR #2 as the combined B2 prototype. Keep it isolated from `main` and production until the B2 checkpoint review is accepted. No further geometry, seal timing, D2 backing, or D3 overlay changes are justified by this playback inspection.

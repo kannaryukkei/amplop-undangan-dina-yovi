@@ -177,3 +177,18 @@ This entry supersedes the earlier "Remaining scope" statement in section 12.
 **OD-1:** closed as `ACCEPTED_DEVIATION` per `forensics/c7/OD1_DISPOSITION.md`. Keep D1 Ref07 V geometry and current seal-fall timing; do not modify the 26 px diagnostic threshold. Ref07 V-contour verification remains at 2 px.
 
 **Review PR:** draft [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2), base `b2/cp2-rounded-apex`, head `b2/d2-rectangular-card-prototype`. Review only; no merge to `main` or production.
+
+
+## 14. 30 fps combined playback review (2026-12-13)
+
+**Capture and CI:** latest branch commit `5f1e4594582033da6af6d2b00b5b813b9bfd150d`; GitHub Actions [run #38 / 49057827078](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49057827078) — success.
+
+- The new QA script `qa/capture_b2_d2_playback.py` deterministically samples `engine.render(t)` from 0.0 to 10.8 seconds at 30 fps.
+- MP4 verified: 325 frames, 30 fps, 10.8333 s encoded duration, 942×1672 (source render 941×1672, one-pixel right padding), no browser errors.
+- Contact sheet and MP4 are in artifact `b2-d2-qa-49057827078`.
+
+**Visual inspection:** contact sheets reviewed across 0.0–10.8 seconds, with dense frame-by-frame sheets around the 1.80–2.50 paper reveal and 7.00–8.10 D3 hold/fade. The card reveal and extraction remain coherent across the reviewed frames. The D3 hold-rim activation/fade does not show an obvious hard boundary seam or a visible pop. The final push-in progresses consistently through the terminal frame.
+
+This is a deterministic rendered playback review, not a device/browser real-time performance test. It does not establish mobile FPS or loading speed.
+
+The D2/D3 implementation is **review-ready as a B2 prototype**. No engine, source asset, geometry, seal timing, or tolerance changes were made as a result of this inspection. PR #2 remains against `b2/cp2-rounded-apex`, not `main`.
