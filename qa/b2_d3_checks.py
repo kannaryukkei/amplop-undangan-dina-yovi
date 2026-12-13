@@ -31,7 +31,8 @@ ACTIVE = {7.12, 7.14, 7.15, 7.20, 7.50, 7.90, 8.00, 8.025, 8.049}
 EFFECTIVE_ACTIVE = ACTIVE - {8.049}
 WEIGHT_SAMPLES = (7.10, 7.12, 7.14, 7.15, 7.20, 8.00, 8.025, 8.049, 8.05)
 MAX_WEIGHT_STEP = 0.51
-X_RANGE = (300, 642)
+X_RANGE = (252, 690)
+X_CORE = (300, 642)
 
 
 def sha256(a: np.ndarray) -> str:
@@ -101,6 +102,19 @@ def main() -> int:
     report_path = ROOT / "forensics" / "b2" / "envelope" / "d3" / "D3_HOLD_RIM_ASSET_REPORT.json"
     asset_report = json.loads(report_path.read_text(encoding="utf-8"))
     alpha = overlay[..., 3]
+    horizontal = asset_report["horizontal_edge_alpha_samples"]
+    left_samples = [float(horizontal[str(x)]) for x in (252, 264, 276, 300)]
+    right_samples = [float(horizontal[str(x)]) for x in (641, 642, 666, 689)]
+    left_smooth = (left_samples[0] == 0.0 and left_samples[-1] == 1.0
+                   and all(a <= b for a, b in zip(left_samples, left_samples[1:]))
+                   and max(b - a for a, b in zip(left_samples, left_samples[1:])) <= 0.51)
+    right_smooth = (right_samples[0] == 1.0 and right_samples[-1] <= 0.01
+                    and all(a >= b for a, b in zip(right_samples, right_samples[1:]))
+                    and max(a - b for a, b in zip(right_samples, right_samples[1:])) <= 0.51)
+    record(results, "overlay-left-and-right-boundaries-have-smooth-horizontal-feather",
+           left_smooth and right_smooth,
+           left_alpha_samples=left_samples, right_alpha_samples=right_samples,
+           declared_feather_px=48, maximum_sample_step=0.51)
     measured_paper_edge_y = float(asset_report["paper_edge_detection"]["paper_edge_y_at_notch_x_scene"])
     paper_edge_error = abs(measured_paper_edge_y - 1163.0)
     record(results, "ref07-paper-edge-detected", paper_edge_error <= 1.5,
@@ -125,8 +139,10 @@ def main() -> int:
     record(results, "overlay-has-contained-rim-patch",
            bool(support.any()) and bbox is not None
            and bbox[0] >= X_RANGE[0] and bbox[2] <= X_RANGE[1]
-           and bbox[1] >= 560 and bbox[3] <= 1260,
-           bbox_xyxy=bbox, nonzero_px=int(support.sum()), opaque_core_px=int(core.sum()))
+           and bbox[1] >= 560 and bbox[3] <= 1260
+           and bool(np.any(core[:, X_CORE[0]:X_CORE[1]])),
+           bbox_xyxy=bbox, nonzero_px=int(support.sum()), opaque_core_px=int(core.sum()),
+           horizontal_fade_range=list(X_RANGE), horizontal_full_strength_core=list(X_CORE))
     rgb_exact = bool(np.array_equal(overlay[..., :3][support], ref07[support]))
     record(results, "overlay-rgb-is-exact-ref07-source", rgb_exact,
            overlay_rgb_sha256=sha256(overlay[..., :3][support]),
@@ -282,6 +298,12 @@ def main() -> int:
         Image.fromarray(candidate_frames[t]).save(out / f"d3_full_frame_t{t:.3f}.png")
         Image.fromarray(candidate_frames[t][1080:1240, 300:642]).resize((1026, 480)).save(
             out / f"d3_rim_crop_t{t:.3f}.png"
+        )
+        Image.fromarray(candidate_frames[t][980:1230, 240:370]).resize((520, 1000)).save(
+            out / f"d3_left_boundary_crop_t{t:.3f}.png"
+        )
+        Image.fromarray(candidate_frames[t][980:1230, 630:700]).resize((280, 1000)).save(
+            out / f"d3_right_boundary_crop_t{t:.3f}.png"
         )
 
     record(results, "no-browser-errors-or-failed-requests", not errors, errors=errors[:20])
