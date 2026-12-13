@@ -45,6 +45,10 @@
         },
         onStateChange(state) {
           stage.dataset.state = state;
+          if (state === 'preview' || state === 'loading-secondary') hint.textContent = 'Menyiapkan animasi undangan...';
+          if (state === 'preparing') hint.textContent = 'Menyiapkan pembukaan...';
+          if (state === 'ready') hint.textContent = 'Sentuh untuk membuka';
+          if (state === 'error') hint.textContent = 'Aset undangan gagal dimuat';
           if (debug) document.documentElement.dataset.engineState = state;
         },
         onComplete() {
