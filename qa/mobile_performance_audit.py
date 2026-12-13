@@ -44,36 +44,12 @@ INSTRUMENTATION = r"""
     firstCanvasFrameMs: null,
     longTasks: [],
     frameIntervalsMs: [],
-    engineCallbackMs: [],
+    engineTickWorkMs: [],
+    renderWorkMs: [],
+    lastEngineFrameTimestamp: null,
     animationStartedAtMs: null,
     animationCompletedAtMs: null
   };
-
-  const nativeRAF = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (callback) => nativeRAF((timestamp) => {
-    const stage = document.querySelector('.stage');
-    const wasPlaying = !!stage && stage.classList.contains('is-playing');
-    const started = performance.now();
-    try {
-      callback(timestamp);
-    } finally {
-      if (wasPlaying) p.engineCallbackMs.push(performance.now() - started);
-    }
-  });
-
-  let previousFrame = null;
-  const sampleFrame = (timestamp) => {
-    const stage = document.querySelector('.stage');
-    const playing = !!stage && stage.classList.contains('is-playing');
-    if (playing) {
-      if (previousFrame !== null) p.frameIntervalsMs.push(timestamp - previousFrame);
-      previousFrame = timestamp;
-    } else {
-      previousFrame = null;
-    }
-    nativeRAF(sampleFrame);
-  };
-  nativeRAF(sampleFrame);
 
   if (window.CanvasRenderingContext2D) {
     const originalClearRect = CanvasRenderingContext2D.prototype.clearRect;
@@ -163,7 +139,8 @@ def get_asset_manifest() -> dict[str, Any]:
 
 def summarize_frame_metrics(samples: dict[str, Any]) -> dict[str, Any]:
     intervals = samples.get("frameIntervalsMs", [])
-    callbacks = samples.get("engineCallbackMs", [])
+    callbacks = samples.get("engineTickWorkMs", [])
+    renders = samples.get("renderWorkMs", [])
     total_seconds = (
         (samples["animationCompletedAtMs"] - samples["animationStartedAtMs"]) / 1000
         if samples.get("animationCompletedAtMs") is not None
@@ -178,7 +155,8 @@ def summarize_frame_metrics(samples: dict[str, Any]) -> dict[str, Any]:
         "intervals_over_20ms": sum(value > 20 for value in intervals),
         "intervals_over_33_3ms": sum(value > 33.3 for value in intervals),
         "intervals_over_50ms": sum(value > 50 for value in intervals),
-        "engine_raf_callback_work_ms": distribution(callbacks),
+        "engine_tick_work_ms": distribution(callbacks),
+        "render_work_ms": distribution(renders),
     }
 
 
@@ -306,6 +284,22 @@ def run_scenario(
     page.evaluate("""() => {
       const engine = window.envelopeDemo.engine;
       const perf = window.__mobilePerf;
+      const originalRender = engine.render.bind(engine);
+      engine.render = (...args) => {
+        const started = performance.now();
+        try { return originalRender(...args); }
+        finally { perf.renderWorkMs.push(performance.now() - started); }
+      };
+      const originalTick = engine._tick.bind(engine);
+      engine._tick = (timestamp) => {
+        if (perf.lastEngineFrameTimestamp !== null) {
+          perf.frameIntervalsMs.push(timestamp - perf.lastEngineFrameTimestamp);
+        }
+        perf.lastEngineFrameTimestamp = timestamp;
+        const started = performance.now();
+        try { return originalTick(timestamp); }
+        finally { perf.engineTickWorkMs.push(performance.now() - started); }
+      };
       const originalPlay = engine.play.bind(engine);
       engine.play = (...args) => {
         perf.animationStartedAtMs = performance.now();
@@ -323,7 +317,8 @@ def run_scenario(
 
     playback = page.evaluate("""() => ({
       frameIntervalsMs: window.__mobilePerf.frameIntervalsMs,
-      engineCallbackMs: window.__mobilePerf.engineCallbackMs,
+      engineTickWorkMs: window.__mobilePerf.engineTickWorkMs,
+      renderWorkMs: window.__mobilePerf.renderWorkMs,
       animationStartedAtMs: window.__mobilePerf.animationStartedAtMs,
       animationCompletedAtMs: window.__mobilePerf.animationCompletedAtMs
     })""")
@@ -383,7 +378,7 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
         "",
         "## Scenario results",
         "",
-        "| Scenario | Ready (ms) | First canvas frame (ms) | Long tasks | Frame samples | Sample quality | p95 frame interval (ms) | Average FPS | Callback p95 (ms) |",
+        "| Scenario | Ready (ms) | First canvas frame (ms) | Long tasks | Frame samples | Sample quality | Engine p95 interval (ms) | Average FPS | Render p95 (ms) |",
         "|---|---:|---:|---:|---:|---|---:|---:|---:|",
     ]
     for result in report["scenarios"]:
@@ -399,7 +394,7 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
                 quality=playback["sample_quality"],
                 p95=playback["observed_frame_intervals"]["p95"],
                 fps=playback["average_observed_fps"],
-                callback=playback["engine_raf_callback_work_ms"]["p95"],
+                callback=playback["render_work_ms"]["p95"],
             )
         )
     lines += [
