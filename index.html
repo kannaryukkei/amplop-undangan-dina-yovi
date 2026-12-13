@@ -79,7 +79,14 @@
         stage.classList.remove('is-complete');
         stage.classList.add('is-playing');
         engine.reset();
-        engine.play();
+        engine.play().catch(error => {
+          console.error(error);
+          controls.hidden = false;
+          openButton.disabled = true;
+          hint.textContent = 'Animasi gagal disiapkan. Muat ulang halaman.';
+          stage.classList.remove('is-playing');
+          replayButton.classList.remove('visible');
+        });
       }
 
       openButton.addEventListener('click', start);
