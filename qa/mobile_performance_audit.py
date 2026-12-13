@@ -307,6 +307,8 @@ def run_scenario(
         finally { perf.engineTickWorkMs.push(performance.now() - started); }
       };
       perf.replayStages = [];
+      perf.captureReplayTick = false;
+      perf.replayFirstTickCacheFlags = null;
       for (const method of ['reset', '_buildSettleComposite', '_ensureLateCachesSync', '_buildCardArtworkCache']) {
         const original = engine[method].bind(engine);
         engine[method] = (...args) => {
@@ -315,6 +317,20 @@ def run_scenario(
           finally { perf.replayStages.push({method, durationMs: performance.now() - started, atMs: performance.now()}); }
         };
       }
+      const originalTickForReplay = engine._tick.bind(engine);
+      engine._tick = (timestamp) => {
+        if (perf.captureReplayTick && perf.replayFirstTickCacheFlags === null) {
+          perf.replayFirstTickCacheFlags = {
+            state: engine.state, time_seconds: engine.time,
+            blurred_scene: !!engine._ref08BlurredScene,
+            flap_blend: !!engine._ref08FlapBlend,
+            card_context: !!engine._cardArtworkContext,
+            settle_composite: !!engine.settleComposite,
+            atMs: performance.now()
+          };
+        }
+        return originalTickForReplay(timestamp);
+      };
       const originalPlay = engine.play.bind(engine);
       engine.play = (...args) => {
         perf.animationStartedAtMs = performance.now();
@@ -343,20 +359,20 @@ def run_scenario(
 
     # A replay must recreate the released phase caches before ticking, then release
     # them again after the 10.8 s sequence completes.
+    page.evaluate("window.__mobilePerf.captureReplayTick = true");
     page.locator("#replay-button").click(timeout=10_000)
     try:
-        page.wait_for_function("""() => {
-          const e = window.envelopeDemo.engine;
-          return e.state === 'playing' && !!e._ref08BlurredScene && !!e._ref08FlapBlend
-            && !!e._cardArtworkContext && !!e.settleComposite;
-        }""", timeout=20_000)
+        page.wait_for_function(
+            "() => window.__mobilePerf.replayFirstTickCacheFlags !== null",
+            timeout=20_000,
+        )
     except PlaywrightTimeoutError as error:
         replay_diagnostic = page.evaluate("""() => {
           const e = window.envelopeDemo.engine, p = window.__mobilePerf;
           return {
-            state: e.state,
-            time_seconds: e.time,
-            cache_flags: {
+            state: e.state, time_seconds: e.time,
+            first_tick_cache_flags: p.replayFirstTickCacheFlags,
+            cache_flags_at_timeout: {
               blurred_scene: !!e._ref08BlurredScene,
               flap_blend: !!e._ref08FlapBlend,
               card_context: !!e._cardArtworkContext,
@@ -368,14 +384,14 @@ def run_scenario(
             browser_errors: p.errors || []
           };
         }""")
-        raise RuntimeError(f"{name}: replay cache setup exceeded 20s; diagnostic={replay_diagnostic}") from error
+        raise RuntimeError(f"{name}: replay did not reach first tick with cache evidence within 20s; diagnostic={replay_diagnostic}") from error
     replay_cache_rehydrated = page.evaluate("""() => {
-      const e = window.envelopeDemo.engine;
+      const flags = window.__mobilePerf.replayFirstTickCacheFlags;
       return {
-        state: e.state,
-        late_caches: !!e._ref08BlurredScene && !!e._ref08FlapBlend,
-        card_cache: !!e._cardArtworkContext,
-        settle_cache: !!e.settleComposite
+        state: flags.state, time_seconds: flags.time_seconds,
+        late_caches: flags.blurred_scene && flags.flap_blend,
+        card_cache: flags.card_context, settle_cache: flags.settle_composite,
+        first_tick_at_ms: flags.atMs
       };
     }""")
     page.wait_for_function(
