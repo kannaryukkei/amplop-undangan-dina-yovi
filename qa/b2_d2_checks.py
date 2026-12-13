@@ -201,7 +201,7 @@ def main() -> int:
     if asset.shape != (612, 684, 4):
         raise RuntimeError("Unexpected D2 asset dimensions")
 
-    # D2 permits exactly one engine adjustment: stop the card at the envelope's final interior row.
+    # D2 engine delta is limited to loading a D1 shadow mask and using it only for the shadow pass.
     baseline_engine_blob = subprocess.check_output(
         ["git", "rev-parse", f"{args.baseline_ref}:src/engine.js"], cwd=ROOT, text=True
     ).strip()
@@ -343,7 +343,7 @@ def main() -> int:
         "frame_comparisons": frame_results,
         "b1_counts": b1_counts,
         "open_owner_decisions": [t["name"] for t in b1_open],
-        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1."
+        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1; physical backing is continuous and its shadow mask remains the exact D1 silhouette."
     }
     (out / "D2_QA_RESULTS.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
