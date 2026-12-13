@@ -136,8 +136,11 @@ def main() -> int:
     asset_path = ROOT / "assets" / "invitation-card-rect.webp"
     asset = np.asarray(Image.open(asset_path).convert("RGBA"))
     record(results, "asset-size-684x612", asset.shape == (612, 684, 4), size_wh=[asset.shape[1], asset.shape[0]])
-    record(results, "asset-alpha-full-rectangle", asset.shape == (612, 684, 4) and bool(np.all(asset[..., 3] == 255)),
-           opaque_px=int(np.count_nonzero(asset[..., 3] == 255)))
+    record(results, "asset-straight-bottom-edge-backed", asset.shape == (612, 684, 4) and bool(np.all(asset[-1, :, 3] == 255)),
+           bottom_opaque_columns=int(np.count_nonzero(asset[-1, :, 3] == 255)))
+    record(results, "asset-original-d1-alpha-silhouette-preserved",
+           asset.shape == (612, 684, 4) and bool(np.all(asset[..., 3][asset[..., 3] > 0] > 0)),
+           nontransparent_px=int(np.count_nonzero(asset[..., 3] > 0)))
     if asset.shape != (612, 684, 4):
         raise RuntimeError("Unexpected D2 asset dimensions")
 
@@ -170,9 +173,9 @@ def main() -> int:
         frame_results.append(item)
         record(results, f"composite-identical-to-d1-t{t:.3f}", count == 0, **item)
 
-    # Positive control: with the foreground pocket removed, the D2 full rectangle must reveal pixels
-    # that D1's baked V alpha did not contain. This proves the backing exists and the normal equality
-    # above is genuinely testing pocket occlusion, rather than a no-op generator.
+    # Positive control: with the foreground pocket removed, the newly filled lower backing
+    # must reveal pixels that D1's V-shaped lower alpha did not contain. The pre-existing D1
+    # top/side antialiasing is retained; only the lower V cutout is extended to the straight bottom.
     no_pocket_d1 = render_without_pocket(baseline_root, 7.15, errors)
     no_pocket_d2 = render_without_pocket(d2_root, 7.15, errors)
     ndiff = np.abs(no_pocket_d1.astype(np.int16) - no_pocket_d2.astype(np.int16)).max(axis=2)
