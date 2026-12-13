@@ -106,6 +106,7 @@ async preload(){
   this._buildSettleComposite();
   this.render(0);
   this.state='preview';this._emitState();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   this.state='loading-secondary';this._emitState();
   Object.assign(this.assets,await loadGroup(deferred));
   this._buildCardArtworkCache();
