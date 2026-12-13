@@ -46,7 +46,7 @@ const OPEN_FLAP=Object.freeze({scale:1.125,dx:3,tipRadius:88,shoulder:100,xl:80,
 const ref06CardPoseWeight=t=>t<=2.4||t>=7.15?0:t<=6.38?smoothStep5(segment(t,2.4,6.38)):1-smoothStep5(segment(t,6.38,7.15));
 const MID_EXTRACTION_V_FRACTION=.35,midExtractionProgress=t=>easeOut(segment(t,2.72,3.55));
 const DEFAULTS={assetBase:'assets/',assetMap:null,onComplete:null,onProgress:null,onStateChange:null};
-function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Could not load asset: '+src));im.src=src;});}
+function loadImage(src,priority='auto'){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Could not load asset: '+src));if('fetchPriority'in im)im.fetchPriority=priority;im.src=src;});}
 function tipSliver(ctx,A,L,R,r,m=4){const a=Math.hypot(L.x-A.x,L.y-A.y),b=Math.hypot(R.x-A.x,R.y-A.y),u={x:(L.x-A.x)/a,y:(L.y-A.y)/a},v={x:(R.x-A.x)/b,y:(R.y-A.y)/b},beta=Math.acos(clamp(u.x*v.x+u.y*v.y,-1,1))/2,t=r/Math.tan(beta),bx=u.x+v.x,by=u.y+v.y,bl=Math.hypot(bx,by),bis={x:bx/bl,y:by/bl},d=r/Math.sin(beta),c={x:A.x+bis.x*d,y:A.y+bis.y*d},p1={x:A.x+u.x*t,y:A.y+u.y*t},p2={x:A.x+v.x*t,y:A.y+v.y*t},out=(w)=>{const n={x:w.y,y:-w.x};return n.x*bis.x+n.y*bis.y>0?{x:-n.x,y:-n.y}:n;},n1=out(u),n2=out(v),q1={x:p1.x+n1.x*m,y:p1.y+n1.y*m},q2={x:p2.x+n2.x*m,y:p2.y+n2.y*m};ctx.moveTo(q1.x,q1.y);ctx.lineTo(p1.x,p1.y);ctx.arc(c.x,c.y,r,Math.atan2(p1.y-c.y,p1.x-c.x),Math.atan2(p2.y-c.y,p2.x-c.x),false);ctx.lineTo(q2.x,q2.y);ctx.lineTo(q2.x-bis.x*(t+120),q2.y-bis.y*(t+120));ctx.lineTo(q1.x-bis.x*(t+120),q1.y-bis.y*(t+120));ctx.closePath();}
 function flapOutline(ctx,A,L,R,round,rf,ox=0,oy=0){const xl=OPEN_FLAP.xl,xr=OPEN_FLAP.xr,hit=(P,x)=>{const t=(x-A.x)/(P.x-A.x);return t>=1?P:{x,y:A.y+t*(P.y-A.y)};},cl=hit(L,xl),cr=hit(R,xr);ctx.moveTo(xl+ox,L.y+oy);ctx.arcTo(cl.x+ox,cl.y+oy,A.x+ox,A.y+oy,rf);ctx.arcTo(A.x+ox,A.y+oy,cr.x+ox,cr.y+oy,round);ctx.arcTo(cr.x+ox,cr.y+oy,xr+ox,R.y+oy,rf);ctx.lineTo(xr+ox,R.y+oy);ctx.closePath();}
 function affine(s0,s1,s2,d0,d1,d2){const det=(s1.x-s0.x)*(s2.y-s0.y)-(s2.x-s0.x)*(s1.y-s0.y);if(Math.abs(det)<1e-5)return null;const a=((d1.x-d0.x)*(s2.y-s0.y)-(d2.x-d0.x)*(s1.y-s0.y))/det,c=((d2.x-d0.x)*(s1.x-s0.x)-(d1.x-d0.x)*(s2.x-s0.x))/det,b=((d1.y-d0.y)*(s2.y-s0.y)-(d2.y-d0.y)*(s1.y-s0.y))/det,d=((d2.y-d0.y)*(s1.x-s0.x)-(d1.y-d0.y)*(s2.x-s0.x))/det;return{a,b,c,d,e:d0.x-a*s0.x-c*s0.y,f:d0.y-b*s0.x-d*s0.y};}
@@ -100,15 +100,16 @@ async preload(){
  const map=this.options.assetMap||{};
  const critical={scene:'scene-static.webp',body:'envelope-body-open.webp',innerMouth:'inner-mouth.webp',pocket:'front-pocket.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
  const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};
- const loadGroup=async files=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file)])));
+ const loadGroup=async(files,priority)=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file,priority)])));
  try{
-  Object.assign(this.assets,await loadGroup(critical));
+  const deferredPromise=loadGroup(deferred,'low');
+  Object.assign(this.assets,await loadGroup(critical,'high'));
   this._buildSettleComposite();
   this.render(0);
   this.state='preview';this._emitState();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   this.state='loading-secondary';this._emitState();
-  Object.assign(this.assets,await loadGroup(deferred));
+  Object.assign(this.assets,await deferredPromise);
   this._buildCardArtworkCache();
   this.render(0);
   this.state='ready';this._emitState();
