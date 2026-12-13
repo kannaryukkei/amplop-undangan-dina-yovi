@@ -307,7 +307,7 @@ def run_scenario(
         finally { perf.engineTickWorkMs.push(performance.now() - started); }
       };
       perf.renderStages = {};
-      for (const method of ['_drawBackground', '_drawEnvelopeLayers', '_drawFlap', '_drawCard', '_registeredCardArtwork', '_drawPocket', '_drawSeal', '_drawCurvedBackFlap', '_drawHoldRim']) {
+      for (const method of ['_drawBackground', '_drawEnvelopeLayers', '_drawFlap', '_registeredCardArtwork', '_drawPocket', '_drawSeal', '_drawCurvedBackFlap', '_drawHoldRim']) {
         if (typeof engine[method] !== 'function') continue;
         const original = engine[method].bind(engine);
         engine[method] = (...args) => {
@@ -319,6 +319,30 @@ def run_scenario(
           }
         };
       }
+      // Split _drawCard's own Canvas drawImage costs without touching engine code.
+      const originalDrawCard = engine._drawCard.bind(engine);
+      engine._drawCard = (ctx, ...args) => {
+        const started = performance.now();
+        const originalDrawImage = ctx.drawImage;
+        ctx.drawImage = function(source, ...drawArgs) {
+          const callStarted = performance.now();
+          let label = 'other';
+          if (source === engine.assets.cardShadow) label = 'card_shadow';
+          else if (source === engine._cardArtworkCanvas) label = 'registered_card_artwork';
+          else if (source === engine.assets.card) label = 'raw_card_artwork';
+          try { return originalDrawImage.call(this, source, ...drawArgs); }
+          finally {
+            const rows = perf.renderStages['drawImage_' + label] || (perf.renderStages['drawImage_' + label] = []);
+            rows.push(performance.now() - callStarted);
+          }
+        };
+        try { return originalDrawCard(ctx, ...args); }
+        finally {
+          ctx.drawImage = originalDrawImage;
+          const rows = perf.renderStages._drawCard_total || (perf.renderStages._drawCard_total = []);
+          rows.push(performance.now() - started);
+        }
+      };
       perf.replayStages = [];
       perf.captureReplayTick = false;
       perf.replayFirstTickCacheFlags = null;
