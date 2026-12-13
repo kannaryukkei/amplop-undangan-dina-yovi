@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""D2 rectangular-card prototype QA. No repository asset is committed by this runner."""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "qa"))
+import b2_cp2_checks as cp2  # noqa: E402
+
+TIMES = (0.78, 1.90, 1.92, 2.04, 2.166, 2.40, 2.72, 3.55, 4.40,
+         5.50, 6.38, 6.80, 7.14, 7.15, 7.20, 8.50, 10.80)
+D1_ENGINE_BLOB = "6d78612488a0a37a185c0b73365956869bc2e858"
+OD1_NAME = "c7-owner-silhouette-t2.40"
+
+
+def sha256(a: np.ndarray) -> str:
+    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+
+
+def record(rows: list[dict], name: str, ok: bool, **details) -> None:
+    rows.append({"name": name, "result": "PASS" if ok else "FAIL", **details})
+    print(("PASS " if ok else "FAIL ") + name + " " + json.dumps(details, default=str), flush=True)
+
+
+def render_without_pocket(root: Path, t: float, errors: list[str]) -> np.ndarray:
+    server, base = cp2.serve(root)
+    try:
+        with sync_playwright() as pw:
+            browser = cp2.launch(pw)
+            page = browser.new_page(viewport={"width": 941, "height": 1672}, device_scale_factor=1)
+            page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+            page.on("requestfailed", lambda r: errors.append(f"requestfailed: {r.url}"))
+            page.on("console", lambda m: errors.append(f"console.error: {m.text}") if m.type == "error" else None)
+            page.on("response", lambda r: errors.append(f"HTTP {r.status}: {r.url}") if r.status >= 400 and not r.url.endswith("/favicon.ico") else None)
+            page.goto(base + "/index.html")
+            page.wait_for_function("!!window.DZEnvelopeEngine", timeout=30000)
+            data_url = page.evaluate("""async (t) => {
+              const e = window.__e, drawPocket = e._drawPocket;
+              e._drawPocket = () => {};
+              e.render(t);
+              const url = e.canvas.toDataURL('image/png');
+              e._drawPocket = drawPocket;
+              e.render(t);
+              return url;
+            }""", t)
+            browser.close()
+        return np.asarray(Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1]))).convert("RGB"))
+    finally:
+        server.shutdown()
+
+
+def patch_d1_b1_suite(scratch: Path) -> list[dict]:
+    """Apply the already-approved D1 scratch retargets, then only the two D2 asset-contract retargets."""
+    applied = []
+    for rel, old, new, why in cp2.b1_retargets(scratch):
+        p = scratch / rel
+        text = p.read_text(encoding="utf-8")
+        n = text.count(old)
+        if n != 1:
+            raise RuntimeError(f"D1 retarget must match once ({n}): {rel}: {old!r}")
+        p.write_text(text.replace(old, new), encoding="utf-8")
+        applied.append({"file": rel, "why": why})
+
+    c3 = scratch / "qa" / "b1_c3.py"
+    c3_text = c3.read_text(encoding="utf-8")
+    if cp2.D1_RESIDUAL_MARKER in c3_text:
+        raise RuntimeError("D1 residual marker already exists in scratch QA")
+    c3.write_text(c3_text + cp2.D1_RESIDUAL_SNIPPET, encoding="utf-8")
+    applied.append({"file": "qa/b1_c3.py", "why": "approved D1 residual declaration, unchanged from CP2"})
+
+    p = scratch / "qa" / "b1_checks.py"
+    text = p.read_text(encoding="utf-8")
+    old = (
+        "alpha_match = (card_asset.shape[:2] == (612, 684) and edge_lengths_match\n"
+        "                       and max_edge_error is not None and max_edge_error <= 2.0)"
+    )
+    new = (
+        "alpha_match = (card_asset.shape[:2] == (612, 684) and "
+        "bool(np.all(card_asset[..., 3] == 255)))"
+    )
+    if text.count(old) != 1:
+        raise RuntimeError("D2 alpha-contract retarget did not match exactly once")
+    text = text.replace(old, new)
+    old = "rec('card-alpha-matches-ref07-silhouette', alpha_match,"
+    new = "rec('card-asset-is-full-rectangle', alpha_match,"
+    if text.count(old) != 1:
+        raise RuntimeError("D2 full-rectangle test label did not match exactly once")
+    text = text.replace(old, new)
+    old = "lower_corners_clear = (int(card_asset[-8:, :24, 3].max()) == 0 and int(card_asset[-8:, -24:, 3].max()) == 0)"
+    new = "lower_corners_clear = bool(np.all(card_asset[..., 3] == 255))"
+    if text.count(old) != 1:
+        raise RuntimeError("D2 lower-corner retarget did not match exactly once")
+    text = text.replace(old, new)
+    old = "rec('card-lower-corners-transparent', lower_corners_clear,"
+    new = "rec('card-full-rectangle-alpha-opaque', lower_corners_clear,"
+    if text.count(old) != 1:
+        raise RuntimeError("D2 opaque-rectangle test label did not match exactly once")
+    text = text.replace(old, new)
+    p.write_text(text, encoding="utf-8")
+    applied.append({"file": "qa/b1_checks.py", "why": "D2: silhouette alpha and transparent-corner assertions retargeted to opaque full rectangle"})
+    return applied
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "forensics" / "b2" / "envelope" / "d2" / "qa"))
+    ap.add_argument("--baseline-ref", default="HEAD")
+    args = ap.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    results: list[dict] = []
+    errors: list[str] = []
+
+    asset_path = ROOT / "assets" / "invitation-card-rect.webp"
+    asset = np.asarray(Image.open(asset_path).convert("RGBA"))
+    record(results, "asset-size-684x612", asset.shape == (612, 684, 4), size_wh=[asset.shape[1], asset.shape[0]])
+    record(results, "asset-alpha-full-rectangle", asset.shape == (612, 684, 4) and bool(np.all(asset[..., 3] == 255)),
+           opaque_px=int(np.count_nonzero(asset[..., 3] == 255)))
+    if asset.shape != (612, 684, 4):
+        raise RuntimeError("Unexpected D2 asset dimensions")
+
+    # Verify the engine is still the exact D1 engine reviewed and accepted by CP2.
+    engine_blob = subprocess.check_output(["git", "hash-object", "src/engine.js"], cwd=ROOT, text=True).strip()
+    record(results, "d1-engine-unchanged", engine_blob == D1_ENGINE_BLOB, actual=engine_blob, expected=D1_ENGINE_BLOB)
+
+    # Build D1 baseline from the exact checked-out commit and D2 candidate from the working tree.
+    baseline_root = Path(tempfile.mkdtemp(prefix="b2d2-d1-"))
+    d2_root = Path(tempfile.mkdtemp(prefix="b2d2-candidate-"))
+    cp2.export_ref(args.baseline_ref, baseline_root)
+    cp2.copy_worktree(d2_root)
+
+    baseline_frames = cp2.render(baseline_root, TIMES, errors)
+    candidate_frames = cp2.render(d2_root, TIMES, errors)
+    frame_results = []
+    for t in TIMES:
+        a, b = baseline_frames[t], candidate_frames[t]
+        diff = np.abs(a.astype(np.int16) - b.astype(np.int16))
+        mask = np.any(diff != 0, axis=2)
+        count = int(mask.sum())
+        coords = np.argwhere(mask)
+        bbox = None
+        if len(coords):
+            bbox = [int(coords[:, 1].min()), int(coords[:, 0].min()),
+                    int(coords[:, 1].max()) + 1, int(coords[:, 0].max()) + 1]
+            amplified = np.clip(diff.max(axis=2) * 8, 0, 255).astype(np.uint8)
+            Image.fromarray(np.repeat(amplified[..., None], 3, axis=2)).save(out / f"d2_vs_d1_diff_t{t:.3f}.png")
+        item = {"time": t, "changed_px": count, "max_channel_delta": int(diff.max()), "bbox_xyxy": bbox}
+        frame_results.append(item)
+        record(results, f"composite-identical-to-d1-t{t:.3f}", count == 0, **item)
+
+    # Positive control: with the foreground pocket removed, the D2 full rectangle must reveal pixels
+    # that D1's baked V alpha did not contain. This proves the backing exists and the normal equality
+    # above is genuinely testing pocket occlusion, rather than a no-op generator.
+    no_pocket_d1 = render_without_pocket(baseline_root, 7.15, errors)
+    no_pocket_d2 = render_without_pocket(d2_root, 7.15, errors)
+    ndiff = np.abs(no_pocket_d1.astype(np.int16) - no_pocket_d2.astype(np.int16)).max(axis=2)
+    nmask = ndiff > 0
+    ncoords = np.argwhere(nmask)
+    nbbox = ([int(ncoords[:, 1].min()), int(ncoords[:, 0].min()),
+              int(ncoords[:, 1].max()) + 1, int(ncoords[:, 0].max()) + 1] if len(ncoords) else None)
+    Image.fromarray(no_pocket_d2).save(out / "d2_no_pocket_positive_control_t7.15.png")
+    record(results, "positive-control-rectangular-backing-is-visible-with-pocket-disabled",
+           int(nmask.sum()) > 100, changed_px=int(nmask.sum()), bbox_xyxy=nbbox)
+
+    record(results, "no-browser-errors-or-failed-requests", not errors, errors=errors[:20])
+    for t, img in candidate_frames.items():
+        if t in (2.40, 6.38, 7.15):
+            Image.fromarray(img).save(out / f"d2_full_frame_t{t:.3f}.png")
+
+    # Run the complete B1 regression suite on a scratch tree with exact-once D1 retargets
+    # and only the two D2 card-alpha contract retargets. The checked-in B1 files remain unchanged.
+    scratch = Path(tempfile.mkdtemp(prefix="b2d2-b1-"))
+    cp2.copy_worktree(scratch)
+    applied = patch_d1_b1_suite(scratch)
+    b1_log = out / "b1_d2_retargeted.log"
+    rc = subprocess.run([sys.executable, "-u", "qa/b1_checks.py", str(out / "b1_out")],
+                        cwd=scratch, stdout=b1_log.open("w", encoding="utf-8"),
+                        stderr=subprocess.STDOUT, timeout=300).returncode
+    b1_results_path = scratch / "qa" / "b1-results.json"
+    b1_data = json.loads(b1_results_path.read_text(encoding="utf-8")) if b1_results_path.exists() else {}
+    b1_tests = b1_data.get("tests", [])
+    b1_counts = {}
+    for test in b1_tests:
+        b1_counts[test["result"]] = b1_counts.get(test["result"], 0) + 1
+    b1_bad = [t for t in b1_tests if t["result"] in ("FAIL", "INCONCLUSIVE")]
+    b1_open = [t for t in b1_tests if t["result"] == "OPEN_OWNER_DECISION"]
+    record(results, "b1-regression-suite-d2-retargeted", rc == 0 and len(b1_bad) == 0 and len(b1_tests) == 89,
+           returncode=rc, total=len(b1_tests), counts=b1_counts,
+           open_owner_decisions=[t["name"] for t in b1_open], failures=[t["name"] for t in b1_bad],
+           exact_retargets=applied)
+    if b1_results_path.exists():
+        shutil.copy2(b1_results_path, out / "b1_d2_retargeted_results.json")
+
+    # D1 apex geometry remains visible in the same full frames; explicitly re-run the Ref07 ±2 px gate.
+    ref07 = cp2.load_rgb(ROOT / "reference" / "07.webp")
+    for t in (7.14, 7.15, 7.20):
+        gate = cp2.apex_gate(candidate_frames[t], ref07)
+        record(results, f"d1-apex-gate-retained-t{t:.2f}", bool(gate["ok"]),
+               max_abs_err_px=gate["max_abs_err_px"], columns=gate["columns"],
+               tolerance_px=cp2.TOL_PX, gate_x=[cp2.GATE_X[0], cp2.GATE_X[-1]])
+
+    bad = [r for r in results if r["result"] == "FAIL"]
+    summary = {
+        "overall": "PASS_WITH_OPEN_OWNER_DECISION" if not bad and b1_open else ("PASS" if not bad else "FAIL"),
+        "counts": {
+            "PASS": sum(r["result"] == "PASS" for r in results),
+            "FAIL": sum(r["result"] == "FAIL" for r in results),
+            "OPEN_OWNER_DECISION": len(b1_open),
+        },
+        "branch": subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip(),
+        "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "times": list(TIMES),
+        "frame_comparisons": frame_results,
+        "b1_counts": b1_counts,
+        "open_owner_decisions": [t["name"] for t in b1_open],
+        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1."
+    }
+    (out / "D2_QA_RESULTS.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
