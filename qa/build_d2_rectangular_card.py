@@ -71,11 +71,21 @@ def main() -> None:
         old_visible_rows = np.flatnonzero(d1[:, x, 3] > 0)
         if not len(old_visible_rows):
             raise RuntimeError(f"D2: D1 card has no visible alpha in column {x}")
-        stop = max(paper_stop, int(old_visible_rows[-1]))
-        if stop + 1 < 612:
-            candidate[stop + 1:, x, :3] = candidate[stop, x, :3]
-            candidate[stop + 1:, x, 3] = 255
-            extension_px += 612 - stop - 1
+        alpha_start = int(old_visible_rows[-1]) + 1
+        if alpha_start < 612:
+            # Preserve true Ref07 paper RGB between the old D1 edge and its last paper
+            # row. Below the real paper, replicate that last paper pixel; never copy
+            # pocket/background pixels into the hidden card backing.
+            if alpha_start <= paper_stop:
+                candidate[alpha_start:paper_stop + 1, x, :3] = crop[alpha_start:paper_stop + 1, x, :3]
+                fill_from = paper_stop
+            else:
+                fill_from = paper_stop
+            candidate[max(alpha_start, fill_from + 1):, x, :3] = crop[fill_from, x, :3]
+            candidate[alpha_start:, x, 3] = 255
+            extension_px += 612 - alpha_start
+        elif int(d1[-1, x, 3]) != 255:
+            raise RuntimeError(f"D2: existing bottom pixel is not opaque in column {x}")
 
     # The existing D1 card pixels (including their alpha fringe) must remain byte-identical.
     if not np.array_equal(candidate[..., :3][visible_mask], original_visible_rgb):
