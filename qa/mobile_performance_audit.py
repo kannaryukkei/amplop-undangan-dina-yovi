@@ -205,6 +205,7 @@ def run_scenario(
     cpu_throttle_rate: int,
     network_profile: str,
     render_dpr_override: float | None = None,
+    staged_scene: bool = False,
 ) -> dict[str, Any]:
     context = browser.new_context(
         viewport=VIEWPORT,
@@ -246,7 +247,7 @@ def run_scenario(
     page.on("request", lambda request: requests.append({
         "url": request.url, "method": request.method, "resource_type": request.resource_type
     }))
-    page.goto(base_url + "/index.html", wait_until="domcontentloaded", timeout=120_000)
+    page.goto(base_url + "/index.html" + ("?stagedScene=1" if staged_scene else ""), wait_until="domcontentloaded", timeout=120_000)
     try:
         page.wait_for_function(
             "document.querySelector('.stage')?.dataset.state === 'ready'",
@@ -589,6 +590,7 @@ def run_scenario(
 
     result = {
         "scenario": name,
+        "staged_scene_loading": staged_scene,
         "emulation": {
             "viewport_css_px": VIEWPORT,
             "device_scale_factor": DPR,
@@ -705,10 +707,16 @@ def main() -> int:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
             scenarios.append(run_scenario(
-                browser, base_url, out, "mobile-standard", 1, "unthrottled",
+                browser, base_url, out, "mobile-standard-baseline", 1, "unthrottled",
             ))
             scenarios.append(run_scenario(
-                browser, base_url, out, "mobile-constrained", 4, "slow-4g",
+                browser, base_url, out, "mobile-standard-staged", 1, "unthrottled", staged_scene=True,
+            ))
+            scenarios.append(run_scenario(
+                browser, base_url, out, "mobile-constrained-baseline", 4, "slow-4g",
+            ))
+            scenarios.append(run_scenario(
+                browser, base_url, out, "mobile-constrained-staged", 4, "slow-4g", staged_scene=True,
             ))
             browser.close()
     finally:
