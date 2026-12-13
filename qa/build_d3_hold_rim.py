@@ -19,7 +19,7 @@ from b1_geometry import W, H, REF, load_rgb  # noqa: E402
 OUT = P.AS / "hold-rim-ref07.webp"
 REPORT_DIR = ROOT / "forensics" / "b2" / "envelope" / "d3"
 X_RANGE = (252, 690)      # scene x range after adding a horizontal feather around the central rim patch.
-X_CORE = (300, 642)       # full-strength central rim span; previous bounds remain fully covered.
+X_CORE = (300, 643)       # full-strength central rim span; previous bounds remain fully covered.
 HORIZONTAL_FEATHER = 48  # smooth 48 px fade at each side to avoid vertical texture seams.
 CARD_X0, CARD_Y0 = 120, 560
 CARD_W, CARD_H = 684, 612
@@ -89,6 +89,10 @@ def main() -> None:
             else:
                 vertical_alpha = int(round(255 * (1 - (delta - CORE_ROWS) / FEATHER_ROWS)))
             alpha = int(round(vertical_alpha * horizontal_weight))
+            # Keep the fractional side feather below full opacity, even where rounding
+            # would otherwise turn a 0.998x weight into 255 at the core boundary.
+            if horizontal_weight < 1.0:
+                alpha = min(alpha, 254)
             if alpha <= 0:
                 continue
             overlay[y, scene_x, :3] = ref07[y, scene_x]
