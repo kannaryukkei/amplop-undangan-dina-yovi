@@ -306,6 +306,19 @@ def run_scenario(
         try { return originalTick(timestamp); }
         finally { perf.engineTickWorkMs.push(performance.now() - started); }
       };
+      perf.renderStages = {};
+      for (const method of ['_drawBackground', '_drawEnvelopeLayers', '_drawFlap', '_drawCard', '_drawPocket', '_drawSeal', '_drawCurvedBackFlap', '_drawHoldRim']) {
+        if (typeof engine[method] !== 'function') continue;
+        const original = engine[method].bind(engine);
+        engine[method] = (...args) => {
+          const started = performance.now();
+          try { return original(...args); }
+          finally {
+            const rows = perf.renderStages[method] || (perf.renderStages[method] = []);
+            rows.push(performance.now() - started);
+          }
+        };
+      }
       perf.replayStages = [];
       perf.captureReplayTick = false;
       perf.replayFirstTickCacheFlags = null;
@@ -355,6 +368,21 @@ def run_scenario(
       animationCompletedAtMs: window.__mobilePerf.animationCompletedAtMs
     })""")
     playback_summary = summarize_frame_metrics(playback)
+    playback_summary["render_stage_work_ms"] = page.evaluate("""() => {
+      const result = {};
+      for (const [name, values] of Object.entries(window.__mobilePerf.renderStages || {})) {
+        const sorted = [...values].sort((a,b) => a-b);
+        const at = q => sorted.length ? Number((sorted[(sorted.length-1)*q|0]).toFixed(3)) : null;
+        result[name] = {
+          count: values.length,
+          total: Number(values.reduce((a,b)=>a+b,0).toFixed(3)),
+          p50: at(.5),
+          p95: at(.95),
+          max: Number(Math.max(...values).toFixed(3))
+        };
+      }
+      return result;
+    }""")
     surfaces_after_playback = page.evaluate(canvas_surface_report())
 
     # A replay must recreate the released phase caches before ticking, then release
