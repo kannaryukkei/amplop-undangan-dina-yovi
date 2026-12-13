@@ -365,7 +365,7 @@ play(){
 _tick(now){if(this.state!=='playing')return;this.time=Math.min(TIMELINE.duration,(now-this.startTime)/1000);this.render(this.time);this._notifyProgress(this.time);if(this.time>=TIMELINE.duration){this.finish();return;}this.raf=requestAnimationFrame(this._tick.bind(this));}
 finish(){cancelAnimationFrame(this.raf);this.raf=0;this.time=TIMELINE.duration;this.render(this.time);this.state='complete';this._emitState();if(!this.completeNotified){this.completeNotified=true;this.options.onComplete?.();}this.resolvePlay?.();this.resolvePlay=null;}
 skip(){this.finish();}
-reset(){cancelAnimationFrame(this.raf);this.raf=0;this.time=0;this.state='ready';this.completeNotified=false;this.render(0);this._emitState();return this;}
+reset(){cancelAnimationFrame(this.raf);this.raf=0;this.time=0;this.state='ready';this.completeNotified=false;if(!this.settleComposite)this._buildSettleComposite();this.render(0);this._emitState();return this;}
 destroy(){cancelAnimationFrame(this.raf);this.raf=0;window.removeEventListener('resize',this._resize);this.state='destroyed';this._emitState();}
 }
 DZEnvelopeEngine.TIMELINE=TIMELINE;DZEnvelopeEngine.create=(canvas,options)=>new DZEnvelopeEngine(canvas,options);window.DZEnvelopeEngine=DZEnvelopeEngine;
