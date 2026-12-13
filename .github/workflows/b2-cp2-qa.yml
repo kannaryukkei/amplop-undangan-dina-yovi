@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      CP2_OUT: ${{ runner.temp }}/b2-cp2-qa
+      CP2_OUT: ${{ github.workspace }}/.cp2-qa-output
     steps:
       - name: Checkout the exact pushed branch commit
         uses: actions/checkout@v4
@@ -135,6 +135,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: b2-cp2-qa-${{ github.run_id }}
-          path: ${{ runner.temp }}/b2-cp2-qa/
+          path: ${{ github.workspace }}/.cp2-qa-output/
           if-no-files-found: warn
           retention-days: 30
