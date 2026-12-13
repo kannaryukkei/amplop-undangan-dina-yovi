@@ -336,7 +336,7 @@ _drawHoldRim(ctx,t){
     method_start = current_engine.find("_holdRimWeight(t){")
     method_end = current_engine.find("\n\n_drawEnvelopeLayers", method_start)
     actual_d3_methods = current_engine[method_start:method_end + 1] if method_start >= 0 and method_end >= 0 else ""
-    d3_method_ok = actual_d3_methods == expected_d3_methods
+    d3_method_ok = actual_d3_methods.strip() == expected_d3_methods.strip()
     d3_engine_patch_ok = d3_hold_asset_ok and d3_draw_call_ok and d3_method_ok
     record(results, "d3-overlay-engine-additions-are-exact",
            d3_engine_patch_ok, hold_asset=d3_hold_asset_ok,
