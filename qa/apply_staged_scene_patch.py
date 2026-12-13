@@ -15,8 +15,8 @@ replacements = [
         " const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};",
     ),
     (
-        "  const deferredResult=await deferredPromise;\\n  if(deferredResult.error)throw deferredResult.error;\\n  Object.assign(this.assets,deferredResult.value);\\n  this._buildCardArtworkCache();",
-        "  this._deferredAssetsPromise=deferredPromise.then(result=>{\\n   if(result.error)throw result.error;\\n   Object.assign(this.assets,result.value);\\n   this._buildCardArtworkCache();\\n   this._scheduleLateCaches();\\n   return true;\\n  });",
+        "  const deferredResult=await deferredPromise;\n  if(deferredResult.error)throw deferredResult.error;\n  Object.assign(this.assets,deferredResult.value);\n  this._buildCardArtworkCache();",
+        "  this._deferredAssetsPromise=deferredPromise.then(result=>{\n   if(result.error)throw result.error;\n   Object.assign(this.assets,result.value);\n   this._buildCardArtworkCache();\n   this._scheduleLateCaches();\n   return true;\n  });",
     ),
     (
         "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));",
