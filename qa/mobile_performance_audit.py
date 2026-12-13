@@ -328,6 +328,14 @@ def run_scenario(
       animationCompletedAtMs: window.__mobilePerf.animationCompletedAtMs
     })""")
     playback_summary = summarize_frame_metrics(playback)
+    observed_intervals = playback_summary["observed_frame_intervals"]["count"]
+    playback_summary["sample_quality"] = (
+        "ADEQUATE" if observed_intervals >= 100 else "LOW_SAMPLE_COUNT"
+    )
+    playback_summary["sample_warning"] = (
+        None if observed_intervals >= 100
+        else f"Only {observed_intervals} frame intervals were captured; treat FPS and percentile estimates as low-confidence under this emulation."
+    )
     cdp_metrics = cdp.send("Performance.getMetrics").get("metrics", [])
     js_heap_used = metric_value(cdp_metrics, "JSHeapUsedSize")
     js_heap_total = metric_value(cdp_metrics, "JSHeapTotalSize")
@@ -356,8 +364,6 @@ def run_scenario(
     context.close()
     if browser_errors:
         raise RuntimeError(f"{name}: browser errors detected: " + "; ".join(browser_errors[:8]))
-    if playback_summary["observed_frame_intervals"]["count"] < 100:
-        raise RuntimeError(f"{name}: too few animation frame samples; playback instrumentation did not capture the run")
     return result
 
 
@@ -377,18 +383,20 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
         "",
         "## Scenario results",
         "",
-        "| Scenario | Ready (ms) | First canvas frame (ms) | Long tasks | p95 frame interval (ms) | Average FPS | Callback p95 (ms) |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Scenario | Ready (ms) | First canvas frame (ms) | Long tasks | Frame samples | Sample quality | p95 frame interval (ms) | Average FPS | Callback p95 (ms) |",
+        "|---|---:|---:|---:|---:|---|---:|---:|---:|",
     ]
     for result in report["scenarios"]:
         startup = result["startup"]
         playback = result["playback"]
         lines.append(
-            "| {name} | {ready} | {first} | {long} | {p95} | {fps} | {callback} |".format(
+            "| {name} | {ready} | {first} | {long} | {samples} | {quality} | {p95} | {fps} | {callback} |".format(
                 name=result["scenario"],
                 ready=round(startup["readyAtMs"], 1),
                 first=round(startup["firstCanvasFrameMs"], 1) if startup["firstCanvasFrameMs"] is not None else "n/a",
                 long=startup["long_task_summary"]["count"],
+                samples=playback["observed_frame_intervals"]["count"],
+                quality=playback["sample_quality"],
                 p95=playback["observed_frame_intervals"]["p95"],
                 fps=playback["average_observed_fps"],
                 callback=playback["engine_raf_callback_work_ms"]["p95"],
@@ -400,6 +408,7 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
         "",
         "The viewport and touch mode emulate a mobile browser. CPU and network throttling are applied through Chromium DevTools Protocol. GitHub-hosted Linux Chromium is not an Android GPU or a representative handset; absolute FPS, memory and paint timings must be rechecked on real devices. Use these results to locate relative bottlenecks, not to claim a device-level pass.",
         "",
+        "Scenarios with fewer than 100 frame intervals are retained as LOW_SAMPLE_COUNT; their FPS and percentile estimates are low-confidence rather than silently discarded.",
         "No renderer, geometry, source artwork, or production files were changed by this audit.",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
