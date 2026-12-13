@@ -63,8 +63,10 @@ def main() -> None:
     # Extend only hidden backing RGB. Retain every existing D1 pixel where it was visible.
     for x in range(684):
         y = int(last[x])
-        if y + 1 < 612:
-            candidate[y + 1:, x, :3] = candidate[y, x, :3]
+        old_visible_rows = np.flatnonzero(d1[:, x, 3] > 0)
+        stop = max(y, int(old_visible_rows[-1]) if len(old_visible_rows) else y)
+        if stop + 1 < 612:
+            candidate[stop + 1:, x, :3] = candidate[stop, x, :3]
 
     # Physical stationery is a complete rectangle. Its lower extension must be occluded
     # by the existing front-pocket path; the render QA compares the complete composite to D1.
