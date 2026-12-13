@@ -1,0 +1,46 @@
+{
+  "errors": [],
+  "burgundy_on_cream": [
+    {
+      "t": 1.8,
+      "burgundy_px_on_cream": 1859
+    },
+    {
+      "t": 1.9,
+      "burgundy_px_on_cream": 1861
+    },
+    {
+      "t": 1.94,
+      "burgundy_px_on_cream": 1844
+    },
+    {
+      "t": 1.98,
+      "burgundy_px_on_cream": 1862
+    },
+    {
+      "t": 2.02,
+      "burgundy_px_on_cream": 1863
+    },
+    {
+      "t": 2.06,
+      "burgundy_px_on_cream": 1796
+    },
+    {
+      "t": 2.1,
+      "burgundy_px_on_cream": 1797
+    },
+    {
+      "t": 2.166,
+      "burgundy_px_on_cream": 1731
+    },
+    {
+      "t": 2.25,
+      "burgundy_px_on_cream": 1501
+    },
+    {
+      "t": 2.4,
+      "burgundy_px_on_cream": 1418
+    }
+  ],
+  "mp4": "C:\\Users\\Aman Nauli\\Projects\\amplop-undangan-dina-yovi\\qa\\evidence\\owner-visual-correction\\stage-a\\playback_stage_a_30fps.mp4"
+}

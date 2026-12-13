@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decontaminate burgundy velvet edge bleed from dz-seal.webp and dz-seal-coin.webp."""
+"""Stage A: Remove baked burgundy velvet ring from dz-seal.webp while preserving gold embossing."""
 from __future__ import annotations
 
 import json
@@ -12,54 +12,50 @@ from scipy import ndimage as ndi
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def clean_seal(path: Path) -> dict:
+def clean_seal(path: Path, target_alpha: np.ndarray | None = None) -> dict:
     im = np.asarray(Image.open(path).convert("RGBA")).copy()
-    alpha = im[..., 3]
+    alpha = target_alpha.copy() if target_alpha is not None else im[..., 3].copy()
     rgb = im[..., :3].astype(np.float32)
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    r, g = rgb[..., 0], rgb[..., 1]
 
-    # Identify burgundy-contaminated pixels near the exterior rim:
-    # Gold wax has warm yellow/amber (g > 45, r/g < 2.2), whereas burgundy velvet has (r - g > 22) and g < 55.
+    yy, xx = np.ogrid[:156, :156]
+    rr = np.hypot(xx - 77.5, yy - 77.5)
+
+    # Gold wax has warm amber RGB (g >= 55). Burgundy velvet has (r - g > 20) & (g < 55).
     burgundy = ((r - g) > 20) & (g < 55)
-    opaque = alpha >= 240
-    # Distance from transparent exterior
-    dist_from_trans = ndi.distance_transform_edt(alpha > 0)
-    # Clean interior gold pixels: opaque, not burgundy, and at least 2.5 px inside the edge
-    clean_gold = opaque & (~burgundy) & (dist_from_trans >= 2.5)
-    if not clean_gold.any():
-        clean_gold = opaque & (~burgundy)
-
-    # Nearest clean gold pixel for every pixel
+    # Clean gold rim source: opaque, not burgundy, and within the actual gold coin rim (r <= 62.5)
+    clean_gold = (alpha >= 240) & (~burgundy) & (rr <= 62.5)
     _, indices = ndi.distance_transform_edt(~clean_gold, return_indices=True)
     nearest_rgb = rgb[indices[0], indices[1]]
 
-    # 1. Replace ALL transparent/semi-transparent exterior pixels (dist < 2.5) that are burgundy or alpha == 0
-    replace_mask = (alpha == 0) | ((dist_from_trans < 3.0) & burgundy) | ((alpha < 220) & (r - g > 14))
+    # Only replace:
+    # 1) all transparent exterior pixels (alpha == 0) so bilinear sampling never bleeds velvet
+    # 2) outer-rim burgundy contamination (rr >= 60.5 and burgundy, or semi-transparent outer edge rr >= 61.5 and (r - g > 14))
+    replace_mask = (alpha == 0) | ((rr >= 60.5) & burgundy) | ((rr >= 61.5) & (alpha < 240) & ((r - g) > 14))
     rgb[replace_mask] = nearest_rgb[replace_mask]
 
-    # 2. Trim faint alpha < 32 outer fringe so no sub-visible halo remains
-    alpha_out = alpha.copy()
-    alpha_out[alpha_out < 32] = 0
-
-    out = np.dstack([np.clip(np.round(rgb), 0, 255).astype(np.uint8), alpha_out])
+    alpha[alpha < 24] = 0
+    out = np.dstack([np.clip(np.round(rgb), 0, 255).astype(np.uint8), alpha])
     Image.fromarray(out, "RGBA").save(path, "WEBP", lossless=True, method=6, exact=True)
 
-    # Verify post-clean stats
     im2 = np.asarray(Image.open(path).convert("RGBA"))
-    a2 = im2[..., 3]
     r2, g2 = im2[..., 0].astype(np.int16), im2[..., 1].astype(np.int16)
-    red2 = (r2 - g2 > 20) & (r2 > 35)
+    burg2 = ((r2 - g2) > 20) & (g2 < 55)
     return {
         "file": path.name,
         "replaced_px": int(replace_mask.sum()),
-        "semi_red_dom_after": int(((a2 > 0) & (a2 < 255) & red2).sum()),
-        "trans_red_dom_after": int(((a2 == 0) & red2).sum()),
+        "opaque_outer_burgundy_after": int(((im2[..., 3] > 0) & (rr >= 60.5) & burg2).sum()),
+        "trans_burgundy_after": int(((im2[..., 3] == 0) & burg2).sum()),
     }
 
 
 def main() -> None:
-    results = [clean_seal(ROOT / "assets" / n) for n in ("dz-seal.webp", "dz-seal-coin.webp")]
-    print(json.dumps(results, indent=2))
+    coin_path = ROOT / "assets" / "dz-seal-coin.webp"
+    seal_path = ROOT / "assets" / "dz-seal.webp"
+    coin_alpha = np.asarray(Image.open(coin_path).convert("RGBA"))[..., 3]
+    res_coin = clean_seal(coin_path, target_alpha=None)
+    res_seal = clean_seal(seal_path, target_alpha=coin_alpha)
+    print(json.dumps([res_coin, res_seal], indent=2))
 
 
 if __name__ == "__main__":
