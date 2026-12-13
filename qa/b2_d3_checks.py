@@ -100,6 +100,7 @@ def main() -> int:
     ref07 = cp2.load_rgb(ROOT / "reference" / "07.webp")
     report_path = ROOT / "forensics" / "b2" / "envelope" / "d3" / "D3_HOLD_RIM_ASSET_REPORT.json"
     asset_report = json.loads(report_path.read_text(encoding="utf-8"))
+    alpha = overlay[..., 3]
     measured_paper_edge_y = float(asset_report["paper_edge_detection"]["paper_edge_y_at_notch_x_scene"])
     paper_edge_error = abs(measured_paper_edge_y - 1163.0)
     record(results, "ref07-paper-edge-detected", paper_edge_error <= 1.5,
@@ -116,7 +117,6 @@ def main() -> int:
 
     record(results, "overlay-size-941x1672", overlay.shape == (H, W, 4),
            dimensions_wh=[overlay.shape[1], overlay.shape[0]])
-    alpha = overlay[..., 3]
     core = alpha == 255
     support = alpha > 0
     coords = np.argwhere(support)
