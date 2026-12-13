@@ -77,6 +77,19 @@ jobs:
           set -euo pipefail
           python -u qa/b2_d2_checks.py --out "$OUT/visual-regression" | tee "$OUT/visual-regression.log"
 
+      - name: Build 80 percent scene preview for opt-in experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from PIL import Image
+          source = Image.open("assets/scene-static.webp").convert("RGB")
+          size = (round(source.width * .8), round(source.height * .8))
+          preview = source.resize(size, Image.Resampling.LANCZOS)
+          preview.save("assets/scene-preview-80.webp", "WEBP", quality=95, method=6)
+          print(f"Generated scene preview: {size[0]}x{size[1]}, {__import__('os').path.getsize('assets/scene-preview-80.webp')} bytes")
+          PY
+
       - name: Run staged-loading and cache-lifecycle mobile benchmark
         shell: bash
         run: |
