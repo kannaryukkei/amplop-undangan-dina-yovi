@@ -140,8 +140,30 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
     if text.count(old_label) != 1:
         raise RuntimeError("D2 Ref08 gate label not found exactly once")
     text = text.replace(old_label, new_label)
+
+    # D2: B1's alpha-preservation diagnostic must compare against the separate D1
+    # runtime occlusion mask, not the newly rectangular physical card asset.
+    old_mask_probe = "g.drawImage(e.assets.card,0,0);const a=g.getImageData"
+    new_mask_probe = "g.drawImage(e.assets.cardShadow,0,0);const a=g.getImageData"
+    if text.count(old_mask_probe) != 1:
+        raise RuntimeError("D2 Ref06 alpha diagnostic mask source must match exactly once")
+    text = text.replace(old_mask_probe, new_mask_probe)
+    old_mask_size = "card_alpha['size'] == [684,598]"
+    new_mask_size = "card_alpha['size'] == [684,612]"
+    if text.count(old_mask_size) != 1:
+        raise RuntimeError("D2 Ref06 alpha diagnostic size must match exactly once")
+    text = text.replace(old_mask_size, new_mask_size)
+
+    # D2: the Ref08 physical-boundary diagnostic deliberately bypasses the
+    # runtime safety mask so it measures the complete rectangular sheet.
+    old_rect_probe = "const s=e.sample(10.8);s.cardShadow=0;e._sceneTransform(g,941,1672,s);e._drawCard(g,s,10.8);"
+    new_rect_probe = "const s=e.sample(10.8),oldBypass=e._d2BypassCardMask;e._d2BypassCardMask=true;s.cardShadow=0;e._sceneTransform(g,941,1672,s);e._drawCard(g,s,10.8);e._d2BypassCardMask=oldBypass;"
+    if text.count(old_rect_probe) != 1:
+        raise RuntimeError("D2 Ref08 physical-rectangle diagnostic must match exactly once")
+    text = text.replace(old_rect_probe, new_rect_probe)
+
     p.write_text(text, encoding="utf-8")
-    applied.append({"file": "qa/b1_checks.py", "why": "D2: retain Ref08 top-edge registration; retarget side alpha to a physical rectangle continuing beyond the viewport"})
+    applied.append({"file": "qa/b1_checks.py", "why": "D2: validate Ref06 artwork alpha against the exact D1 runtime mask, and explicitly bypass that mask only for the Ref08 physical-rectangle diagnostic"})
     return applied
 
 
