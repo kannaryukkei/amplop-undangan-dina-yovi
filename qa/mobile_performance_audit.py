@@ -242,11 +242,56 @@ def run_scenario(
         })
 
     started = time.monotonic()
+    requests: list[dict[str, Any]] = []
+    page.on("request", lambda request: requests.append({
+        "url": request.url, "method": request.method, "resource_type": request.resource_type
+    }))
     page.goto(base_url + "/index.html", wait_until="domcontentloaded", timeout=120_000)
-    page.wait_for_function(
-        "document.querySelector('.stage')?.dataset.state === 'ready'",
-        timeout=120_000,
-    )
+    try:
+        page.wait_for_function(
+            "document.querySelector('.stage')?.dataset.state === 'ready'",
+            timeout=120_000,
+        )
+    except PlaywrightTimeoutError as error:
+        diagnostic = page.evaluate("""() => {
+          const stage = document.querySelector('.stage');
+          const canvas = document.querySelector('#envelope-canvas');
+          const engine = window.envelopeDemo && window.envelopeDemo.engine;
+          return {
+            url: location.href,
+            ready_state: document.readyState,
+            stage_state: stage?.dataset.state ?? null,
+            stage_class: stage?.className ?? null,
+            canvas: canvas ? {width: canvas.width, height: canvas.height} : null,
+            device_pixel_ratio: window.devicePixelRatio,
+            mobile_perf: window.__mobilePerf ?? null,
+            engine_present: !!engine,
+            engine_state: engine?.state ?? null,
+            engine_time: engine?.time ?? null,
+            assets_loaded: engine?.assets ? Object.fromEntries(
+              Object.entries(engine.assets).map(([key, value]) => [key, !!value])
+            ) : null,
+            resource_entries: performance.getEntriesByType('resource').map(entry => ({
+              name: entry.name, duration_ms: Number(entry.duration.toFixed(1)),
+              transfer_size: entry.transferSize
+            }))
+          };
+        }""")
+        diagnostic["browser_errors"] = browser_errors
+        diagnostic["recent_requests"] = requests[-40:]
+        diagnostic["elapsed_seconds"] = round(time.monotonic() - started, 2)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f"{name}-startup-timeout.json").write_text(
+            json.dumps(diagnostic, indent=2) + "\\n", encoding="utf-8"
+        )
+        try:
+            page.screenshot(path=str(out / f"{name}-startup-timeout.png"), timeout=10_000)
+        except Exception as screenshot_error:
+            diagnostic["screenshot_error"] = str(screenshot_error)
+        raise RuntimeError(
+            f"{name}: startup did not reach ready within 120s; "
+            f"diagnostic={json.dumps(diagnostic, separators=(',', ':'))}"
+        ) from error
 
     ready = page.evaluate("""() => {
       const nav = performance.getEntriesByType('navigation')[0];
