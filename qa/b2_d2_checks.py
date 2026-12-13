@@ -62,10 +62,13 @@ def render_without_pocket(root: Path, t: float, errors: list[str]) -> np.ndarray
                 await window.__e.preload();
               }
               const e = window.__e, drawPocket = window.__e._drawPocket;
+              const previousMaskBypass = e._d2BypassCardMask;
+              e._d2BypassCardMask = true;
               e._drawPocket = () => {};
               e.render(t);
               const url = e.canvas.toDataURL('image/png');
               e._drawPocket = drawPocket;
+              e._d2BypassCardMask = previousMaskBypass;
               e.render(t);
               return url;
             }""", t)
@@ -228,6 +231,10 @@ def main() -> int:
          "card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',seal:'dz-seal.webp'"),
         ("ctx.drawImage(this.assets.card,2,3,b.w,b.h);",
          "ctx.drawImage(this.assets.cardShadow,2,3,b.w,b.h);"),
+        ("if(!registration?.weight||!this._cardArtworkContext)return this.assets.card;",
+         "if(!registration?.weight||!this._cardArtworkContext)return this._d2BypassCardMask?this.assets.card:this.assets.cardShadow;"),
+        ("mask=this.assets.card,ctx=this._cardArtworkContext",
+         "mask=this._d2BypassCardMask?this.assets.card:this.assets.cardShadow,ctx=this._cardArtworkContext"),
     ]
     engine_patch_ok = True
     for old, new in engine_replacements:
@@ -343,7 +350,7 @@ def main() -> int:
         "frame_comparisons": frame_results,
         "b1_counts": b1_counts,
         "open_owner_decisions": [t["name"] for t in b1_open],
-        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1; physical backing is continuous and its shadow mask remains the exact D1 silhouette."
+        "note": "OD-1 remains separate and is not counted as PASS. D2 succeeds only when every normal composite is pixel-identical to D1; the source asset is rectangular, while the D1 silhouette is used as the runtime occlusion safety mask and bypassed in the no-pocket positive control."
     }
     (out / "D2_QA_RESULTS.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
