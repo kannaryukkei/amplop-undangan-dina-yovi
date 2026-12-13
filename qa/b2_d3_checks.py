@@ -63,6 +63,8 @@ def render_overlay_masks(root: Path, times: tuple[float, ...]) -> dict[float, np
             page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
             page.goto(base + "/index.html")
             page.wait_for_function("!!window.DZEnvelopeEngine", timeout=30000)
+            # Load and initialize the engine before asking it to produce its overlay mask.
+            page.evaluate(cp2.PAGE_JS, 0.0)
             for t in times:
                 data_url = page.evaluate("""(t) => {
                   const e = window.__e, s = e.sample(t);
