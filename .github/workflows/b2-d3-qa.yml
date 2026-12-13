@@ -6,10 +6,15 @@ on:
       - b2/d3-hold-rim-option-b
     paths:
       - .github/workflows/b2-d3-qa.yml
+      - qa/build_d2_rectangular_card.py
       - qa/build_d3_hold_rim.py
       - qa/b2_d3_checks.py
       - qa/b2_cp2_checks.py
       - src/engine.js
+      - prepare_assets_b1.py
+      - b1_geometry.py
+      - assets/invitation-card-rect.webp
+      - assets/invitation-card-shadow.webp
       - reference/07.webp
 
 permissions:
@@ -49,15 +54,18 @@ jobs:
           python -m pip install -r requirements-b1.txt
           python -m playwright install --with-deps chromium
 
-      - name: Build Ref07 hold-rim overlay only
+      - name: Build D2 runtime card assets and Ref07 hold-rim overlay
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$D3_OUT"
+          python qa/build_d2_rectangular_card.py
           python qa/build_d3_hold_rim.py
           git status --short --untracked-files=all -- assets > "$D3_OUT-assets-diff.txt"
           cat "$D3_OUT-assets-diff.txt"
-          test "$(wc -l < "$D3_OUT-assets-diff.txt")" -eq 1
+          test "$(wc -l < "$D3_OUT-assets-diff.txt")" -eq 3
+          grep -q "assets/invitation-card-rect.webp" "$D3_OUT-assets-diff.txt"
+          grep -q "assets/invitation-card-shadow.webp" "$D3_OUT-assets-diff.txt"
           grep -q "assets/hold-rim-ref07.webp" "$D3_OUT-assets-diff.txt"
 
       - name: Run D3 hold and transition QA
@@ -101,6 +109,8 @@ jobs:
           path: |
             ${{ github.workspace }}/cp2-d3-qa-output/
             ${{ github.workspace }}/forensics/b2/envelope/d3/
+            ${{ github.workspace }}/assets/invitation-card-rect.webp
+            ${{ github.workspace }}/assets/invitation-card-shadow.webp
             ${{ github.workspace }}/assets/hold-rim-ref07.webp
           if-no-files-found: error
           retention-days: 30
