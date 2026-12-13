@@ -32,7 +32,7 @@ jobs:
       - name: Checkout the exact pushed branch commit
         uses: actions/checkout@v4
         with:
-          ref: b2/cp2-rounded-apex
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -136,5 +136,5 @@ jobs:
         with:
           name: b2-cp2-qa-${{ github.run_id }}
           path: ${{ github.workspace }}/cp2-qa-output/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
