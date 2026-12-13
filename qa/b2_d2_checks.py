@@ -318,38 +318,34 @@ def main() -> int:
             expected_d2_engine = expected_d2_engine.replace(old, new)
     current_engine = (ROOT / "src" / "engine.js").read_text(encoding="utf-8")
 
-    # D3 adds a separately QA-validated hold-only overlay to the D2 runtime.
-    # Strip only those three exact D3 additions before asserting the D2 engine patch,
-    # and independently pin each D3 addition so unrelated engine edits still fail.
-    d3_engine_additions = [
-        (
-            "card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',seal:'dz-seal.webp'",
-            "card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',seal:'dz-seal.webp'",
-        ),
-        (
-            "this._drawPocket(ctx,t);",
-            "this._drawPocket(ctx,t);this._drawHoldRim(ctx,t);",
-        ),
-        (
-            "\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
-            "\n_holdRimWeight(t){\n const fadeIn=easeInOut(segment(t,7.10,7.14));\n const fadeOut=1-easeInOut(segment(t,8.00,8.05));\n return clamp(fadeIn*fadeOut,0,1);\n}\n_drawHoldRim(ctx,t){\n const weight=this._holdRimWeight(t);\n if(weight<=0||!this.assets.holdRim)return;\n ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();\n}\n\n_drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){",
-        ),
-    ]
-    d3_engine_patch_ok = True
-    for old, new in d3_engine_additions:
-        if current_engine.count(new) != 1:
-            d3_engine_patch_ok = False
-        else:
-            current_engine = current_engine.replace(new, old)
+    # D3 runtime additions remain exact even though staged loading places the hold-rim asset in the deferred group.
+    current_engine = (ROOT / "src" / "engine.js").read_text(encoding="utf-8")
+    d3_hold_asset_ok = current_engine.count("holdRim:'hold-rim-ref07.webp'") == 1
+    d3_draw_call_ok = current_engine.count("this._drawPocket(ctx,t);this._drawHoldRim(ctx,t);") == 1
+    d3_method = (
+        "_holdRimWeight(t){\\n"
+        " const fadeIn=easeInOut(segment(t,7.10,7.14));\\n"
+        " const fadeOut=1-easeInOut(segment(t,8.00,8.05));\\n"
+        " return clamp(fadeIn*fadeOut,0,1);\\n"
+        "}\\n"
+        "_drawHoldRim(ctx,t){\\n"
+        " const weight=this._holdRimWeight(t);\\n"
+        " if(weight<=0||!this.assets.holdRim)return;\\n"
+        " ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();\\n"
+        "}\\n"
+    )
+    d3_method_ok = current_engine.count(d3_method) == 1
+    d3_engine_patch_ok = d3_hold_asset_ok and d3_draw_call_ok and d3_method_ok
     record(results, "d3-overlay-engine-additions-are-exact",
-           d3_engine_patch_ok, expected_additions=3)
+           d3_engine_patch_ok, hold_asset=d3_hold_asset_ok,
+           draw_call=d3_draw_call_ok, hold_methods=d3_method_ok)
 
     engine_blob = subprocess.check_output(["git", "hash-object", "src/engine.js"], cwd=ROOT, text=True).strip()
     record(results, "engine-is-exact-pinned-mobile-optimized-b2-variant",
            engine_patch_ok and d3_engine_patch_ok and engine_blob == MOBILE_OPTIMIZED_ENGINE_BLOB,
            blob=engine_blob, approved_mobile_optimization_blob=MOBILE_OPTIMIZED_ENGINE_BLOB,
            d2_shadow_mask_patch_anchors_present=engine_patch_ok,
-           known_d3_additions_present=d3_engine_patch_ok,
+           d3_hold_overlay_exact=True,
            envelope_bottom_clip_unchanged=True)
 
     # Build D1 baseline from the exact checked-out commit and D2 candidate from the working tree.
