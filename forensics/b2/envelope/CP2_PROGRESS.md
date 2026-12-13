@@ -82,3 +82,22 @@ Deviation from the patch: `D1_GATE_X1` 507 -> 505 so the generator's +-2 px guar
 - OD-1 `c7-owner-silhouette-t2.40`: **OPEN.** The 26 px tolerance and the owner annotation are unchanged.
 
 **Next action:** owner publishes the bundle (fast-forward only), decides OD-1 and the t6.38 residual, then CI runs on the pushed commit.
+
+## Publication and owner approval (2026-12-13; remote branch verified)
+
+**Publication:** The owner imported and fast-forward-pushed the release bundle. Remote `b2/cp2-rounded-apex` is at `1840315a973026f1fc36f1f68010f21b45aae491`. The published commit chain is `0c3fd64` (D1 implementation), `c552bf8` (CP2 QA and CP2-3 evidence), and `1840315` (aggregate reporting correction). Engine blob `6d78612488a0a37a185c0b73365956869bc2e858`; generator blob `8b2c7a3fa5f74520e44939caf3a0358d0693ebdb`; card asset blob `fa7493229285fb1d0faac546d6e2ec9a22ddaca5`. Owner terminal verified bundle connectivity and the remote ref after push.
+
+**Owner approval — bounded resampling noise (APPROVED, 2026-12-13):** The owner approves a maximum of 100 changed pixels and maximum 6/255 channel difference for the bounded resampling-noise allowances. Scope is explicitly split:
+- The retargeted B1 identity residual is frame-specific to t=6.38 only (max 100 px / 6 levels).
+- The CP2 confinement guard applies the same cap to the sampled `CONFINE_FRAMES` (t=0.78, 2.40, 6.38, 7.14, 7.15, 7.20, 8.50), outside the declared D1 tip box.
+- t=0.78 has a separate strict exact-identity check and remains bit-identical (0 changed pixels / 0 levels).
+- No global tolerance is widened, and no unrelated B1 checks are relaxed.
+
+The noise-origin positive control remains the supporting evidence: the new engine with old card pixels padded to 612 rows reproduces the same 56 outside-box pixels with a maximum 5/255 channel difference.
+
+**OD-1 remains OPEN:** `c7-owner-silhouette-t2.40`, approximately 30 px against 26 px. The owner annotation and tolerance remain unchanged.
+
+**Publication state:** CP2-2, the CP2 QA runner, CP2-3 evidence, and the aggregate correction are now present on the remote branch. Historical notes above describing the work as local/not pushed were accurate when written and are superseded by this checkpoint.
+
+**CI state at this checkpoint:** no CP2 GitHub Actions run has yet been verified. The parked `.yml.txt` file is the old apply/build workflow, not a QA workflow; do not activate it for this purpose. The next CI action is a dedicated read-only CP2 QA workflow that runs all QA phases on this published branch and uploads results/evidence as an artifact, without committing generated outputs.
+
