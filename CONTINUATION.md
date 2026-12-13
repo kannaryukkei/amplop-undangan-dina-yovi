@@ -95,3 +95,21 @@ Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
 - Timing: fade in 7.10–7.14, hold to 8.00, fade out by 8.05; Ref04–06 and Ref08 frames remain exactly at D2.
 - The final full-frame, center-rim, left-edge and right-edge crops were downloaded and manually reviewed. No visible hard boundary seam remains in the enlarged boundary crops.
 - D3 is ready for owner review as an isolated prototype. No merge into D2, `main`, or production was made. OD-1 remains separately OPEN.
+
+
+## B2 D2 + D3 combined review checkpoint (2026-12-13)
+
+- Active integration branch: `b2/d2-rectangular-card-prototype`.
+- Tested code commit: `efa5aaceebfb89269c9f91a016a94c2f56d4634e`.
+- Combined workflow [run #37 / 49056928780](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49056928780): success. Artifact `b2-d2-qa-49056928780` downloaded and inspected.
+- Results: D2 aggregate 34 PASS / 0 FAIL; retargeted B1 88 PASS / 0 FAIL; OD-1 is 1 `ACCEPTED_DEVIATION`, not a PASS; no open owner decisions.
+- D3 standalone workflow [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072): 46 PASS / 0 FAIL.
+- Combined frames: all 13 sampled timestamps outside the D3 hold/fade interval are pixel-identical to D1; active changes are confined to the Ref07 overlay alpha mask. D2's normal composition preserves the D1 safety/occlusion silhouette. The no-pocket rectangle is only a diagnostic positive control.
+- Manual spot review: normal composites at t=2.40 and t=7.15, D2 card preview, and enlarged t=7.15 rim crop inspected. No obvious seam in the reviewed normal composite. This is a spot review, not a complete playback sign-off.
+- OD-1 disposition: retain D1 Ref07 V geometry and the current seal-fall timeline. The annotation discrepancy remains recorded; the 26 px diagnostic tolerance is unchanged and the Ref07 contour gate remains at 2 px. See `forensics/c7/OD1_DISPOSITION.md`.
+- Draft review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) opened from `b2/d2-rectangular-card-prototype` into `b2/cp2-rounded-apex`. It is review-only; it does not target `main` or production.
+- `main` remains at `adc7039d3d6f19e739a72e45c438b408f4f5b7fc`. No production integration has occurred.
+
+### Next action
+
+Complete a full-speed visual playback review through the entire envelope sequence, with particular attention to seal detachment, paper extraction continuity, hold-rim transition (7.10–8.05), and the final push-in. Only after that review should PR #2 be considered for promotion into the B2 checkpoint. Do not merge this experiment into `main` or production as part of this checkpoint.

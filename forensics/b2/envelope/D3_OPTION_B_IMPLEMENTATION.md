@@ -89,3 +89,15 @@ The overlay now extends to scene x=252..689. The former core span x=300..641 rem
 **Visual review:** downloaded enlarged crops at the central rim and both horizontal boundaries were inspected. The hard vertical cutoff seen in the first candidate is no longer visible after the 48 px horizontal feather. The older Ref04–06 textures remain unchanged.
 
 **Promotion status:** D3 Option B is a green, visually reviewed prototype on its own branch. It has not been merged to D2, `main`, or production. OD-1 remains an independent open owner decision. The next promotion step is a review-only PR or explicit owner sign-off; the D3 CI pass does not change the production branch.
+
+
+## 8. Combined D2 + D3 review checkpoint (2026-12-13)
+
+D3 Option B is now integrated into the D2 prototype branch through the already-merged D3-to-D2 prototype integration. The combined head is `efa5aaceebfb89269c9f91a016a94c2f56d4634e` on `b2/d2-rectangular-card-prototype`.
+
+- Combined workflow [run #37 / 49056928780](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49056928780): success; D2 aggregate 34 PASS / 0 FAIL, B1 88 PASS / 0 FAIL, OD-1 separately recorded as `ACCEPTED_DEVIATION`.
+- Standalone D3 workflow [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072): 46 PASS / 0 FAIL.
+- Combined regression confirms pixel identity outside the hold/fade interval and confines all active hold-frame changes to the Ref07 overlay alpha mask.
+- Visual spot review of t=2.40, t=7.15 and the enlarged hold-rim crop found no obvious seam in the reviewed normal composite. Full-speed end-to-end playback remains pending.
+- Draft review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) presents the combined prototype against `b2/cp2-rounded-apex`. It is review-only and is not a merge request to `main` or production.
+- OD-1 has been decided separately: keep D1 geometry and the current seal-fall timeline. Its diagnostic mismatch remains explicitly recorded as an accepted deviation, not a passing test.

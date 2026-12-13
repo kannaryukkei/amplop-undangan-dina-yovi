@@ -154,3 +154,26 @@ The run then stopped in the B1 scratch patch before executing B1 because the Ref
 **Technical status:** D2 prototype passes the automated acceptance suite. It remains isolated on this branch; no merge or production integration was made. Normal rendering deliberately uses the exact D1 silhouette as a runtime safety/occlusion mask (also used for the shadow), while the physical source asset is rectangular. The no-pocket diagnostic explicitly bypasses that mask. This preserved pixel identity and prevents edge bleed, but it should be visually reviewed as an implementation detail before promotion; it must not be described as a pure pocket-only alpha solution.
 
 **Remaining scope:** OD-1 and D3 are independent. D3 (the hold-time baked rim / dark crescent) is not implemented or approved by these results. The next work may diagnose D3 and present options, but any geometry/texture change still requires owner decision.
+
+
+## 13. Combined D2 + D3 disposition (2026-12-13)
+
+This entry supersedes the earlier "Remaining scope" statement in section 12.
+
+**Combined tested source:** `efa5aaceebfb89269c9f91a016a94c2f56d4634e` on `b2/d2-rectangular-card-prototype`.
+
+**Combined CI:** [run #37 / 49056928780](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49056928780) — success. Artifact `b2-d2-qa-49056928780` was downloaded and inspected.
+
+- D2 aggregate: 34 PASS, 0 FAIL.
+- B1 retargeted regression: 88 PASS, 0 FAIL.
+- OD-1: 1 `ACCEPTED_DEVIATION`, not counted as PASS; no open owner decisions.
+- D2 physical card: 684×612; straight opaque bottom across all 684 columns; 98,820 newly backed pixels; no black pixels in the new backing; D1-visible RGB and separate D1 shadow mask preserved.
+- D2 normal composite: pixel-identical to D1 at all 17 sampled timestamps before D3 is applied.
+- D3 combined composite: 13 sampled timestamps outside the hold/fade interval remain pixel-identical to D1; active-frame changes stay within the Ref07 overlay alpha mask.
+- No-pocket rectangle is a diagnostic positive control only. Normal rendering retains the D1 runtime safety/occlusion mask; the rectangle should not be described as fully visible in the normal composition.
+
+**Visual spot review:** t=2.40, t=7.15, the D2 card preview and an enlarged t=7.15 rim crop were inspected. No obvious seam is visible in the reviewed normal composition. Full-speed playback across the entire sequence remains the outstanding visual sign-off.
+
+**OD-1:** closed as `ACCEPTED_DEVIATION` per `forensics/c7/OD1_DISPOSITION.md`. Keep D1 Ref07 V geometry and current seal-fall timing; do not modify the 26 px diagnostic threshold. Ref07 V-contour verification remains at 2 px.
+
+**Review PR:** draft [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2), base `b2/cp2-rounded-apex`, head `b2/d2-rectangular-card-prototype`. Review only; no merge to `main` or production.
