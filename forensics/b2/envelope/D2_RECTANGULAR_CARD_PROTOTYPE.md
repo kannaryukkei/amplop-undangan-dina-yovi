@@ -130,3 +130,27 @@ Strict full-composite equality to D1 remains the acceptance gate at all 17 times
 Run `49048833675` tested the runtime safety-mask candidate. The asset gates, exact D1 baseline hashes, exact engine-delta check, all 17 full-composite pixel-identity checks, the no-pocket rectangular positive control (98,592 changed pixels), and browser-error check all passed. The physical backing is 684×612 with a straight opaque bottom across all 684 columns; all 319,788 original D1-visible pixels and the separate D1 shadow mask are preserved.
 
 The run then stopped in the B1 scratch patch before executing B1 because the Ref06 size expectation had already been changed from 598 to 612 by the approved D1 retarget list. The D2 patch attempted the same replacement a second time. This is a QA-harness ordering error, not a D2 visual or geometry failure. The duplicate replacement has been removed; the harness now asserts the already-retargeted 684×612 expectation. A fresh CI run is required to validate the B1 regression stage and artifact.
+
+
+## 12. D2 technical prototype verification (2026-12-13)
+
+**Final source SHA:** `38fae684324229783cef805b4d9d4daf78dd6b46` on `b2/d2-rectangular-card-prototype`.
+
+**GitHub Actions:** final run [49049188172](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49049188172) — `success`. All setup, asset build, D2 QA, summary and artifact-upload steps completed. Artifact `b2-d2-qa-49049188172` (30-day retention) was downloaded and inspected.
+
+**Aggregate:** `PASS_WITH_OPEN_OWNER_DECISION` — 32 PASS, 0 FAIL, 1 OPEN_OWNER_DECISION. B1 scratch regression: 88 PASS, 0 FAIL, 1 OPEN_OWNER_DECISION (OD-1 `c7-owner-silhouette-t2.40`). OD-1 remains approximately 30 px against 26 px; annotation and tolerance are unchanged.
+
+**Physical-card asset:**
+- 684×612 RGBA; bottom row opaque across all 684 columns (straight lower edge).
+- 98,820 newly backed pixels; zero black pixels in the new backing.
+- All 319,788 D1-visible RGB/alpha pixels retained exactly.
+- Separate `invitation-card-shadow.webp` is pixel-identical to the D1 card asset.
+
+**Occlusion and visual regression:**
+- All 17 specified timestamps have `changed_px = 0` and `max_channel_delta = 0` versus the approved D1 baseline.
+- No-pocket positive control exposes 98,592 changed pixels across the rectangular backing (bbox `[120,878,804,1172]`).
+- No browser errors or failed requests.
+
+**Technical status:** D2 prototype passes the automated acceptance suite. It remains isolated on this branch; no merge or production integration was made. Normal rendering deliberately uses the exact D1 silhouette as a runtime safety/occlusion mask (also used for the shadow), while the physical source asset is rectangular. The no-pocket diagnostic explicitly bypasses that mask. This preserved pixel identity and prevents edge bleed, but it should be visually reviewed as an implementation detail before promotion; it must not be described as a pure pocket-only alpha solution.
+
+**Remaining scope:** OD-1 and D3 are independent. D3 (the hold-time baked rim / dark crescent) is not implemented or approved by these results. The next work may diagnose D3 and present options, but any geometry/texture change still requires owner decision.
