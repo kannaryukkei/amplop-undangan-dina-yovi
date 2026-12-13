@@ -148,11 +148,11 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
     if text.count(old_mask_probe) != 1:
         raise RuntimeError("D2 Ref06 alpha diagnostic mask source must match exactly once")
     text = text.replace(old_mask_probe, new_mask_probe)
-    old_mask_size = "card_alpha['size'] == [684,598]"
-    new_mask_size = "card_alpha['size'] == [684,612]"
-    if text.count(old_mask_size) != 1:
-        raise RuntimeError("D2 Ref06 alpha diagnostic size must match exactly once")
-    text = text.replace(old_mask_size, new_mask_size)
+    # The approved D1 retarget list already changes the Ref06 diagnostic size
+    # expectation from 598 to 612 rows; assert that result instead of retargeting twice.
+    expected_mask_size = "card_alpha['size'] == [684,612]"
+    if text.count(expected_mask_size) != 1:
+        raise RuntimeError("D2 Ref06 alpha diagnostic size is not the once-retargeted 684x612 value")
 
     # D2: the Ref08 physical-boundary diagnostic deliberately bypasses the
     # runtime safety mask so it measures the complete rectangular sheet.
