@@ -200,10 +200,13 @@ _drawPocket(ctx,t){
  ctx.drawImage(this.assets.pocket,BOX.pocket.x,BOX.pocket.y,BOX.pocket.w,BOX.pocket.h);ctx.restore();
 }
 
-_drawHoldRim(ctx,t){
+_holdRimWeight(t){
  const fadeIn=easeInOut(segment(t,7.10,7.14));
  const fadeOut=1-easeInOut(segment(t,8.00,8.05));
- const weight=clamp(fadeIn*fadeOut,0,1);
+ return clamp(fadeIn*fadeOut,0,1);
+}
+_drawHoldRim(ctx,t){
+ const weight=this._holdRimWeight(t);
  if(weight<=0||!this.assets.holdRim)return;
  ctx.save();ctx.globalAlpha=weight;ctx.drawImage(this.assets.holdRim,0,0,W,H);ctx.restore();
 }
