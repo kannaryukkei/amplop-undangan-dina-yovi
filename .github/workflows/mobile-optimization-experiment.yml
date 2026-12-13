@@ -10,6 +10,7 @@ on:
       - index.html
       - qa/b2_d2_checks.py
       - qa/mobile_performance_audit.py
+      - qa/apply_staged_scene_patch.py
       - qa/explore_scene_static_encoding.py
       - qa/build_d2_rectangular_card.py
       - qa/build_d3_hold_rim.py
@@ -76,6 +77,12 @@ jobs:
         run: |
           set -euo pipefail
           python -u qa/b2_d2_checks.py --out "$OUT/visual-regression" | tee "$OUT/visual-regression.log"
+
+      - name: Apply staged loader patch to disposable CI workspace only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python qa/apply_staged_scene_patch.py
 
       - name: Build 80 percent scene preview for opt-in experiment
         shell: bash
