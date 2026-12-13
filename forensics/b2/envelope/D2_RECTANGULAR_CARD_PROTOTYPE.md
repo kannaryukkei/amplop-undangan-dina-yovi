@@ -123,3 +123,10 @@ The B1 scratch retarget now reflects the two distinct roles:
 - No B1 source file is modified; these two changes are made only in the D2 scratch copy by exact-once replacements.
 
 Strict full-composite equality to D1 remains the acceptance gate at all 17 timestamps. If the safety-mask design does not pass that gate, D2 remains unaccepted. The latest run after this diagnostic alignment is required before any acceptance claim.
+
+
+## 11. Latest D2 validation checkpoint (2026-12-13)
+
+Run `49048833675` tested the runtime safety-mask candidate. The asset gates, exact D1 baseline hashes, exact engine-delta check, all 17 full-composite pixel-identity checks, the no-pocket rectangular positive control (98,592 changed pixels), and browser-error check all passed. The physical backing is 684×612 with a straight opaque bottom across all 684 columns; all 319,788 original D1-visible pixels and the separate D1 shadow mask are preserved.
+
+The run then stopped in the B1 scratch patch before executing B1 because the Ref06 size expectation had already been changed from 598 to 612 by the approved D1 retarget list. The D2 patch attempted the same replacement a second time. This is a QA-harness ordering error, not a D2 visual or geometry failure. The duplicate replacement has been removed; the harness now asserts the already-retargeted 684×612 expectation. A fresh CI run is required to validate the B1 regression stage and artifact.
