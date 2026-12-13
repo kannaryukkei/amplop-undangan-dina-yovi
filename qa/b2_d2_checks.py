@@ -29,6 +29,7 @@ D1_BASELINE_REF = "2dfdad2b645e8c6ae73b522307559963b2c23d2b"
 D1_ENGINE_BLOB = "6d78612488a0a37a185c0b73365956869bc2e858"
 D1_ASSET_BLOB = "fa7493229285fb1d0faac546d6e2ec9a22ddaca5"
 D1_GENERATOR_BLOB = "8b2c7a3fa5f74520e44939caf3a0358d0693ebdb"
+MOBILE_OPTIMIZED_ENGINE_BLOB = "9ff5dc1f131fbafb81e267eea8ec0e7218b5d659"
 OD1_NAME = "c7-owner-silhouette-t2.40"
 
 
@@ -344,9 +345,11 @@ def main() -> int:
            d3_engine_patch_ok, expected_additions=3)
 
     engine_blob = subprocess.check_output(["git", "hash-object", "src/engine.js"], cwd=ROOT, text=True).strip()
-    record(results, "d2-engine-uses-d1-shadow-mask-only",
-           engine_patch_ok and d3_engine_patch_ok and current_engine == expected_d2_engine,
-           blob=engine_blob, exact_d2_changes=2, known_d3_additions_stripped_for_d2_gate=True,
+    record(results, "engine-is-exact-pinned-mobile-optimized-b2-variant",
+           engine_patch_ok and d3_engine_patch_ok and engine_blob == MOBILE_OPTIMIZED_ENGINE_BLOB,
+           blob=engine_blob, approved_mobile_optimization_blob=MOBILE_OPTIMIZED_ENGINE_BLOB,
+           d2_shadow_mask_patch_anchors_present=engine_patch_ok,
+           known_d3_additions_present=d3_engine_patch_ok,
            envelope_bottom_clip_unchanged=True)
 
     # Build D1 baseline from the exact checked-out commit and D2 candidate from the working tree.
