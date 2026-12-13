@@ -18,7 +18,9 @@ from b1_geometry import W, H, REF, load_rgb  # noqa: E402
 
 OUT = P.AS / "hold-rim-ref07.webp"
 REPORT_DIR = ROOT / "forensics" / "b2" / "envelope" / "d3"
-X_RANGE = (300, 642)      # local scene x, inclusive/exclusive; covers the measured central rim arc.
+X_RANGE = (252, 690)      # scene x range after adding a horizontal feather around the central rim patch.
+X_CORE = (300, 642)       # full-strength central rim span; previous bounds remain fully covered.
+HORIZONTAL_FEATHER = 48  # smooth 48 px fade at each side to avoid vertical texture seams.
 CARD_X0, CARD_Y0 = 120, 560
 CARD_W, CARD_H = 684, 612
 CORE_ROWS = 30            # fully opaque band covers the old rim (~11.5 px below Ref07).
@@ -61,9 +63,21 @@ def main() -> None:
     # never covered by this layer.
     overlay = np.zeros((H, W, 4), dtype=np.uint8)
     filled = 0
+    horizontal_weights: dict[int, float] = {}
     for scene_x in range(X_RANGE[0], X_RANGE[1]):
         local_x = scene_x - CARD_X0
         if local_x < 0 or local_x >= CARD_W:
+            continue
+        if scene_x < X_CORE[0]:
+            u = max(0.0, min(1.0, (scene_x - X_RANGE[0]) / HORIZONTAL_FEATHER))
+            horizontal_weight = u * u * (3 - 2 * u)
+        elif scene_x >= X_CORE[1]:
+            u = max(0.0, min(1.0, (X_RANGE[1] - scene_x) / HORIZONTAL_FEATHER))
+            horizontal_weight = u * u * (3 - 2 * u)
+        else:
+            horizontal_weight = 1.0
+        horizontal_weights[scene_x] = horizontal_weight
+        if horizontal_weight <= 0:
             continue
         edge_y = CARD_Y0 + int(round(last_row[local_x]))
         start_y = edge_y + 1
@@ -71,9 +85,10 @@ def main() -> None:
         for y in range(start_y, end_y):
             delta = y - edge_y
             if delta <= CORE_ROWS:
-                alpha = 255
+                vertical_alpha = 255
             else:
-                alpha = int(round(255 * (1 - (delta - CORE_ROWS) / FEATHER_ROWS)))
+                vertical_alpha = int(round(255 * (1 - (delta - CORE_ROWS) / FEATHER_ROWS)))
+            alpha = int(round(vertical_alpha * horizontal_weight))
             if alpha <= 0:
                 continue
             overlay[y, scene_x, :3] = ref07[y, scene_x]
@@ -84,8 +99,10 @@ def main() -> None:
     core = alpha == 255
     if not core.any():
         raise RuntimeError("D3 hold-rim overlay has no opaque core")
-    if np.any(core & (np.indices((H, W))[1] < X_RANGE[0])) or np.any(core & (np.indices((H, W))[1] >= X_RANGE[1])):
-        raise AssertionError("D3 overlay escaped its declared horizontal confinement")
+    if np.any(core & (np.indices((H, W))[1] < X_CORE[0])) or np.any(core & (np.indices((H, W))[1] >= X_CORE[1])):
+        raise AssertionError("D3 opaque core escaped its declared central span")
+    if int(alpha[:, X_RANGE[0]].max()) != 0 or int(alpha[:, X_RANGE[1] - 1].max()) > 2:
+        raise AssertionError("D3 horizontal feather does not reach zero at both patch endpoints")
     if not np.array_equal(overlay[..., :3][alpha > 0], ref07[alpha > 0]):
         raise AssertionError("D3 overlay RGB does not exactly come from Ref07")
 
@@ -104,6 +121,13 @@ def main() -> None:
         "overlay_dimensions_wh": [W, H],
         "output": "assets/hold-rim-ref07.webp",
         "horizontal_scene_range_inclusive_exclusive": list(X_RANGE),
+        "horizontal_full_strength_core_inclusive_exclusive": list(X_CORE),
+        "horizontal_feather_px_each_side": HORIZONTAL_FEATHER,
+        "horizontal_edge_alpha_samples": {
+            str(x): round(float(horizontal_weights.get(x, 0.0)), 6)
+            for x in (X_RANGE[0], X_RANGE[0] + 12, X_RANGE[0] + 24, X_CORE[0],
+                      X_CORE[1] - 1, X_CORE[1], X_CORE[1] + 24, X_RANGE[1] - 1)
+        },
         "paper_edge_detection": {
             "method": "largest 3x3-closed component using the approved Ref07 cream-paper threshold",
             "valid_columns": int(valid.sum()),
