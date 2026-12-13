@@ -1,0 +1,95 @@
+name: B2 mobile performance audit
+
+on:
+  push:
+    branches:
+      - audit/mobile-performance-baseline
+    paths:
+      - .github/workflows/mobile-performance-audit.yml
+      - qa/mobile_performance_audit.py
+      - qa/build_d2_rectangular_card.py
+      - qa/build_d3_hold_rim.py
+      - src/engine.js
+      - src/styles.css
+      - index.html
+      - assets/**
+      - reference/07.webp
+      - prepare_assets_b1.py
+      - b1_geometry.py
+      - requirements-b1.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b2-mobile-performance-audit
+  cancel-in-progress: false
+
+jobs:
+  mobile-performance:
+    name: Mobile browser startup and animation benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-b1.txt
+
+      - name: Install QA dependencies and Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-b1.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Build D2 and D3 runtime-only images
+        shell: bash
+        run: |
+          set -euo pipefail
+          python qa/build_d2_rectangular_card.py
+          python qa/build_d3_hold_rim.py
+          test -s assets/invitation-card-rect.webp
+          test -s assets/invitation-card-shadow.webp
+          test -s assets/hold-rim-ref07.webp
+
+      - name: Measure mobile startup and real-time playback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u qa/mobile_performance_audit.py \
+            --out mobile-performance-output \
+            --branch "${GITHUB_REF_NAME}" \
+            --commit "${GITHUB_SHA}" | tee mobile-performance-output.log
+
+      - name: Publish benchmark summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f mobile-performance-output/MOBILE_PERFORMANCE_SUMMARY.md ]; then
+            cat mobile-performance-output/MOBILE_PERFORMANCE_SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Mobile performance report was not produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload mobile performance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b2-mobile-performance-${{ github.run_id }}
+          path: |
+            mobile-performance-output/
+            mobile-performance-output.log
+          if-no-files-found: warn
+          retention-days: 30
