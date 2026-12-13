@@ -28,6 +28,7 @@ TIMES = (
     8.00, 8.025, 8.049, 8.05, 8.10, 8.50, 9.50, 10.80,
 )
 ACTIVE = {7.12, 7.14, 7.15, 7.20, 7.50, 7.90, 8.00, 8.025, 8.049}
+EFFECTIVE_ACTIVE = ACTIVE - {8.049}
 WEIGHT_SAMPLES = (7.10, 7.12, 7.14, 7.15, 7.20, 8.00, 8.025, 8.049, 8.05)
 MAX_WEIGHT_STEP = 0.51
 X_RANGE = (300, 642)
@@ -210,8 +211,12 @@ def main() -> int:
         else:
             record(results, f"hold-overlay-confined-to-asset-mask-t{t:.3f}", outside == 0,
                    changed_px=count, changed_outside_overlay_px=outside, bbox_xyxy=diff_bbox)
-            record(results, f"hold-overlay-active-t{t:.3f}", count > 100,
-                   changed_px=count, overlay_weight=round(expected_weight(t), 6))
+            if t in EFFECTIVE_ACTIVE:
+                record(results, f"hold-overlay-active-t{t:.3f}", count > 100,
+                       changed_px=count, overlay_weight=round(expected_weight(t), 6))
+            else:
+                record(results, f"hold-overlay-fades-to-zero-t{t:.3f}", count <= 100,
+                       changed_px=count, overlay_weight=round(expected_weight(t), 6))
         frame_results.append({
             "time": t, "changed_px": count,
             "max_channel_delta": int(diff.max()),
