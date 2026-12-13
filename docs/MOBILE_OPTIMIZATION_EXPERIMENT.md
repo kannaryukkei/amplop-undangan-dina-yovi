@@ -52,7 +52,7 @@ A green result is a prototype QA result only. It does not authorize promotion in
 - The workflow ran the full D2+D3 pixel regression and the retargeted B1 suite before running the performance benchmark.
 - D2/D3 QA summary: `PASS_WITH_ACCEPTED_DEVIATION`; 34 PASS, 0 FAIL, 0 open owner decisions, 1 `ACCEPTED_DEVIATION` (OD-1).
 - B1 retargeted regression: 88 PASS and the same 1 accepted OD-1 deviation.
-- All 16 non-D3 sampled composite frames remain pixel-identical to D1; active D3 hold changes remain inside the approved overlay alpha mask.
+- Composite frames outside D3's 7.10–8.05 s hold/fade interval remain pixel-identical to D1; changes inside that interval remain confined to the approved overlay alpha mask.
 - Browser errors and failed requests: 0 in both performance scenarios.
 
 ### Measured results
