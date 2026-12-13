@@ -71,3 +71,5 @@ lines += [
 ]
 (OUT / "SCENE_STATIC_ENCODING_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("\n".join(lines))
+
+# Report-only experiment: preserve source asset and engine byte-for-byte.
