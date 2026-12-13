@@ -101,3 +101,15 @@ The noise-origin positive control remains the supporting evidence: the new engin
 
 **CI state at this checkpoint:** no CP2 GitHub Actions run has yet been verified. The parked `.yml.txt` file is the old apply/build workflow, not a QA workflow; do not activate it for this purpose. The next CI action is a dedicated read-only CP2 QA workflow that runs all QA phases on this published branch and uploads results/evidence as an artifact, without committing generated outputs.
 
+## CP2 GitHub Actions activation (2026-12-13)
+
+**Workflow:** `.github/workflows/b2-cp2-qa.yml` is now present and active on `b2/cp2-rounded-apex`. It runs the baseline B1 suite, retargeted B1 suite, CP2 gates, evidence capture, and aggregate in a read-only checkout. Results and generated visual evidence are uploaded as a 30-day Actions artifact; CI does not commit generated files or modify assets.
+
+**Run 1:** `49044957406` on workflow-introduction commit `709688e2763293d4ede9843ee09a7984f2b957a2` failed before any job was created (0 jobs). This was a workflow configuration failure, not a QA/test failure.
+
+**Workflow correction:** commit `4818187a8106cb5ef2bef10491d986077fc5f617` changed the job output directory expression to the supported `github.workspace` context.
+
+**Run 2:** `49045015534` on `4818187a8106cb5ef2bef10491d986077fc5f617` successfully created the CP2 QA job. Checkout and Python setup completed; dependency/Chromium installation was in progress at this checkpoint. No QA result is claimed until the run completes.
+
+**Owner approval:** bounded resampling-noise limits are approved and recorded in `CP2_QA_RESULTS.json` metadata and the section above. OD-1 remains open.
+
