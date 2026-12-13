@@ -94,8 +94,59 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
     c3_text = c3.read_text(encoding="utf-8")
     if cp2.D1_RESIDUAL_MARKER in c3_text:
         raise RuntimeError("D1 residual marker already exists in scratch QA")
-    c3.write_text(c3_text + cp2.D1_RESIDUAL_SNIPPET, encoding="utf-8")
-    applied.append({"file": "qa/b1_c3.py", "why": "approved D1 residual declaration, unchanged from CP2"})
+    c3_text += cp2.D1_RESIDUAL_SNIPPET
+
+    # D3 Option B is the only additional approved image delta at the Ref07 hold.
+    # Keep the C3 unrelated-region gate strict by allowing only pixels covered by
+    # the generated D3 alpha mask, and only at t=7.15 / t=7.20.
+    c3_import_anchor = "W, H = 941, 1672\\n"
+    c3_import_patch = (
+        "W, H = 941, 1672\\n"
+        "D3_OVERLAY_PATH = Path(__file__).resolve().parents[1] / 'assets' / 'hold-rim-ref07.webp'\\n"
+        "D3_HOLD_OVERLAY_MASK = (np.asarray(Image.open(D3_OVERLAY_PATH).convert('RGBA'))[..., 3] > 0\\n"
+        "                        if D3_OVERLAY_PATH.is_file() else None)\\n"
+        "if D3_HOLD_OVERLAY_MASK is not None and D3_HOLD_OVERLAY_MASK.shape != (H, W):\\n"
+        "    raise RuntimeError(f'Unexpected D3 overlay mask dimensions: {D3_HOLD_OVERLAY_MASK.shape}')\\n"
+    )
+    if c3_text.count(c3_import_anchor) != 1:
+        raise RuntimeError("D3 C3 overlay-mask import anchor must match exactly once")
+    c3_text = c3_text.replace(c3_import_anchor, c3_import_patch)
+
+    c3_zone_anchor = "    leftover = changed & ~zone & ~poly\\n"
+    c3_zone_patch = (
+        "    leftover = changed & ~zone & ~poly\\n"
+        "    d3_overlay_changed = np.zeros_like(changed)\\n"
+        "    if key in ('t7.15', 't7.20') and D3_HOLD_OVERLAY_MASK is not None:\\n"
+        "        d3_overlay_changed = changed & D3_HOLD_OVERLAY_MASK\\n"
+        "        leftover &= ~D3_HOLD_OVERLAY_MASK\\n"
+    )
+    if c3_text.count(c3_zone_anchor) != 1:
+        raise RuntimeError("D3 C3 unrelated-region mask anchor must match exactly once")
+    c3_text = c3_text.replace(c3_zone_anchor, c3_zone_patch)
+
+    c3_return_anchor = "                v_paper_polygon_applies=bool(key in ZONE_POLY_KEYS), changed_px_unexplained_outside=int(leftover.sum()),\\n"
+    c3_return_patch = (
+        "                v_paper_polygon_applies=bool(key in ZONE_POLY_KEYS),\\n"
+        "                d3_overlay_mask_applies=bool(key in ('t7.15', 't7.20') and D3_HOLD_OVERLAY_MASK is not None),\\n"
+        "                changed_px_allowed_by_d3_overlay=int(d3_overlay_changed.sum()),\\n"
+        "                changed_px_unexplained_outside=int(leftover.sum()),\\n"
+    )
+    if c3_text.count(c3_return_anchor) != 1:
+        raise RuntimeError("D3 C3 gate-report anchor must match exactly once")
+    c3_text = c3_text.replace(c3_return_anchor, c3_return_patch)
+
+    c3_doc_old = "pixel-identical, apart from the two named sub-visible residuals at t=2.40 (see ZONE_MAIN / RESIDUALS)."
+    c3_doc_new = "pixel-identical, apart from the two named sub-visible residuals at t=2.40 and the exact D3 overlay alpha mask at t=7.15 / 7.20."
+    if c3_text.count(c3_doc_old) != 1:
+        raise RuntimeError("D3 C3 docstring anchor must match exactly once")
+    c3_text = c3_text.replace(c3_doc_old, c3_doc_new)
+
+    c3_text = c3_text.replace(
+        "outside the measured intentional zone + the approved V-paper polygon every pixel must equal the approved baseline; only two named, capped, sub-visible residuals are tolerated at t2.40",
+        "outside the measured intentional zone, approved V-paper polygon, and exact D3 overlay alpha mask at t7.15/t7.20 every pixel must equal the approved baseline; only the two named, capped, sub-visible residuals are tolerated at t2.40"
+    )
+    c3.write_text(c3_text, encoding="utf-8")
+    applied.append({"file": "qa/b1_c3.py", "why": "D3: allow only generated hold-rim alpha-mask pixels at t7.15/t7.20; strict identity remains everywhere else"})
 
     p = scratch / "qa" / "b1_checks.py"
     text = p.read_text(encoding="utf-8")
