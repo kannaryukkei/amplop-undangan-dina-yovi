@@ -15,6 +15,10 @@ replacements = [
         " const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};",
     ),
     (
+        "  const deferredResult=await deferredPromise;\\n  if(deferredResult.error)throw deferredResult.error;\\n  Object.assign(this.assets,deferredResult.value);\\n  this._buildCardArtworkCache();",
+        "  this._deferredAssetsPromise=deferredPromise.then(result=>{\\n   if(result.error)throw result.error;\\n   Object.assign(this.assets,result.value);\\n   this._buildCardArtworkCache();\\n   this._scheduleLateCaches();\\n   return true;\\n  });",
+    ),
+    (
         "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));",
         "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));\n  const sceneUpgradePromise=staged?loadImage(map.sceneFull||this.options.assetBase+'scene-static.webp','low').then(scene=>({scene}),error=>({error})):Promise.resolve({loaded:true,at:performance.now()});",
     ),
@@ -24,7 +28,7 @@ replacements = [
     ),
     (
         " this._ensureLateCaches().then(()=>{",
-        " Promise.resolve(this._lateCachePromise||this._scheduleLateCaches()).then(()=>{",
+        " Promise.resolve(this._deferredAssetsPromise).then(()=>this._ensureLateCaches()).then(()=>{",
     ),
 ]
 for old, new in replacements:
