@@ -208,7 +208,7 @@ _drawEnvelopeLayers(ctx,s,t,drawAttachedSeal=true){
  ctx.save();ctx.beginPath();MOUTH_CLIP.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();ctx.drawImage(this.assets.innerMouth,75,812,783,350);ctx.restore();
  const flapBehind=s.flap>=.52;
  if(flapBehind)this._drawFlap(ctx,s.flapAngle,s.push);
- ctx.save();ctx.beginPath();ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM);ctx.clip();this._drawCard(ctx,s,t);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(-2000,-2000,5000,1999+ENV_BOTTOM);ctx.clip();this._drawCard(ctx,s,t);ctx.restore();
  this._drawPocket(ctx,t);
  if(!flapBehind){this._drawFlap(ctx,s.flapAngle,s.push);this._drawLip(ctx,s.flapAngle);}
  const sealPose=this._sealPose(t);if(drawAttachedSeal&&sealPose.attached)this._drawSeal(ctx,t);
