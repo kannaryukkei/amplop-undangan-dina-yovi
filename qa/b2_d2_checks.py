@@ -50,7 +50,14 @@ def render_without_pocket(root: Path, t: float, errors: list[str]) -> np.ndarray
             page.goto(base + "/index.html")
             page.wait_for_function("!!window.DZEnvelopeEngine", timeout=30000)
             data_url = page.evaluate("""async (t) => {
-              const e = window.__e, drawPocket = e._drawPocket;
+              if (!window.__e) {
+                const canvas = document.createElement('canvas');
+                canvas.style.cssText = 'position:fixed;left:0;top:0;width:941px;height:1672px';
+                document.body.appendChild(canvas);
+                window.__e = new window.DZEnvelopeEngine(canvas, {assetBase: 'assets/'});
+                await window.__e.preload();
+              }
+              const e = window.__e, drawPocket = window.__e._drawPocket;
               e._drawPocket = () => {};
               e.render(t);
               const url = e.canvas.toDataURL('image/png');
