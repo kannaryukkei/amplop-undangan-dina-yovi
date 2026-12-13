@@ -27,8 +27,8 @@ D2 therefore implements a **full rectangular physical card**. It does not change
 
 1. Rebuild the current D1 asset deterministically from Ref07 using the already-reviewed generator path.
 2. Retain all existing RGB values for the actual Ref07 paper.
-3. For every sprite column, locate the last pixel belonging to the detected Ref07 paper component. Replicate that edge RGB vertically to the final row of the 612 px sprite; do not copy pocket pixels into the card backing.
-4. Set the card alpha to fully opaque for the full 684 × 612 rectangular sheet.
+3. For every sprite column, locate the final Ref07 paper row and the final existing D1-visible alpha row. Use the later of those boundaries as the RGB continuation point; replicate its paper RGB downward.
+4. Preserve every original D1 RGB/alpha pixel exactly. Set alpha to 255 only below each column's existing lower edge, through local row 611. This makes the lower edge straight without altering the outer silhouette or antialiasing.
 5. Save as lossless WebP and record dimensions, visible-region pixel hash, full RGBA hash, and generator provenance.
 6. Do not change the engine unless the visual comparison proves that the pocket or shadow does not fully occlude the new backing. Any such issue is a failing prototype, not a reason to relax a gate.
 
@@ -54,7 +54,7 @@ The complete composited frames must remain pixel-identical to D1 at every sample
 - Retain the D1 apex positive control: the old flat apex must still fail the ±2 px Ref07 gate.
 
 ### Regression and runtime
-- Run the existing B1 suite on a scratch copy with only the already-approved D1 retargets plus the two D2 asset-contract retargets (silhouette-alpha → rectangular-alpha; transparent lower corners → opaque full rectangle).
+- Run the existing B1 suite on a scratch copy with only the already-approved D1 retargets plus the two D2 asset-contract retargets (Ref07 V-shaped lower edge → straight-backed bottom edge; transparent lower corners → backed lower corners).
 - Retain card-tail-hidden, pocket contour, card reveal, seal pose, reference registration, and unrelated-region gates.
 - No browser errors, failed requests, missing evidence, or inconclusive checks.
 - Do not modify the baseline B1 test files in place; apply explicitly enumerated retargets only to a scratch copy.
