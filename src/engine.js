@@ -98,12 +98,14 @@ class DZEnvelopeEngine{
 constructor(canvas,options={}){if(!canvas?.getContext)throw new TypeError('A Canvas element is required.');this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});if(!this.ctx)throw new Error('Canvas 2D is unavailable.');this.options={...DEFAULTS,...options};this.assets={};this.state='idle';this.time=0;this.raf=0;this.startTime=0;this.playPromise=null;this.resolvePlay=null;this.completeNotified=false;this.reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;this._resize=this.resize.bind(this);window.addEventListener('resize',this._resize,{passive:true});this.resize();}
 async preload(){
  const map=this.options.assetMap||{};
- const critical={scene:'scene-static.webp',body:'envelope-body-open.webp',innerMouth:'inner-mouth.webp',pocket:'front-pocket.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
+ const criticalCore={scene:'scene-static.webp',body:'envelope-body-open.webp',pocket:'front-pocket.webp'};
+ const criticalRest={innerMouth:'inner-mouth.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
  const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};
  const loadGroup=async(files,priority)=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file,priority)])));
  try{
+  Object.assign(this.assets,await loadGroup(criticalCore,'high'));
   const deferredPromise=loadGroup(deferred,'low');
-  Object.assign(this.assets,await loadGroup(critical,'high'));
+  Object.assign(this.assets,await loadGroup(criticalRest,'high'));
   this._buildSettleComposite();
   this.render(0);
   this.state='preview';this._emitState();
