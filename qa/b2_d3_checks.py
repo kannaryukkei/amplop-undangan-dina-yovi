@@ -32,7 +32,7 @@ EFFECTIVE_ACTIVE = ACTIVE - {8.049}
 WEIGHT_SAMPLES = (7.10, 7.12, 7.14, 7.15, 7.20, 8.00, 8.025, 8.049, 8.05)
 MAX_WEIGHT_STEP = 0.51
 X_RANGE = (252, 690)
-X_CORE = (300, 642)
+X_CORE = (300, 643)
 
 
 def sha256(a: np.ndarray) -> str:
