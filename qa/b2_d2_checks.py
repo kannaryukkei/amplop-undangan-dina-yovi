@@ -152,6 +152,20 @@ def main() -> int:
            original_visible_px=int(original_mask.sum()))
     record(results, "asset-original-d1-visible-rgb-preserved", bool(rgb_preserved),
            original_visible_px=int(original_mask.sum()))
+    contiguous_backing = True
+    backing_columns = 0
+    for x in range(684):
+        old_rows = np.flatnonzero(d1_asset[:, x, 3] > 0)
+        if not len(old_rows):
+            contiguous_backing = False
+            continue
+        start = int(old_rows[-1]) + 1
+        if start < 612:
+            backing_columns += 1
+            if not np.all(asset[start:, x, 3] == 255):
+                contiguous_backing = False
+    record(results, "asset-lower-backing-contiguous-from-d1-edge", contiguous_backing,
+           columns_extended=backing_columns)
     new_backing_mask = (~original_mask) & (asset[..., 3] > 0)
     record(results, "asset-new-backing-has-no-black-pixels",
            bool(np.all(asset[..., :3][new_backing_mask].max(axis=1) > 10)),
