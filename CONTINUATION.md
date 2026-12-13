@@ -56,3 +56,42 @@ repair the body alpha hole and edge notches. Validate with `qa/capture_frames.py
 compared to `reference/02.webp` outside the envelope silhouette with the calibrated tolerance.
 
 Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
+
+
+## D3 Option B — active handover (2026-12-13)
+- Active branch: `b2/d3-hold-rim-option-b`. Exact base is D2 final commit `38fae684324229783cef805b4d9d4daf78dd6b46`. The earlier diagnosis-only branch `b2/d3-hold-rim-diagnosis` remains preserved separately.
+- Owner approved Option B: a Ref07-derived rim patch used only for the Ref07 hold. Do not modify the two source textures `front-pocket.webp` / `envelope-body-open.webp`; their older rim remains valid for Ref04–06.
+- Current implementation candidate: generated full-scene `assets/hold-rim-ref07.webp` from Ref07's own cream-paper edge and pocket pixels; runtime draws it after `_drawPocket`. Fade-in 7.10–7.14, full hold through 8.00, fade-out 8.00–8.05. Exact overlay region is central x=300..641; it begins below the detected card paper edge.
+- Files added/changed: `qa/build_d3_hold_rim.py`, `qa/b2_d3_checks.py`, `src/engine.js` (preload + time-weighted draw helper only), `.github/workflows/b2-d3-qa.yml`, `forensics/b2/envelope/D3_OPTION_B_IMPLEMENTATION.md`.
+- D3 base QA must compare against `38fae684324229783cef805b4d9d4daf78dd6b46`, not the older D1 or D2 intermediate checkpoints. It checks exact D2 frames outside the hold, confines active changes to the overlay alpha mask, verifies Ref07 pixels in the opaque core, and includes shifted-rim / abrupt-transition positive controls.
+- Current D3 implementation commit chain:
+  - `afb1dd6` overlay builder
+  - `cb47eb1` initial engine hold overlay
+  - `15fba3b` expose exact timing weight for QA
+  - `107138f` D3 visual/transition QA runner
+  - `89b000d` near-zero final fade frame classification
+  - `21f415d` Ref07 notch registration gate
+  - `63b866c` D3 Actions workflow
+  - `5841b9a` implementation specification
+- Pending: validate script compilation and GitHub Actions run; inspect the uploaded full-frame and enlarged crop artifact manually. Do not call D3 visually accepted until the hold looks natural and no rim pop/texture seam is visible.
+- No D1, B1, D2 source assets, D2 branch, `main`, or production repo were modified. No merge/release authorized.
+
+
+### D3 side-boundary refinement — latest
+- First verified candidate run: `49051482478`, SHA `01a1cb72cadc166b00c9c743af6b2e2f4ea9fdf6`, 45 PASS / 0 FAIL. Main hold rim moved to Ref07; exact D2 outside-window identity and the 7.10–8.05 timing gates passed.
+- Manual D2-vs-D3 visual review found a visible vertical seam at the initial overlay's hard x=300/642 cutoffs. Do not accept that version.
+- Builder now extends the patch to scene x=252..689, keeps the full-strength central core at x=300..641, and adds 48 px smoothstep horizontal feathering at left/right edges.
+- QA adds edge-alpha smoothness assertions plus enlarged left/right boundary crops. Runner update: `3d476651b1566361fb57a112e87aaee97d7a47e1`; builder update: `1b6f4820a66226b43888d2821f1d938f697938af`.
+- Next: run fresh CI; visually inspect the separate boundary crops and confirm the seam is gone before D3 is considered review-ready.
+
+
+### D3 Option B — final verified checkpoint (2026-12-13)
+- Final tested source SHA: `3d43faa75dcf825aec7ab65e15f176bcaa9233cc`.
+- GitHub Actions [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072) is green. Artifact: `b2-d3-qa-49052546072` (30-day retention; uploaded and inspected).
+- Result: **46 PASS / 0 FAIL**.
+- 22 timestamps checked against D2 final `38fae684324229783cef805b4d9d4daf78dd6b46`. All 13 sampled timestamps outside the hold/fade interval are pixel-identical to D2; active-frame changes stay fully within the overlay alpha mask (0 changed pixels outside).
+- Ref07 edge detector: y=1163.0; overlay opaque core covers both target rim y≈1166 and previous baked rim y≈1178. RGB is exact Ref07. Core Ref07 mismatch at t=7.15 is 0px; corresponding D2 mismatch was 10,289px.
+- Hard vertical overlay cutoff was found in manual review and corrected. Final patch spans x=252..689 with 48px horizontal smoothstep feather; full-strength core x=300..642 inclusive. Left/right alpha sample sequences pass the smoothness gate; visual side crops no longer show the former hard seam.
+- Timing: fade in 7.10–7.14, hold to 8.00, fade out by 8.05; Ref04–06 and Ref08 frames remain exactly at D2.
+- The final full-frame, center-rim, left-edge and right-edge crops were downloaded and manually reviewed. No visible hard boundary seam remains in the enlarged boundary crops.
+- D3 is ready for owner review as an isolated prototype. No merge into D2, `main`, or production was made. OD-1 remains separately OPEN.
