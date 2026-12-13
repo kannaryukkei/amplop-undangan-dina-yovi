@@ -426,22 +426,32 @@ def main() -> int:
     b1_results_path = scratch / "qa" / "b1-results.json"
     b1_data = json.loads(b1_results_path.read_text(encoding="utf-8")) if b1_results_path.exists() else {}
     b1_tests = b1_data.get("tests", [])
-    # OD-1 remains deliberately unresolved from CP2; classify as owner decision, not D2 failure.
+    # Owner disposition (2026-12-13): preserve D1 Ref07 V geometry and the existing seal-fall timeline.
+    # The hand-drawn owner silhouette is a visibility-state annotation, not an exact geometric contour.
+    # The exact V remains independently gated against Ref07 at 2 px; no geometry, timing, or tolerance is changed.
     for test in b1_tests:
         if test.get("name") == OD1_NAME and test.get("result") == "FAIL":
-            test["result"] = "OPEN_OWNER_DECISION"
-            test["note"] = "OD-1 remains open: approx. 30 px vs 26 px; owner annotation and tolerance unchanged."
+            test["result"] = "ACCEPTED_DEVIATION"
+            test["owner_disposition"] = "retain-d1-ref07-v-and-existing-seal-timeline"
+            test["note"] = (
+                "Owner-approved deviation: the D1 apex retarget moved x=465 from the prior 1156.75 px "
+                "contour to approximately 1162.75 px, while the hand-drawn annotation ends at 1132 px "
+                "(about 30 px vs the unchanged 26 px diagnostic tolerance). Retain D1 geometry and seal timing; "
+                "the authoritative Ref07 contour remains gated independently at 2 px. No tolerance was widened."
+            )
     b1_data["tests"] = b1_tests
     b1_counts = {}
     for test in b1_tests:
         b1_counts[test["result"]] = b1_counts.get(test["result"], 0) + 1
     b1_bad = [t for t in b1_tests if t["result"] in ("FAIL", "INCONCLUSIVE")]
     b1_open = [t for t in b1_tests if t["result"] == "OPEN_OWNER_DECISION"]
-    only_open_is_od1 = bool(b1_open) and all(t["name"] == OD1_NAME for t in b1_open)
-    b1_rc_ok = (rc == 0) or (rc == 1 and not b1_bad and only_open_is_od1)
+    b1_accepted = [t for t in b1_tests if t["result"] == "ACCEPTED_DEVIATION"]
+    only_accepted_is_od1 = bool(b1_accepted) and all(t["name"] == OD1_NAME for t in b1_accepted)
+    b1_rc_ok = (rc == 0) or (rc == 1 and not b1_bad and not b1_open and only_accepted_is_od1)
     record(results, "b1-regression-suite-d2-retargeted", b1_rc_ok and len(b1_bad) == 0 and len(b1_tests) == 89,
            returncode=rc, total=len(b1_tests), counts=b1_counts,
-           open_owner_decisions=[t["name"] for t in b1_open], failures=[t["name"] for t in b1_bad],
+           open_owner_decisions=[t["name"] for t in b1_open],
+           accepted_deviations=[t["name"] for t in b1_accepted], failures=[t["name"] for t in b1_bad],
            exact_retargets=applied)
     if b1_results_path.exists():
         (out / "b1_d2_retargeted_results.json").write_text(
@@ -458,11 +468,14 @@ def main() -> int:
 
     bad = [r for r in results if r["result"] == "FAIL"]
     summary = {
-        "overall": "PASS_WITH_OPEN_OWNER_DECISION" if not bad and b1_open else ("PASS" if not bad else "FAIL"),
+        "overall": ("FAIL" if bad else
+                    "PASS_WITH_OPEN_OWNER_DECISION" if b1_open else
+                    "PASS_WITH_ACCEPTED_DEVIATION" if b1_accepted else "PASS"),
         "counts": {
             "PASS": sum(r["result"] == "PASS" for r in results),
             "FAIL": sum(r["result"] == "FAIL" for r in results),
             "OPEN_OWNER_DECISION": len(b1_open),
+            "ACCEPTED_DEVIATION": len(b1_accepted),
         },
         "branch": subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip(),
         "head": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -470,7 +483,8 @@ def main() -> int:
         "frame_comparisons": frame_results,
         "b1_counts": b1_counts,
         "open_owner_decisions": [t["name"] for t in b1_open],
-        "note": "OD-1 remains separate and is not counted as PASS. D2 composites must remain pixel-identical to D1 outside the approved D3 hold window; within that window, all changed pixels must remain inside the Ref07 overlay alpha mask. The physical card asset is rectangular while the D1 silhouette remains the runtime occlusion safety mask."
+        "accepted_deviations": [t["name"] for t in b1_accepted],
+        "note": "OD-1 is closed as an owner-accepted deviation, not counted as PASS. The hand-drawn silhouette diagnostic and its 26 px tolerance are unchanged. The Ref07 V contour and D1 apex checks remain active at 2 px. D2 composites must remain pixel-identical to D1 outside the approved D3 hold window; within that window, all changed pixels must remain inside the Ref07 overlay alpha mask. The physical card asset is rectangular while the D1 silhouette remains the runtime occlusion safety mask."
     }
     (out / "D2_QA_RESULTS.json").write_text(json.dumps({"summary": summary, "results": results}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))

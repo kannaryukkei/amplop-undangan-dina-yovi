@@ -98,6 +98,10 @@ jobs:
                   "",
                   f"**Open owner decisions:** {', '.join(s.get('open_owner_decisions', [])) or 'none'}",
                   "",
+                  f"**Accepted deviations:** {', '.join(s.get('accepted_deviations', [])) or 'none'}",
+                  "",
+                  "Accepted deviations remain visible in the B1 regression artifact and are not counted as PASS. The Ref07 contour gates remain active.",
+                  "",
                   "The D2 card asset, separate D1 shadow mask, asset report, frame comparisons, B1 regression output and logs are included in the workflow artifact."
               ]
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:

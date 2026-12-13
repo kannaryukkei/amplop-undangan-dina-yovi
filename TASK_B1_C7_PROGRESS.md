@@ -190,3 +190,16 @@ The engine matches the V2 prototype with 0 differing pixels at 21 timestamps (CP
 - New `mid-extraction-pocket-v-held-positive-control`: five faults injected into the real engine are each rejected for the intended reason (progressive opening, 4 px late drift, 5 % shallower V, 5 px uniform shift, no card paper). The new gate also rejects the pre-C7 engine `bec7ae5` (depth -6.4..96.4 px).
 - Local run of the CI pipeline steps: B1 89/89 PASS (was 88/88 before the change; no other gate's result changed), `qa/test_ci_publish.py` 8 passed, baseline runner `all_pass=true` with no page or console errors.
 - No change to `src/engine.js`, assets or references; no engine defect was found. CI result for this commit: `qa/b1-run-status.json`.
+
+
+## OD-1 owner disposition — ACCEPTED_DEVIATION (2026-12-13)
+
+This decision supersedes the earlier CP2 notes that described OD-1 as awaiting owner review.
+
+- **Decision:** retain the D1 Ref07 V geometry and the existing seal-fall timeline. Do not change the engine geometry, seal timing, or the 26 px diagnostic tolerance.
+- **Reason:** the owner silhouette is a hand-drawn visible-state annotation, not a precise geometric contour. The D1 apex retarget at x=465 is approximately 1162.75 px, versus the annotation bottom at 1132 px; the discrepancy is about 30 px. This does not override the independently approved Ref07 V contour.
+- **Authoritative geometry gate:** `c7-v-contour-held-2.04-7.15` remains active at 2 px. D1 apex/reference checks remain active at 2 px. No reference contour tolerance is loosened.
+- **QA treatment:** only `c7-owner-silhouette-t2.40` is classified as `ACCEPTED_DEVIATION` in the D2 aggregate. The measured values remain in the B1 regression evidence; the result is not relabeled PASS.
+- **Scope:** D2 prototype branch only. No changes to `src/engine.js`, assets, reference images, `main`, or production.
+
+Detailed record: `forensics/c7/OD1_DISPOSITION.md`.
