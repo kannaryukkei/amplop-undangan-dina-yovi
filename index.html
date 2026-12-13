@@ -40,6 +40,7 @@
 
       const engine = window.DZEnvelopeEngine.create(canvas, {
         assetBase: 'assets/',
+        stagedSceneLoading: qs.get('stagedScene') === '1',
         onProgress(progress, seconds) {
           if (debug) { seek.value = seconds.toFixed(2); time.textContent = `${seconds.toFixed(2)}s`; }
         },
