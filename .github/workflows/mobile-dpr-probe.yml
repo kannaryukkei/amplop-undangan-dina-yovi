@@ -8,6 +8,12 @@ on:
       - .github/workflows/mobile-dpr-probe.yml
       - qa/mobile_dpr_probe.py
       - qa/mobile_performance_audit.py
+      - qa/build_d2_rectangular_card.py
+      - qa/build_d3_hold_rim.py
+      - reference/07.webp
+      - prepare_assets_b1.py
+      - b1_geometry.py
+      - requirements-b1.txt
       - src/**
       - index.html
       - assets/**
@@ -39,6 +45,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-b1.txt
           python -m playwright install --with-deps chromium
+      - name: Build deterministic D2 and D3 runtime assets
+        run: |
+          set -euo pipefail
+          python qa/build_d2_rectangular_card.py
+          python qa/build_d3_hold_rim.py
       - name: Compare canvas backing DPR 2.0 and 1.5
         run: |
           python -u qa/mobile_dpr_probe.py --out mobile-dpr-probe-output
