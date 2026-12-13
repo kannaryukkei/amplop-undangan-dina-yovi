@@ -9,6 +9,7 @@ on:
       - .github/workflows/b2-d2-qa.yml
       - qa/build_d2_rectangular_card.py
       - qa/b2_d2_checks.py
+      - qa/capture_b2_d2_playback.py
       - qa/build_d3_hold_rim.py
       - qa/b2_cp2_checks.py
       - b1_geometry.py
@@ -78,6 +79,12 @@ jobs:
           set -euo pipefail
           python -u qa/b2_d2_checks.py --out "$D2_OUT" | tee "$D2_OUT/d2-qa.log"
 
+      - name: Capture combined envelope playback at 30 fps
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u qa/capture_b2_d2_playback.py --out "$D2_OUT"
+
       - name: Publish D2 QA summary
         if: always()
         shell: bash
@@ -101,6 +108,8 @@ jobs:
                   f"**Accepted deviations:** {', '.join(s.get('accepted_deviations', [])) or 'none'}",
                   "",
                   "Accepted deviations remain visible in the B1 regression artifact and are not counted as PASS. The Ref07 contour gates remain active.",
+                  "",
+                  "A deterministic 30 fps full-timeline playback MP4, labeled keyframe contact sheet and capture metadata are included in the workflow artifact.",
                   "",
                   "The D2 card asset, separate D1 shadow mask, asset report, frame comparisons, B1 regression output and logs are included in the workflow artifact."
               ]
