@@ -71,7 +71,7 @@ def main() -> None:
     original_visible_alpha = d1[..., 3][visible_mask].copy()
     extension_px = 0
     tuck_columns = 0
-    D2_TUCK_PX = 1
+    D2_TUCK_PX = 0
 
     # Preserve the entire D1 silhouette and all antialiased top/side/apex pixels.
     # Extend ONLY below each column's existing lower card edge so the physical sheet
