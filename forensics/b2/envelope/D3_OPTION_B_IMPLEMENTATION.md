@@ -15,10 +15,10 @@ Option B is implemented as a **hold-only Ref07-derived pocket-rim overlay**. The
 
 - Use the same approved cream-paper detector and 684×612 Ref07 crop as the existing D1 card generator.
 - Detect the last paper row per column to find the actual Ref07 card edge.
-- Add a full-scene 941×1672 RGBA overlay only in the central rim zone (scene x=300..641).
+- Add a full-scene 941×1672 RGBA overlay across scene x=252..689, with the central full-strength rim span x=300..641.
 - Begin alpha strictly below the detected paper edge, so the card artwork and rounded apex are not painted over.
 - Keep a 30-row opaque core below the card edge. This covers the stale Ref04-derived rim at approximately 11.5 px below the Ref07 edge.
-- Feather the source-derived velvet patch over the next 24 rows to blend into the original pocket texture.
+- Feather the source-derived velvet patch over the next 24 rows to blend into the original pocket texture. Add a 48 px smoothstep fade on the left and right edges; the core span retains full strength.
 - All nontransparent RGB is copied losslessly from Ref07; the builder verifies the round-trip and writes an asset report.
 
 The patch is intentionally a narrow surface correction. It does not alter the card alpha, card transform, D1 safety mask, pocket clip geometry, or underlying pocket/body textures.
@@ -39,7 +39,7 @@ No transition changes the earlier Ref04/05/06 states. The source pixels are the 
 `qa/b2_d3_checks.py` compares the candidate to D2 checkpoint above. It must establish:
 
 1. Ref07 detected notch edge is within 1.5 px of the diagnosed y=1166.08.
-2. Overlay is 941×1672; RGB is pixel-exact to Ref07; opaque core does not cover cream-card pixels; patch stays within x=300..641.
+2. Overlay is 941×1672; RGB is pixel-exact to Ref07; opaque core does not cover cream-card pixels; horizontal bounds and 48 px side feathers are verified.
 3. Full D2 frames at 2.40, 3.55, 4.40, 5.50, 6.38, 7.00, 7.05, 7.10, 8.05, 8.10, 8.50, 9.50 and 10.80 are pixel-identical to D2.
 4. At active hold frames, all differences are inside the independently rendered overlay alpha mask.
 5. At t=7.15, the opaque overlay core matches Ref07 pixels exactly and improves the old D2 result.
@@ -54,3 +54,10 @@ The visual artifact includes full frames and enlarged rim crops at 7.14, 7.15, 7
 Allowed changes on this branch are limited to the D3 overlay builder, one generated overlay asset, the runtime preload/draw helper, the D3 QA runner/workflow, and D3 documentation. D1, B1, D2 source assets, D2 checkpoint branch, `main`, and production invitation files remain untouched.
 
 If any gate fails or visual review rejects the blend, remove the `holdRim` preload and draw call, delete the generated asset/report, and abandon this branch. No D3 change is promoted automatically by a green run.
+
+
+## 6. Visual boundary refinement (2026-12-13)
+
+The first visual review of run `49051482478` confirmed the central double rim was covered, but side-by-side comparison against D2 showed a visible vertical seam at the overlay's former x=300 and x=642 cutoffs. This was a real visual defect not captured by the first mask-confinement QA.
+
+The overlay now extends to scene x=252..689. The former core span x=300..641 remains at full horizontal strength; each side uses a 48 px smoothstep fade (zero at x=252 and effectively zero at x=689). QA now checks the measured edge-alpha samples on both sides and emits separate enlarged boundary crops at hold and transition frames. The exact-D2 outside-mask comparison remains unchanged.
