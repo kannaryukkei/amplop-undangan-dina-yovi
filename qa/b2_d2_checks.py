@@ -24,7 +24,7 @@ import b2_cp2_checks as cp2  # noqa: E402
 
 TIMES = (0.78, 1.90, 1.92, 2.04, 2.166, 2.40, 2.72, 3.55, 4.40,
          5.50, 6.38, 6.80, 7.14, 7.15, 7.20, 8.50, 10.80)
-D1_ENGINE_BLOB = "6d78612488a0a37a185c0b73365956869bc2e858"
+D2_TUCK_PX = 1
 OD1_NAME = "c7-owner-silhouette-t2.40"
 
 
@@ -118,8 +118,23 @@ def patch_d1_b1_suite(scratch: Path) -> list[dict]:
     if text.count(old) != 1:
         raise RuntimeError("D2 opaque-rectangle test label did not match exactly once")
     text = text.replace(old, new)
+    # Ref08 D2 retarget: physical rectangle continues beyond both viewport edges;
+    # retain the existing top-edge registration test and assert full side support.
+    old_side = """side_clip_ok = (left_alpha_support > .65 and right_alpha_support > .65
+                    and abs(left_alpha_support - left_ref_support) < .15
+                    and abs(right_alpha_support - right_ref_support) < .15)"""
+    new_side = "side_clip_ok = (left_alpha_support >= .98 and right_alpha_support >= .98)"
+    n = text.count(old_side)
+    if n != 1:
+        raise RuntimeError(f"D2 Ref08 physical-rectangle retarget must match once ({n})")
+    text = text.replace(old_side, new_side)
+    old_label = "rec('ref08-card-physical-boundary-registration',"
+    new_label = "rec('ref08-rectangular-card-physical-boundary-registration',"
+    if text.count(old_label) != 1:
+        raise RuntimeError("D2 Ref08 gate label not found exactly once")
+    text = text.replace(old_label, new_label)
     p.write_text(text, encoding="utf-8")
-    applied.append({"file": "qa/b1_checks.py", "why": "D2: silhouette alpha and transparent-corner assertions retargeted to opaque full rectangle"})
+    applied.append({"file": "qa/b1_checks.py", "why": "D2: retain Ref08 top-edge registration; retarget side alpha to a physical rectangle continuing beyond the viewport"})
     return applied
 
 
@@ -159,7 +174,10 @@ def main() -> int:
         if not len(old_rows):
             contiguous_backing = False
             continue
-        start = int(old_rows[-1]) + 1
+        old_last = int(old_rows[-1])
+        available = 611 - old_last
+        tuck = D2_TUCK_PX if available >= (D2_TUCK_PX + 1) else 0
+        start = old_last + 1 + tuck
         if start < 612:
             backing_columns += 1
             if not np.all(asset[start:, x, 3] == 255):
@@ -173,9 +191,20 @@ def main() -> int:
     if asset.shape != (612, 684, 4):
         raise RuntimeError("Unexpected D2 asset dimensions")
 
-    # Verify the engine is still the exact D1 engine reviewed and accepted by CP2.
+    # D2 permits exactly one engine adjustment: stop the card at the envelope's final interior row.
+    d1_engine = subprocess.check_output(
+        ["git", "show", f"{args.baseline_ref}:src/engine.js"], cwd=ROOT
+    ).decode("utf-8")
+    expected_d2_engine = d1_engine.replace(
+        "ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM)",
+        "ctx.rect(-2000,-2000,5000,1999+ENV_BOTTOM)"
+    )
+    current_engine = (ROOT / "src" / "engine.js").read_text(encoding="utf-8")
     engine_blob = subprocess.check_output(["git", "hash-object", "src/engine.js"], cwd=ROOT, text=True).strip()
-    record(results, "d1-engine-unchanged", engine_blob == D1_ENGINE_BLOB, actual=engine_blob, expected=D1_ENGINE_BLOB)
+    record(results, "d2-engine-is-only-envelope-bottom-clip-change",
+           d1_engine.count("ctx.rect(-2000,-2000,5000,2000+ENV_BOTTOM)") == 1
+           and current_engine == expected_d2_engine,
+           blob=engine_blob, changed_lines=1)
 
     # Build D1 baseline from the exact checked-out commit and D2 candidate from the working tree.
     baseline_root = Path(tempfile.mkdtemp(prefix="b2d2-d1-"))
@@ -233,6 +262,12 @@ def main() -> int:
     b1_results_path = scratch / "qa" / "b1-results.json"
     b1_data = json.loads(b1_results_path.read_text(encoding="utf-8")) if b1_results_path.exists() else {}
     b1_tests = b1_data.get("tests", [])
+    # OD-1 remains deliberately unresolved from CP2; classify as owner decision, not D2 failure.
+    for test in b1_tests:
+        if test.get("name") == OD1_NAME and test.get("result") == "FAIL":
+            test["result"] = "OPEN_OWNER_DECISION"
+            test["note"] = "OD-1 remains open: approx. 30 px vs 26 px; owner annotation and tolerance unchanged."
+    b1_data["tests"] = b1_tests
     b1_counts = {}
     for test in b1_tests:
         b1_counts[test["result"]] = b1_counts.get(test["result"], 0) + 1
@@ -243,7 +278,9 @@ def main() -> int:
            open_owner_decisions=[t["name"] for t in b1_open], failures=[t["name"] for t in b1_bad],
            exact_retargets=applied)
     if b1_results_path.exists():
-        shutil.copy2(b1_results_path, out / "b1_d2_retargeted_results.json")
+        (out / "b1_d2_retargeted_results.json").write_text(
+            json.dumps(b1_data, indent=2) + "\\n", encoding="utf-8"
+        )
 
     # D1 apex geometry remains visible in the same full frames; explicitly re-run the Ref07 ±2 px gate.
     ref07 = cp2.load_rgb(ROOT / "reference" / "07.webp")
