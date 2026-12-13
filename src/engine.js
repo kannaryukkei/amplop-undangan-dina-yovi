@@ -98,11 +98,9 @@ class DZEnvelopeEngine{
 constructor(canvas,options={}){if(!canvas?.getContext)throw new TypeError('A Canvas element is required.');this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});if(!this.ctx)throw new Error('Canvas 2D is unavailable.');this.options={...DEFAULTS,...options};this.assets={};this.state='idle';this.time=0;this.raf=0;this.startTime=0;this.playPromise=null;this.resolvePlay=null;this.completeNotified=false;this.reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;this._resize=this.resize.bind(this);window.addEventListener('resize',this._resize,{passive:true});this.resize();}
 async preload(){
  const map=this.options.assetMap||{};
- const staged=!!this.options.stagedSceneLoading;
- const criticalCore={scene:staged?'scene-preview-80.webp':'scene-static.webp',body:'envelope-body-open.webp',pocket:'front-pocket.webp'};
+ const criticalCore={scene:'scene-static.webp',body:'envelope-body-open.webp',pocket:'front-pocket.webp'};
  const criticalRest={innerMouth:'inner-mouth.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
  const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};
- if(staged)deferred.sceneFull='scene-static.webp';
  const loadGroup=async(files,priority)=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file,priority)])));
  try{
   Object.assign(this.assets,await loadGroup(criticalCore,'high'));
@@ -116,11 +114,6 @@ async preload(){
   const deferredResult=await deferredPromise;
   if(deferredResult.error)throw deferredResult.error;
   Object.assign(this.assets,deferredResult.value);
-  if(staged){
-   this.assets.scene=this.assets.sceneFull;
-   delete this.assets.sceneFull;
-   this._buildSettleComposite();
-  }
   this._buildCardArtworkCache();
   this.render(0);
   this.state='ready';this._emitState();
