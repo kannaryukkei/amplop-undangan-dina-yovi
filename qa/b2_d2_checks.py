@@ -302,7 +302,7 @@ def main() -> int:
            exact_retargets=applied)
     if b1_results_path.exists():
         (out / "b1_d2_retargeted_results.json").write_text(
-            json.dumps(b1_data, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(b1_data, indent=2) + "\n", encoding="utf-8"
         )
 
     # D1 apex geometry remains visible in the same full frames; explicitly re-run the Ref07 ±2 px gate.
