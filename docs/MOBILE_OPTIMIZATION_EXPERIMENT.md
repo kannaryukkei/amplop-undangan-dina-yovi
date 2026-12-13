@@ -44,3 +44,59 @@ Acceptance requirements:
 - No claim of physical-device FPS is made from GitHub-hosted Linux Chromium.
 
 A green result is a prototype QA result only. It does not authorize promotion into B2, `main`, or production. Actual Android-device validation remains required.
+
+## Verified CI result — two-wave loading (2026-12-13)
+
+- Workflow run [#14 / 49065542667](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49065542667) — **success**.
+- Tested source SHA: `2322dcddb0d533cfb2a2dc684ace6c4008406918`.
+- The workflow ran the full D2+D3 pixel regression and the retargeted B1 suite before running the performance benchmark.
+- D2/D3 QA summary: `PASS_WITH_ACCEPTED_DEVIATION`; 34 PASS, 0 FAIL, 0 open owner decisions, 1 `ACCEPTED_DEVIATION` (OD-1).
+- B1 retargeted regression: 88 PASS and the same 1 accepted OD-1 deviation.
+- All 16 non-D3 sampled composite frames remain pixel-identical to D1; active D3 hold changes remain inside the approved overlay alpha mask.
+- Browser errors and failed requests: 0 in both performance scenarios.
+
+### Measured results
+
+Playwright Chromium mobile emulation, viewport 412×915 CSS px, DPR 2.625. The constrained profile uses 4× CPU throttling and a limited 4G connection. This is not a physical Android benchmark.
+
+| Metric | Standard | Constrained |
+|---|---:|---:|
+| First canvas preview | 85.4 ms | 8,462.2 ms |
+| Engine ready / open button enabled | 234.6 ms | 10,742.7 ms |
+| Preview → ready | 115.3 ms | 2,174.4 ms |
+| First contentful paint | 44 ms | 380 ms |
+| Startup long tasks | 1 (max 100 ms) | 2 (max 131 ms) |
+| Engine frame intervals captured | 197 | 43 |
+| Median engine frame interval | 50.1 ms | 283.3 ms |
+| p95 engine frame interval | 66.8 ms | 333.4 ms |
+| Average observed FPS | 18.21 | 3.92 |
+| p95 `render()` work | 4.71 ms | 23.38 ms |
+| Estimated Canvas backing stores at ready | 24.02 MiB | 24.02 MiB |
+| Estimated Canvas backing stores after playback | 5.75 MiB | 5.75 MiB |
+
+The constrained scenario has only 43 frame intervals and is marked `LOW_SAMPLE_COUNT`; its FPS and timing percentiles are directional only. Standard and constrained FPS are not better than the prior baseline run, so this experiment does **not** claim an animation-smoothness improvement from CI data.
+
+### Comparison with the original B2 baseline
+
+Reference baseline: mobile audit [run #3 / 49061454968](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49061454968).
+
+- Constrained first canvas preview moved from about 10.82 s to 8.46 s (about 2.36 s earlier).
+- Constrained engine-ready time moved from about 10.93 s to 10.74 s (about 0.18 s earlier). Treat that small difference as directional, not a statistically established gain.
+- Retained Canvas backing-store estimate after playback moved from 24.02 MiB to 5.75 MiB (about 76% lower).
+- The total runtime asset transfer remains about 1.96 MB; all 13 assets still load before the open button is enabled.
+- Frame-rate measurements did not improve reliably and must be rechecked on real Android devices.
+
+### Scene encoding exploration
+
+The report-only experiment measured `scene-static.webp` (729,644 bytes):
+- Lossless WebP re-encoding saved 0% and was pixel-identical.
+- Lossy quality 98 saved about 78.5% bytes, but changed about 62.65% of image pixels (maximum channel delta 16).
+- Lower quality levels saved more bytes but increased changed-pixel counts and maximum error.
+
+No candidate replaces the existing source asset. The current strict frame identity gates make lossy replacement ineligible without an explicit visual review and a separately approved baseline update.
+
+### Current disposition
+
+The two-wave staged-loading and phase-based cache-release implementation is **CI-verified as an isolated experiment**. It improves how early the first composition appears under a constrained network and materially reduces retained Canvas backing stores after the animation. It does not establish a device-level FPS improvement.
+
+Keep the implementation on `experiment/mobile-staged-loading-cache`. Do not promote it into `b2/cp2-rounded-apex`, `main`, or production yet. The remaining release validation is a real-device Android check of startup, memory, first preview, playback stability, replay and the final push-in.
