@@ -61,6 +61,8 @@ def main() -> None:
     original_visible_rgb = d1[..., :3][visible_mask].copy()
     original_visible_alpha = d1[..., 3][visible_mask].copy()
     extension_px = 0
+    tuck_columns = 0
+    D2_TUCK_PX = 1
 
     # Preserve the entire D1 silhouette and all antialiased top/side/apex pixels.
     # Extend ONLY below each column's existing lower card edge so the physical sheet
@@ -71,7 +73,12 @@ def main() -> None:
         old_visible_rows = np.flatnonzero(d1[:, x, 3] > 0)
         if not len(old_visible_rows):
             raise RuntimeError(f"D2: D1 card has no visible alpha in column {x}")
-        alpha_start = int(old_visible_rows[-1]) + 1
+        old_visible_last = int(old_visible_rows[-1])
+        available = 611 - old_visible_last
+        tuck_px = D2_TUCK_PX if available >= (D2_TUCK_PX + 1) else 0
+        if tuck_px:
+            tuck_columns += 1
+        alpha_start = old_visible_last + 1 + tuck_px
         if alpha_start < 612:
             # Preserve true Ref07 paper RGB between the old D1 edge and its last paper
             # row. Below the real paper, replicate that last paper pixel; never copy
@@ -113,6 +120,8 @@ def main() -> None:
         "bottom_edge_is_straight": bool(np.all(reloaded[-1, :, 3] == 255)),
         "original_d1_alpha_preserved": bool(np.array_equal(reloaded[..., 3][visible_mask], original_visible_alpha)),
         "newly_filled_pixels": extension_px,
+        "pocket_occlusion_tuck_px": D2_TUCK_PX,
+        "columns_with_tuck": tuck_columns,
         "d1_visible_rgb_preserved": True,
         "d1_visible_rgb_sha256": sha256(original_visible_rgb),
         "d2_rgb_sha256": sha256(reloaded[..., :3]),
