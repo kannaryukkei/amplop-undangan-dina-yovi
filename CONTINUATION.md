@@ -56,3 +56,22 @@ repair the body alpha hole and edge notches. Validate with `qa/capture_frames.py
 compared to `reference/02.webp` outside the envelope silhouette with the calibrated tolerance.
 
 Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
+
+
+## D3 Option B — active handover (2026-12-13)
+- Active branch: `b2/d3-hold-rim-option-b`. Exact base is D2 final commit `38fae684324229783cef805b4d9d4daf78dd6b46`. The earlier diagnosis-only branch `b2/d3-hold-rim-diagnosis` remains preserved separately.
+- Owner approved Option B: a Ref07-derived rim patch used only for the Ref07 hold. Do not modify the two source textures `front-pocket.webp` / `envelope-body-open.webp`; their older rim remains valid for Ref04–06.
+- Current implementation candidate: generated full-scene `assets/hold-rim-ref07.webp` from Ref07's own cream-paper edge and pocket pixels; runtime draws it after `_drawPocket`. Fade-in 7.10–7.14, full hold through 8.00, fade-out 8.00–8.05. Exact overlay region is central x=300..641; it begins below the detected card paper edge.
+- Files added/changed: `qa/build_d3_hold_rim.py`, `qa/b2_d3_checks.py`, `src/engine.js` (preload + time-weighted draw helper only), `.github/workflows/b2-d3-qa.yml`, `forensics/b2/envelope/D3_OPTION_B_IMPLEMENTATION.md`.
+- D3 base QA must compare against `38fae684324229783cef805b4d9d4daf78dd6b46`, not the older D1 or D2 intermediate checkpoints. It checks exact D2 frames outside the hold, confines active changes to the overlay alpha mask, verifies Ref07 pixels in the opaque core, and includes shifted-rim / abrupt-transition positive controls.
+- Current D3 implementation commit chain:
+  - `afb1dd6` overlay builder
+  - `cb47eb1` initial engine hold overlay
+  - `15fba3b` expose exact timing weight for QA
+  - `107138f` D3 visual/transition QA runner
+  - `89b000d` near-zero final fade frame classification
+  - `21f415d` Ref07 notch registration gate
+  - `63b866c` D3 Actions workflow
+  - `5841b9a` implementation specification
+- Pending: validate script compilation and GitHub Actions run; inspect the uploaded full-frame and enlarged crop artifact manually. Do not call D3 visually accepted until the hold looks natural and no rim pop/texture seam is visible.
+- No D1, B1, D2 source assets, D2 branch, `main`, or production repo were modified. No merge/release authorized.
