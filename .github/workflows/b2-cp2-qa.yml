@@ -1,0 +1,140 @@
+name: B2 CP2 rounded-apex QA
+
+on:
+  push:
+    branches:
+      - b2/cp2-rounded-apex
+    paths:
+      - .github/workflows/b2-cp2-qa.yml
+      - qa/b2_cp2_checks.py
+      - qa/b1_checks.py
+      - qa/_browser.py
+      - src/engine.js
+      - prepare_assets_b1.py
+      - assets/invitation-card-rect.webp
+      - reference/07.webp
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b2-cp2-qa
+  cancel-in-progress: false
+
+jobs:
+  cp2-qa:
+    name: CP2 baseline, regression, apex and evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CP2_OUT: ${{ runner.temp }}/b2-cp2-qa
+    steps:
+      - name: Checkout the exact pushed branch commit
+        uses: actions/checkout@v4
+        with:
+          ref: b2/cp2-rounded-apex
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-b1.txt
+
+      - name: Install QA dependencies and Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-b1.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Verify browser and required libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import numpy, scipy, cv2
+          from PIL import Image, features
+          from playwright.sync_api import sync_playwright
+          import sys
+          sys.path.insert(0, "qa")
+          from _browser import launch
+          assert features.check("webp"), "Pillow WebP support unavailable"
+          with sync_playwright() as p:
+              browser = launch(p)
+              page = browser.new_page(viewport={"width": 32, "height": 32})
+              page.set_content('<canvas id="c" width="8" height="8"></canvas>')
+              assert page.evaluate("!!document.querySelector('#c').getContext('2d')")
+              print("Chromium", browser.version, "| numpy", numpy.__version__,
+                    "| scipy", scipy.__version__, "| OpenCV", cv2.__version__)
+              browser.close()
+          PY
+
+      - name: Run all CP2 QA phases and aggregate
+        shell: bash
+        run: |
+          set +e
+          mkdir -p "$CP2_OUT"
+          failures=0
+
+          run_phase() {
+            phase="$1"
+            echo "::group::CP2 phase: $phase"
+            python qa/b2_cp2_checks.py --phase "$phase" --out "$CP2_OUT"
+            rc=$?
+            printf '%s=%s\n' "$phase" "$rc" | tee -a "$CP2_OUT/phase_exit_codes.txt"
+            if [ "$rc" -ne 0 ]; then failures=1; fi
+            echo "::endgroup::"
+          }
+
+          run_phase b1-baseline
+          run_phase b1
+          run_phase cp2
+          run_phase evidence
+          run_phase aggregate
+
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["CP2_OUT"]) / "CP2_QA_RESULTS.json"
+          if not p.exists():
+              raise SystemExit("CP2 aggregate JSON was not produced")
+          d = json.loads(p.read_text())
+          s = d["summary"]
+          rows = [
+              "# B2 CP2 QA result",
+              "",
+              f"**Overall:** {s['overall']}",
+              "",
+              f"**Counts:** {s['counts']}",
+              "",
+              f"**Tested HEAD:** {s['head']}",
+              "",
+              f"**Branch:** {s['branch']}",
+              "",
+              f"**Open owner decisions:** {', '.join(s.get('open_owner_decisions', [])) or 'none'}",
+              "",
+              "Full JSON, phase logs, and generated visual evidence are attached as the workflow artifact."
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(rows) + "\n")
+          print(json.dumps(s, indent=2))
+          PY
+          summary_rc=$?
+          if [ "$summary_rc" -ne 0 ]; then failures=1; fi
+
+          if [ "$failures" -ne 0 ]; then
+            echo "One or more QA phases failed or were inconclusive."
+            exit 1
+          fi
+
+      - name: Upload CP2 QA results and visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b2-cp2-qa-${{ github.run_id }}
+          path: ${{ runner.temp }}/b2-cp2-qa/
+          if-no-files-found: warn
+          retention-days: 30
