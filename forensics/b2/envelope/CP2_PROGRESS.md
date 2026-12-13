@@ -113,3 +113,14 @@ The noise-origin positive control remains the supporting evidence: the new engin
 
 **Owner approval:** bounded resampling-noise limits are approved and recorded in `CP2_QA_RESULTS.json` metadata and the section above. OD-1 remains open.
 
+## CI verification and artifact preservation (2026-12-13)
+
+**Run 2 — QA logic completed:** GitHub Actions run [49045015534](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49045015534), source commit `4818187a8106cb5ef2bef10491d986077fc5f617`, conclusion `success`. All baseline, retargeted B1, CP2, evidence and aggregate steps completed. Aggregate: `PASS_WITH_OPEN_OWNER_DECISION`, 127 PASS, 3 INFO, 1 OPEN_OWNER_DECISION, 0 FAIL, 0 INCONCLUSIVE. OD-1 `c7-owner-silhouette-t2.40` remains open (approx. 30 px vs 26 px); not waived.
+
+**Artifact issue found after run 2:** the upload step warned that no files were found. The output path started with a dot (`.cp2-qa-output`), which Actions upload-artifact excludes by default. Thus run 2 is valid QA execution evidence, but it did not preserve a downloadable artifact.
+
+**Workflow fix 1 (commit `a9f5783f896e6237a2d57cc660d6f35b7467282a`):** changed the output directory to the non-hidden `cp2-qa-output`. Run 3 `49045375735` was triggered on that commit; it passed setup, dependency installation and browser verification, and was running all QA phases at this checkpoint.
+
+**Workflow fix 2 (commit `c88aacd157c7fc7dca95b8610e76685479e179ad`):** checkout now pins `ref: ${{ github.sha }}`, so the run tests the exact triggering commit rather than a moving branch name. Artifact upload now uses `if-no-files-found: error`, preventing a green run if the evidence directory is absent. Run 4 `49045436847` was queued behind run 3 at this checkpoint.
+
+**Scope remains unchanged:** D1 is the only approved geometry correction. D2 (complete rectangle versus baked V) and D3 (hold-time pocket rim position) remain owner decisions; neither was implemented. The bounded resampling allowance remains approved in its previously recorded narrow scope.
