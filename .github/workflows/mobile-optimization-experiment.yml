@@ -11,6 +11,7 @@ on:
       - qa/b2_d2_checks.py
       - qa/mobile_performance_audit.py
       - qa/apply_staged_scene_patch.py
+      - qa/mobile_performance_audit.py
       - qa/explore_scene_static_encoding.py
       - qa/build_d2_rectangular_card.py
       - qa/build_d3_hold_rim.py
