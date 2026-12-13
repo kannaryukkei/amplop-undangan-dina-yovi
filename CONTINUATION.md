@@ -1,5 +1,28 @@
 # Continuation State
 
+## Handover — Finalization Release Candidate (M0–M8), 2026-12-14
+- **Repository:** `kannaryukkei/amplop-undangan-dina-yovi`
+- **Active Working Branch:** `finalization/release-candidate` (branched from `experiment/mobile-staged-loading-cache` `a2c621da54c66d6177592c182bad79fa96324dac`). `main`, `b1/scene-static-reconstruction`, `b2/cp2-rounded-apex`, and `kannaryukkei/undangan-dina-yovi` remain untouched.
+- **Engine (`src/engine.js` blob `8f71f7b92cae6fe00a201b8e4d28451c0e0c3e0e`):**
+  - Integrated `_bgCache` (eliminates per-frame `blur(24px)` on covered viewports and caches pillarbox backdrop) — verified **0 changed pixels** across `941×1672`, `412×915`, and `1280×800`.
+  - Integrated `stagedSceneLoading` (`scene-preview-80.webp` + non-blocking `scene-static.webp` upgrade, without clearing `_ref08FlapBlend`), clean deferred error handling, and full surface/timer cleanup in `destroy()`.
+- **Packaging (`build_standalone.py`, `assets/`):** Fixed `DEF-001` by embedding `cardShadow` (`invitation-card-shadow.webp`) and `holdRim` (`hold-rim-ref07.webp`) and committing the deterministic D2/D3/preview `.webp` assets (`assets/invitation-card-rect.webp`, `assets/invitation-card-shadow.webp`, `assets/hold-rim-ref07.webp`, `assets/scene-preview-80.webp`).
+- **Final Verification Results (all run after final edit):**
+  - `qa/b2_d2_checks.py`: `PASS_WITH_ACCEPTED_DEVIATION` (`34 PASS / 0 FAIL / 1 ACCEPTED_DEVIATION OD-1`; retargeted B1 `88 PASS / 1 ACCEPTED_DEVIATION`).
+  - `qa/m4_interaction_checks.py`: **10/10 PASS, 0 FAIL**.
+  - `qa/m5_verify_optimization.py`: **5/5 PASS, 0 FAIL**.
+  - `qa/mobile_performance_audit.py` (Chromium mobile emulation `412×915`, DPR `2.625`): Standard preview `91.0 ms`, ready `224.9 ms`, `13.89–14.36 FPS` (`ADEQUATE`, 150–156 samples); Constrained (`4× CPU + Slow 4G`) preview `5,698.0 ms` (-34.3%), ready `6,464.3 ms` (-41.5%). Physical Android validation remains required (`docs/ANDROID_DEVICE_TEST_CHECKLIST.md`).
+- **Key Finalization Docs:**
+  - `docs/FINALIZATION_BASELINE_AUDIT.md`
+  - `docs/FINALIZATION_PROGRESS.md`
+  - `docs/FINALIZATION_DEFECT_REGISTER.md`
+  - `docs/FINALIZATION_INTEGRATION_COMPATIBILITY.md`
+  - `docs/ANDROID_DEVICE_TEST_CHECKLIST.md`
+  - Visual Review Package: `qa/evidence/finalization-m1/review.html`
+- **Pending Owner Decisions:** Consolidated visual review of `DEF-002`..`DEF-008` (`t=8.00–8.05` hold-rim fadeout & `t=10.80` push-in, `t=0.78` upper-right plate trace / closed-flap crease / contact shadow, and B1-C7 Option A early reveal), plus explicit approval for physical Android sign-off, PR/merge, and `kannaryukkei/undangan-dina-yovi` integration.
+
+---
+
 ## Handover — authoritative, 2026-12-11
 - Repository: `kannaryukkei/amplop-undangan-dina-yovi`.
 - Active branch: `b1/scene-static-reconstruction` only. No PR, no merge. Do not touch `main`, `r5/milestone-a-baseline-audit`, or the production invitation repository.

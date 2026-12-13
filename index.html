@@ -93,7 +93,11 @@
       openButton.addEventListener('click', start);
       replayButton.addEventListener('click', replay);
       document.addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !openButton.disabled && engine.state !== 'playing') start();
+        if (event.key === 'Enter' && !openButton.disabled && engine.state !== 'playing') {
+          if (document.activeElement === replayButton) return;
+          if (document.activeElement === openButton) return;
+          start();
+        }
         if (event.key === 'Escape' && engine.state === 'playing') {
           engine.skip();
           stage.classList.remove('is-playing');

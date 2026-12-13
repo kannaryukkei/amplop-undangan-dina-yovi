@@ -1,0 +1,533 @@
+{
+  "summary": {
+    "overall": "PASS_WITH_ACCEPTED_DEVIATION",
+    "counts": {
+      "PASS": 34,
+      "FAIL": 0,
+      "OPEN_OWNER_DECISION": 0,
+      "ACCEPTED_DEVIATION": 1
+    },
+    "branch": "finalization/release-candidate",
+    "head": "5c218adc8bf7ffe9de722cd72c20787cd58d6532",
+    "times": [
+      0.78,
+      1.9,
+      1.92,
+      2.04,
+      2.166,
+      2.4,
+      2.72,
+      3.55,
+      4.4,
+      5.5,
+      6.38,
+      6.8,
+      7.14,
+      7.15,
+      7.2,
+      8.5,
+      10.8
+    ],
+    "frame_comparisons": [
+      {
+        "time": 0.78,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 1.9,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 1.92,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 2.04,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 2.166,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 2.4,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 2.72,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 3.55,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 4.4,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 5.5,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 6.38,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 6.8,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 7.14,
+        "changed_px": 23006,
+        "max_channel_delta": 187,
+        "bbox_xyxy": [
+          254,
+          987,
+          689,
+          1217
+        ],
+        "d3_hold_window": true
+      },
+      {
+        "time": 7.15,
+        "changed_px": 23006,
+        "max_channel_delta": 187,
+        "bbox_xyxy": [
+          254,
+          987,
+          689,
+          1217
+        ],
+        "d3_hold_window": true
+      },
+      {
+        "time": 7.2,
+        "changed_px": 23006,
+        "max_channel_delta": 187,
+        "bbox_xyxy": [
+          254,
+          987,
+          689,
+          1217
+        ],
+        "d3_hold_window": true
+      },
+      {
+        "time": 8.5,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      },
+      {
+        "time": 10.8,
+        "changed_px": 0,
+        "max_channel_delta": 0,
+        "bbox_xyxy": null,
+        "d3_hold_window": false
+      }
+    ],
+    "b1_counts": {
+      "PASS": 88,
+      "ACCEPTED_DEVIATION": 1
+    },
+    "open_owner_decisions": [],
+    "accepted_deviations": [
+      "c7-owner-silhouette-t2.40"
+    ],
+    "note": "OD-1 is closed as an owner-accepted deviation, not counted as PASS. The hand-drawn silhouette diagnostic and its 26 px tolerance are unchanged. The Ref07 V contour and D1 apex checks remain active at 2 px. D2 composites must remain pixel-identical to D1 outside the approved D3 hold window; within that window, all changed pixels must remain inside the Ref07 overlay alpha mask. The physical card asset is rectangular while the D1 silhouette remains the runtime occlusion safety mask."
+  },
+  "results": [
+    {
+      "name": "asset-size-684x612",
+      "result": "PASS",
+      "size_wh": [
+        684,
+        612
+      ]
+    },
+    {
+      "name": "asset-straight-bottom-edge-backed",
+      "result": "PASS",
+      "bottom_opaque_columns": 684
+    },
+    {
+      "name": "shadow-mask-is-exact-d1-alpha-and-rgb",
+      "result": "PASS",
+      "shadow_size_wh": [
+        684,
+        612
+      ],
+      "d1_size_wh": [
+        684,
+        612
+      ]
+    },
+    {
+      "name": "asset-original-d1-visible-alpha-preserved",
+      "result": "PASS",
+      "original_visible_px": 319788
+    },
+    {
+      "name": "asset-original-d1-visible-rgb-preserved",
+      "result": "PASS",
+      "original_visible_px": 319788
+    },
+    {
+      "name": "asset-lower-backing-contiguous-from-d1-edge",
+      "result": "PASS",
+      "columns_extended": 684
+    },
+    {
+      "name": "asset-new-backing-has-no-black-pixels",
+      "result": "PASS",
+      "newly_backed_px": 98820
+    },
+    {
+      "name": "baseline-is-approved-d1-checkpoint",
+      "result": "PASS",
+      "baseline_ref": "2dfdad2b645e8c6ae73b522307559963b2c23d2b",
+      "engine_blob": "6d78612488a0a37a185c0b73365956869bc2e858",
+      "asset_blob": "fa7493229285fb1d0faac546d6e2ec9a22ddaca5",
+      "generator_blob": "8b2c7a3fa5f74520e44939caf3a0358d0693ebdb"
+    },
+    {
+      "name": "d3-overlay-engine-additions-are-exact",
+      "result": "PASS",
+      "hold_asset": true,
+      "draw_call": true,
+      "hold_methods": true
+    },
+    {
+      "name": "engine-is-exact-pinned-mobile-optimized-b2-variant",
+      "result": "PASS",
+      "blob": "8f71f7b92cae6fe00a201b8e4d28451c0e0c3e0e",
+      "approved_mobile_optimization_blob": "8f71f7b92cae6fe00a201b8e4d28451c0e0c3e0e",
+      "d2_shadow_mask_patch_anchors_present": true,
+      "d3_hold_overlay_exact": true,
+      "envelope_bottom_clip_unchanged": true
+    },
+    {
+      "name": "d3-hold-rim-runtime-asset-present",
+      "result": "PASS",
+      "path": "assets/hold-rim-ref07.webp"
+    },
+    {
+      "name": "composite-identical-to-d1-t0.780",
+      "result": "PASS",
+      "time": 0.78,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t1.900",
+      "result": "PASS",
+      "time": 1.9,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t1.920",
+      "result": "PASS",
+      "time": 1.92,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t2.040",
+      "result": "PASS",
+      "time": 2.04,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t2.166",
+      "result": "PASS",
+      "time": 2.166,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t2.400",
+      "result": "PASS",
+      "time": 2.4,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t2.720",
+      "result": "PASS",
+      "time": 2.72,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t3.550",
+      "result": "PASS",
+      "time": 3.55,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t4.400",
+      "result": "PASS",
+      "time": 4.4,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t5.500",
+      "result": "PASS",
+      "time": 5.5,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t6.380",
+      "result": "PASS",
+      "time": 6.38,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t6.800",
+      "result": "PASS",
+      "time": 6.8,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "d3-hold-change-confined-to-overlay-t7.140",
+      "result": "PASS",
+      "time": 7.14,
+      "changed_px": 23006,
+      "max_channel_delta": 187,
+      "bbox_xyxy": [
+        254,
+        987,
+        689,
+        1217
+      ],
+      "d3_hold_window": true,
+      "changed_outside_overlay_px": 0,
+      "overlay_nonzero_px": 23021
+    },
+    {
+      "name": "d3-hold-change-confined-to-overlay-t7.150",
+      "result": "PASS",
+      "time": 7.15,
+      "changed_px": 23006,
+      "max_channel_delta": 187,
+      "bbox_xyxy": [
+        254,
+        987,
+        689,
+        1217
+      ],
+      "d3_hold_window": true,
+      "changed_outside_overlay_px": 0,
+      "overlay_nonzero_px": 23021
+    },
+    {
+      "name": "d3-hold-change-confined-to-overlay-t7.200",
+      "result": "PASS",
+      "time": 7.2,
+      "changed_px": 23006,
+      "max_channel_delta": 187,
+      "bbox_xyxy": [
+        254,
+        987,
+        689,
+        1217
+      ],
+      "d3_hold_window": true,
+      "changed_outside_overlay_px": 0,
+      "overlay_nonzero_px": 23021
+    },
+    {
+      "name": "composite-identical-to-d1-t8.500",
+      "result": "PASS",
+      "time": 8.5,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "composite-identical-to-d1-t10.800",
+      "result": "PASS",
+      "time": 10.8,
+      "changed_px": 0,
+      "max_channel_delta": 0,
+      "bbox_xyxy": null,
+      "d3_hold_window": false
+    },
+    {
+      "name": "positive-control-rectangular-backing-is-visible-with-pocket-disabled",
+      "result": "PASS",
+      "changed_px": 102456,
+      "bbox_xyxy": [
+        120,
+        878,
+        804,
+        1217
+      ]
+    },
+    {
+      "name": "no-browser-errors-or-failed-requests",
+      "result": "PASS",
+      "errors": []
+    },
+    {
+      "name": "b1-regression-suite-d2-retargeted",
+      "result": "PASS",
+      "returncode": 1,
+      "total": 89,
+      "counts": {
+        "PASS": 88,
+        "ACCEPTED_DEVIATION": 1
+      },
+      "open_owner_decisions": [],
+      "accepted_deviations": [
+        "c7-owner-silhouette-t2.40"
+      ],
+      "failures": [],
+      "exact_retargets": [
+        {
+          "file": "qa/b1_checks.py",
+          "why": "D1 card height 598 -> 612: compare against a 612-row Ref07 crop"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "D1 card height"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "D1 card height"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "D1 card height"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "approved V apex at x=465: old polyline 1156.75 -> D1 polyline"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "same apex constant, Ref06 centerline gate (tolerance 8 unchanged)"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "V vertex run (apex) replaced by the D1 Ref07 boundary points"
+        },
+        {
+          "file": "qa/b1_c3.py",
+          "why": "C7_V vertex run (apex) replaced by the D1 Ref07 boundary points"
+        },
+        {
+          "file": "qa/b1_c3.py",
+          "why": "D3: allow only generated hold-rim alpha-mask pixels at t7.15/t7.20; strict identity remains everywhere else"
+        },
+        {
+          "file": "qa/b1_checks.py",
+          "why": "D2: validate Ref06 artwork alpha against the exact D1 runtime mask, and explicitly bypass that mask only for the Ref08 physical-rectangle diagnostic"
+        }
+      ]
+    },
+    {
+      "name": "d1-apex-gate-retained-t7.14",
+      "result": "PASS",
+      "max_abs_err_px": 2,
+      "columns": 65,
+      "tolerance_px": 2,
+      "gate_x": [
+        440,
+        504
+      ]
+    },
+    {
+      "name": "d1-apex-gate-retained-t7.15",
+      "result": "PASS",
+      "max_abs_err_px": 2,
+      "columns": 65,
+      "tolerance_px": 2,
+      "gate_x": [
+        440,
+        504
+      ]
+    },
+    {
+      "name": "d1-apex-gate-retained-t7.20",
+      "result": "PASS",
+      "max_abs_err_px": 2,
+      "columns": 65,
+      "tolerance_px": 2,
+      "gate_x": [
+        440,
+        504
+      ]
+    }
+  ]
+}

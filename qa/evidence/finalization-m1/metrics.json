@@ -1,0 +1,111 @@
+{
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": [],
+  "checkpoints": {
+    "0.00": {
+      "reference": "01.webp",
+      "description": "Initial pose (t=0.00 vs Ref 01)",
+      "mean_abs_luma_diff": 7.382,
+      "p95_luma_diff": 24.499,
+      "p99_luma_diff": 51.065,
+      "max_channel_diff": 251,
+      "pct_pixels_gt_12": 15.54
+    },
+    "0.45": {
+      "reference": null,
+      "description": "Mid object settle (t=0.45)"
+    },
+    "0.78": {
+      "reference": "02.webp",
+      "description": "Settled closed pose (t=0.78 vs Ref 02)",
+      "mean_abs_luma_diff": 1.662,
+      "p95_luma_diff": 8.414,
+      "p99_luma_diff": 22.69,
+      "max_channel_diff": 206,
+      "pct_pixels_gt_12": 2.98
+    },
+    "1.48": {
+      "reference": "03.webp",
+      "description": "Flap lift start (t=1.48 vs Ref 03)",
+      "mean_abs_luma_diff": 8.751,
+      "p95_luma_diff": 25.743,
+      "p99_luma_diff": 52.079,
+      "max_channel_diff": 250,
+      "pct_pixels_gt_12": 24.25
+    },
+    "1.90": {
+      "reference": null,
+      "description": "Seal peel onset / flap opening (t=1.90)"
+    },
+    "2.40": {
+      "reference": "04.webp",
+      "description": "Seal landed / flap open (t=2.40 vs Ref 04)",
+      "mean_abs_luma_diff": 18.391,
+      "p95_luma_diff": 156.647,
+      "p99_luma_diff": 170.949,
+      "max_channel_diff": 253,
+      "pct_pixels_gt_12": 25.76
+    },
+    "2.72": {
+      "reference": "05.webp",
+      "description": "Early card extraction (t=2.72 vs Ref 05)",
+      "mean_abs_luma_diff": 18.216,
+      "p95_luma_diff": 155.773,
+      "p99_luma_diff": 174.362,
+      "max_channel_diff": 254,
+      "pct_pixels_gt_12": 27.88
+    },
+    "3.55": {
+      "reference": null,
+      "description": "Mid extraction (t=3.55)"
+    },
+    "4.40": {
+      "reference": null,
+      "description": "Mid extraction (t=4.40)"
+    },
+    "5.50": {
+      "reference": null,
+      "description": "Late extraction (t=5.50)"
+    },
+    "6.38": {
+      "reference": "06.webp",
+      "description": "Card near full reveal (t=6.38 vs Ref 06)",
+      "mean_abs_luma_diff": 18.425,
+      "p95_luma_diff": 90.61,
+      "p99_luma_diff": 175.857,
+      "max_channel_diff": 252,
+      "pct_pixels_gt_12": 35.63
+    },
+    "7.15": {
+      "reference": "07.webp",
+      "description": "Full card reveal + Ref07 hold rim (t=7.15 vs Ref 07)",
+      "mean_abs_luma_diff": 9.538,
+      "p95_luma_diff": 31.298,
+      "p99_luma_diff": 62.86,
+      "max_channel_diff": 248,
+      "pct_pixels_gt_12": 27.46
+    },
+    "7.20": {
+      "reference": null,
+      "description": "Hold plateau (t=7.20)"
+    },
+    "8.05": {
+      "reference": null,
+      "description": "Hold rim fade-out / push-in onset (t=8.05)"
+    },
+    "8.50": {
+      "reference": null,
+      "description": "Early camera push-in (t=8.50)"
+    },
+    "10.80": {
+      "reference": "08.webp",
+      "description": "Final push-in frame (t=10.80 vs Ref 08)",
+      "mean_abs_luma_diff": 20.433,
+      "p95_luma_diff": 76.275,
+      "p99_luma_diff": 135.769,
+      "max_channel_diff": 255,
+      "pct_pixels_gt_12": 42.1
+    }
+  }
+}

@@ -98,26 +98,50 @@ class DZEnvelopeEngine{
 constructor(canvas,options={}){if(!canvas?.getContext)throw new TypeError('A Canvas element is required.');this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});if(!this.ctx)throw new Error('Canvas 2D is unavailable.');this.options={...DEFAULTS,...options};this.assets={};this.state='idle';this.time=0;this.raf=0;this.startTime=0;this.playPromise=null;this.resolvePlay=null;this.completeNotified=false;this.reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;this._resize=this.resize.bind(this);window.addEventListener('resize',this._resize,{passive:true});this.resize();}
 async preload(){
  const map=this.options.assetMap||{};
- const criticalCore={scene:'scene-static.webp',body:'envelope-body-open.webp',pocket:'front-pocket.webp'};
+ const staged=!!this.options.stagedSceneLoading;
+ const criticalCore={scene:staged?'scene-preview-80.webp':'scene-static.webp',body:'envelope-body-open.webp',pocket:'front-pocket.webp'};
  const criticalRest={innerMouth:'inner-mouth.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
  const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};
  const loadGroup=async(files,priority)=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file,priority)])));
  try{
   Object.assign(this.assets,await loadGroup(criticalCore,'high'));
   const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));
+  const sceneUpgradePromise=staged?loadImage(map.sceneFull||this.options.assetBase+'scene-static.webp','low').then(scene=>({scene}),error=>({error})):Promise.resolve({loaded:true,at:performance.now()});
   Object.assign(this.assets,await loadGroup(criticalRest,'high'));
   this._buildSettleComposite();
   this.render(0);
   this.state='preview';this._emitState();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   this.state='loading-secondary';this._emitState();
-  const deferredResult=await deferredPromise;
-  if(deferredResult.error)throw deferredResult.error;
-  Object.assign(this.assets,deferredResult.value);
-  this._buildCardArtworkCache();
-  this.render(0);
+  this._deferredError=null;
+  this._deferredAssetsPromise=deferredPromise.then(result=>{
+   if(result.error){this._deferredError=result.error;if(staged&&this.state!=='playing'){this.state='error';this._emitState();}return false;}
+   Object.assign(this.assets,result.value);
+   this._buildCardArtworkCache();
+   if(!staged){this.render(0);}
+   this._scheduleLateCaches();
+   return true;
+  });
+  if(!staged){
+   const ok=await this._deferredAssetsPromise;
+   if(!ok)throw this._deferredError;
+  }
   this.state='ready';this._emitState();
-  this._scheduleLateCaches();
+  this.sceneUpgradePromise=sceneUpgradePromise.then(result=>{
+   if(result.error)return {error:result.error};
+   if(result.scene){
+    this.assets.scene=result.scene;
+    this._bgCacheScene=null;
+    if(this.time<TIMELINE.objectSettle[1]||this.state!=='playing')this._buildSettleComposite();
+    if(this._lateCacheHandle!=null&&typeof window.cancelIdleCallback==='function'){window.cancelIdleCallback(this._lateCacheHandle);this._lateCacheHandle=null;}
+    if(this._lateCacheTimer!=null){window.clearTimeout(this._lateCacheTimer);this._lateCacheTimer=null;}
+    this._releaseCanvasSurface(this._ref08BlurredScene);
+    this._ref08BlurredScene=null;this._lateCachesReady=false;this._lateCachePromise=null;
+    if(this.assets.flapBack)this._scheduleLateCaches();
+    if(this.state!=='playing')this.render(this.time);
+   }
+   return {loaded:true,at:performance.now()};
+  });
   return true;
  }catch(error){
   this.state='error';this._emitState();
@@ -125,10 +149,12 @@ async preload(){
  }
 }
 _scheduleLateCaches(){
+ if(this.state==='complete'||this.state==='destroyed')return this._lateCachePromise||Promise.resolve(false);
  if(this._lateCachePromise)return this._lateCachePromise;
  this._lateCachesReady=false;this._lateCacheError=null;
  this._lateCachePromise=new Promise(resolve=>{
   const build=()=>{
+   if(this.state==='complete'||this.state==='destroyed'){resolve(false);return;}
    try{this._ensureLateCachesSync();this._lateCachesReady=true;resolve(true);}
    catch(error){this._lateCacheError=error;resolve(false);}
   };
@@ -164,7 +190,13 @@ _releaseCardArtworkCache(){
  this._releaseCanvasSurface(this._cardArtworkCanvas);
  this._cardArtworkRgb=null;this._cardArtworkCanvas=null;this._cardArtworkContext=null;
 }
+_releaseBgCache(){
+ this._releaseCanvasSurface(this._bgCache);
+ this._bgCache=null;this._bgCacheW=0;this._bgCacheH=0;this._bgCacheScene=null;
+}
 _releaseLateCaches(){
+ if(this._lateCacheHandle!=null&&typeof window.cancelIdleCallback==='function'){window.cancelIdleCallback(this._lateCacheHandle);this._lateCacheHandle=null;}
+ if(this._lateCacheTimer!=null){window.clearTimeout(this._lateCacheTimer);this._lateCacheTimer=null;}
  this._releaseCanvasSurface(this._ref08BlurredScene);
  this._releaseCanvasSurface(this._ref08FlapBase);
  this._releaseCanvasSurface(this._ref08FlapTarget);
@@ -179,7 +211,20 @@ resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)retu
 _emitState(){this.options.onStateChange?.(this.state);}
 _notifyProgress(t){this.options.onProgress?.(clamp(t/TIMELINE.duration,0,1),t,TIMELINE.duration);}
 sample(t){const settle=easeInOut(segment(t,...TIMELINE.objectSettle)),sealPeel=easeOut(segment(t,...TIMELINE.sealPeel)),sealFall=easeInOut(segment(t,...TIMELINE.sealFall)),flap=easeInOut(segment(t,...TIMELINE.flapOpen)),extraction=easeInOut(segment(t,...TIMELINE.cardExtract)),reveal=easeOutBack(segment(t,...TIMELINE.fullReveal)),push=easeInOut(segment(t,...TIMELINE.pushIn)),cardOffset=c1CardOffset(t,t<=6.38?lerp(238,116,easeInOut(segment(t,1.92,6.38))):lerp(116,0,easeInOut(segment(t,6.38,7.15)))),poseWeight=ref06CardPoseWeight(t);return{settle,sealPeel,sealFall,flap,extraction,reveal,push,cardOffset,flapAngle:Math.PI*.995*flap,camScale:lerp(1,1.514,push),camX:0,camY:lerp(0,-123,push),cardScale:lerp(.975,1,easeOut(segment(t,1.92,6.8))),cardTilt:lerp(-.28*Math.PI/180,0,easeOut(segment(t,1.92,6.2)))*(1-c1Hold(t)),cardPose:{scaleX:lerp(1,REF06_CARD_POSE.scaleX,poseWeight),scaleY:1,rotation:REF06_CARD_POSE.rotation*poseWeight,dx:REF06_CARD_POSE.dx*poseWeight,dy:REF06_CARD_POSE.dy*poseWeight},cardArtwork:{weight:poseWeight,dx:1.75*poseWeight,dy:-8.08*poseWeight},pocketProfileProgress:midExtractionProgress(t),cardFraming:{scaleX:lerp(1,1.089,push),scaleY:lerp(1,1.12,push),dx:2*push,dy:53.32*push},sealFraming:{scale:lerp(1,1.19,push),dx:0,dy:11.32*push},sceneBlur:5*push,cardShadow:lerp(.12,.34,extraction)};}
-_drawBackground(ctx,w,h){const img=this.assets.scene,cover=Math.max(w/W,h/H),cw=W*cover,ch=H*cover,ox=(w-cw)/2,oy=(h-ch)/2;ctx.save();ctx.filter='blur(24px) brightness(.68) saturate(.92)';ctx.drawImage(img,ox-28,oy-28,cw+56,ch+56);ctx.restore();const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(20,14,10,.07)');g.addColorStop(.5,'rgba(20,14,10,0)');g.addColorStop(1,'rgba(20,14,10,.10)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+_drawBackground(ctx,w,h){
+ const ratio=w/h;
+ if(ratio<.54||Math.abs(ratio-W/H)<1e-4)return;
+ const img=this.assets.scene;
+ if(!this._bgCache||this._bgCacheW!==w||this._bgCacheH!==h||this._bgCacheScene!==img){
+  const c=this._bgCache||document.createElement('canvas');
+  c.width=w;c.height=h;
+  const bg=c.getContext('2d'),cover=Math.max(w/W,h/H),cw=W*cover,ch=H*cover,ox=(w-cw)/2,oy=(h-ch)/2;
+  bg.save();bg.filter='blur(24px) brightness(.68) saturate(.92)';bg.drawImage(img,ox-28,oy-28,cw+56,ch+56);bg.restore();
+  const g=bg.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(20,14,10,.07)');g.addColorStop(.5,'rgba(20,14,10,0)');g.addColorStop(1,'rgba(20,14,10,.10)');bg.fillStyle=g;bg.fillRect(0,0,w,h);
+  this._bgCache=c;this._bgCacheW=w;this._bgCacheH=h;this._bgCacheScene=img;
+ }
+ ctx.drawImage(this._bgCache,0,0);
+}
 _sceneTransform(ctx,w,h,s){const narrow=w/h<.54,scale=narrow?Math.max(w/W,h/H):Math.min(w/W,h/H),cw=W*scale,ch=H*scale,ox=narrow?(w-cw)*.43:(w-cw)/2,oy=(h-ch)/2;ctx.setTransform(scale,0,0,scale,ox,oy);ctx.translate(CX+s.camX,835+s.camY);ctx.scale(s.camScale,s.camScale);ctx.translate(-CX,-835);}
 _flapPoint(x,theta){const z=FLAP_DEPTH*Math.sin(theta),y=HINGE_Y+FLAP_DEPTH*Math.cos(theta),q=FLAP_FOCAL/(FLAP_FOCAL-z);return{x:CX+(x-CX)*q,y:HINGE_Y+(y-HINGE_Y)*q};}
 _ref08FlapBend(v){const points=REF08_FLAP_BEND;if(v<=points[0][0]||v>=points[points.length-1][0])return 0;let i=0;while(i<points.length-2&&v>points[i+1][0])i++;const [x0,y0]=points[i],[x1,y1]=points[i+1],t=(v-x0)/(x1-x0),p0=points[Math.max(0,i-1)],p3=points[Math.min(points.length-1,i+2)],m0=i===0?(y1-y0)/(x1-x0):(y1-p0[1])/(x1-p0[0]),m1=i+1===points.length-1?(y1-y0)/(x1-x0):(p3[1]-y0)/(p3[0]-x0),h=x1-x0;return(2*t*t*t-3*t*t+1)*y0+(t*t*t-2*t*t+t)*h*m0+(-2*t*t*t+3*t*t)*y1+(t*t*t-t*t)*h*m1;}
@@ -350,7 +395,10 @@ play(){
  if(this.state==='complete')this.reset();
  this.state='preparing';this.completeNotified=false;this._emitState();
  this.playPromise=new Promise((resolve,reject)=>{this.resolvePlay=resolve;this.rejectPlay=reject;});
- this._ensureLateCaches().then(()=>{
+ Promise.resolve(this._deferredAssetsPromise).then(ok=>{
+  if(ok===false||this._deferredError)throw this._deferredError||new Error('Deferred assets failed to load.');
+  return this._ensureLateCaches();
+ }).then(()=>{
   if(this.state!=='preparing')return;
   if(!this._cardArtworkContext)this._buildCardArtworkCache();
   this.state='playing';this.startTime=performance.now()-this.time*1000;this._emitState();
@@ -366,7 +414,7 @@ _tick(now){if(this.state!=='playing')return;this.time=Math.min(TIMELINE.duration
 finish(){cancelAnimationFrame(this.raf);this.raf=0;this.time=TIMELINE.duration;this.render(this.time);this.state='complete';this._emitState();if(!this.completeNotified){this.completeNotified=true;this.options.onComplete?.();}this.resolvePlay?.();this.resolvePlay=null;}
 skip(){this.finish();}
 reset(){cancelAnimationFrame(this.raf);this.raf=0;this.time=0;this.state='ready';this.completeNotified=false;if(!this.settleComposite)this._buildSettleComposite();this.render(0);this._emitState();return this;}
-destroy(){cancelAnimationFrame(this.raf);this.raf=0;window.removeEventListener('resize',this._resize);this.state='destroyed';this._emitState();}
+destroy(){cancelAnimationFrame(this.raf);this.raf=0;window.removeEventListener('resize',this._resize);this._releaseSettleComposite();this._releaseCardArtworkCache();this._releaseLateCaches();this._releaseBgCache();this.state='destroyed';this._emitState();}
 }
 DZEnvelopeEngine.TIMELINE=TIMELINE;DZEnvelopeEngine.create=(canvas,options)=>new DZEnvelopeEngine(canvas,options);window.DZEnvelopeEngine=DZEnvelopeEngine;
 })();

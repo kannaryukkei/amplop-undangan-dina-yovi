@@ -1,0 +1,111 @@
+{
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "results": [
+    {
+      "name": "standalone-bundle-loads-13-assets",
+      "result": "PASS",
+      "state": "ready",
+      "disabled": false,
+      "assets": 13,
+      "page_errors": [],
+      "console_errors": [],
+      "failed_requests": []
+    },
+    {
+      "name": "escape-skip-completes-and-releases-caches",
+      "result": "PASS",
+      "time": 10.8,
+      "replayVisible": true,
+      "controlsHidden": true,
+      "lateReleased": true,
+      "cardReleased": true,
+      "settleReleased": true
+    },
+    {
+      "name": "lifecycle-states-replay-and-keyboard",
+      "result": "PASS",
+      "observed_states": [
+        "preview",
+        "loading-secondary",
+        "ready",
+        "preparing",
+        "playing",
+        "complete",
+        "preparing",
+        "playing",
+        "complete",
+        "ready",
+        "preparing",
+        "playing",
+        "complete"
+      ],
+      "page_errors": [],
+      "console_errors": [],
+      "failed_requests": []
+    },
+    {
+      "name": "early-interaction-before-ready-safe",
+      "result": "PASS",
+      "early": {
+        "disabled": true,
+        "state": "loading-secondary"
+      },
+      "page_errors": [],
+      "console_errors": []
+    },
+    {
+      "name": "critical-asset-failure-graceful",
+      "result": "PASS",
+      "state": "error",
+      "disabled": true,
+      "hint": "Aset undangan gagal dimuat",
+      "uncaught_page_errors": [],
+      "console_error_count": 2
+    },
+    {
+      "name": "deferred-asset-failure-graceful",
+      "result": "PASS",
+      "state": "error",
+      "disabled": true,
+      "hint": "Aset undangan gagal dimuat",
+      "uncaught_page_errors": [],
+      "console_error_count": 2
+    },
+    {
+      "name": "reduced-motion-completes-immediately",
+      "result": "PASS",
+      "reduceMotion": true,
+      "time": 10.8,
+      "replayVisible": true
+    },
+    {
+      "name": "responsive-layout-mobile-portrait-412x915",
+      "result": "PASS",
+      "stageW": 412,
+      "stageH": 915,
+      "canvasW": 824,
+      "canvasH": 1830,
+      "btnInView": true
+    },
+    {
+      "name": "responsive-layout-tablet-768x1024",
+      "result": "PASS",
+      "stageW": 540,
+      "stageH": 960,
+      "canvasW": 1076,
+      "canvasH": 1920,
+      "btnInView": true
+    },
+    {
+      "name": "responsive-layout-desktop-1280x800",
+      "result": "PASS",
+      "stageW": 540,
+      "stageH": 800,
+      "canvasW": 538,
+      "canvasH": 800,
+      "btnInView": true
+    }
+  ]
+}

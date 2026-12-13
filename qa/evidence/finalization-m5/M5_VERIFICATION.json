@@ -1,0 +1,69 @@
+{
+  "results": [
+    {
+      "name": "pixel-identical-exact-941x1672",
+      "result": "PASS",
+      "times": [
+        0.0,
+        0.45,
+        0.78,
+        1.48,
+        2.4,
+        6.38,
+        7.15,
+        8.5,
+        10.8
+      ],
+      "worst_changed_px": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "name": "pixel-identical-mobile-412x915",
+      "result": "PASS",
+      "times": [
+        0.0,
+        2.4,
+        7.15,
+        10.8
+      ],
+      "worst_changed_px": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "name": "pixel-identical-desktop-1280x800",
+      "result": "PASS",
+      "times": [
+        0.0,
+        7.15,
+        10.8
+      ],
+      "worst_changed_px": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "name": "staged-scene-early-click-upgrade-and-destroy",
+      "result": "PASS",
+      "early_state": "playing",
+      "has_all": {
+        "hasCard": true,
+        "hasHoldRim": true,
+        "hasFlapBack": true,
+        "sceneSrc": "http://127.0.0.1:53855/assets/scene-static.webp"
+      },
+      "after_destroy": {
+        "state": "destroyed",
+        "settle": false,
+        "card": false,
+        "blur": false,
+        "bg": false
+      },
+      "page_errors": [],
+      "console_errors": []
+    },
+    {
+      "name": "staged-deferred-failure-no-unhandled-rejection",
+      "result": "PASS",
+      "page_errors": []
+    }
+  ]
+}
