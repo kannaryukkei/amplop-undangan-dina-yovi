@@ -40,6 +40,7 @@ TIMELINE_SECONDS = 10.8
 INSTRUMENTATION = r"""
 (() => {
   const p = window.__mobilePerf = {
+    previewAtMs: null,
     readyAtMs: null,
     firstCanvasFrameMs: null,
     longTasks: [],
@@ -73,6 +74,9 @@ INSTRUMENTATION = r"""
     const stage = document.querySelector('.stage');
     if (!stage) return;
     const mark = () => {
+      if (stage.dataset.state === 'preview' && p.previewAtMs === null) {
+        p.previewAtMs = performance.now();
+      }
       if (stage.dataset.state === 'ready' && p.readyAtMs === null) {
         p.readyAtMs = performance.now();
       }
@@ -252,6 +256,7 @@ def run_scenario(
         }));
       const paint = performance.getEntriesByType('paint');
       return {
+        previewAtMs: window.__mobilePerf.previewAtMs,
         readyAtMs: window.__mobilePerf.readyAtMs ?? performance.now(),
         firstCanvasFrameMs: window.__mobilePerf.firstCanvasFrameMs,
         navigation: nav ? {
@@ -264,6 +269,7 @@ def run_scenario(
         longTasks: window.__mobilePerf.longTasks
       };
     }""")
+    ready["preview_to_ready_ms"] = round(ready["readyAtMs"] - ready["previewAtMs"], 2) if ready["previewAtMs"] is not None else None
     ready["post_asset_processing_ms"] = round(
         ready["readyAtMs"] - max((row["responseEndMs"] for row in ready["resources"]), default=0),
         2,
@@ -323,6 +329,7 @@ def run_scenario(
       animationCompletedAtMs: window.__mobilePerf.animationCompletedAtMs
     })""")
     playback_summary = summarize_frame_metrics(playback)
+    surfaces_after_playback = page.evaluate(canvas_surface_report())
     observed_intervals = playback_summary["observed_frame_intervals"]["count"]
     playback_summary["sample_quality"] = (
         "ADEQUATE" if observed_intervals >= 100 else "LOW_SAMPLE_COUNT"
@@ -351,7 +358,8 @@ def run_scenario(
         "memory": {
             "js_heap_used_bytes_after_playback": js_heap_used,
             "js_heap_total_bytes_after_playback": js_heap_total,
-            "canvas_surfaces": ready["canvas_surfaces"],
+            "canvas_surfaces_at_ready": ready["canvas_surfaces"],
+            "canvas_surfaces_after_playback": surfaces_after_playback,
         },
         "browser_errors": browser_errors,
         "scenario_elapsed_seconds": round(time.monotonic() - started, 2),
@@ -378,23 +386,24 @@ def write_markdown(report: dict[str, Any], path: Path) -> None:
         "",
         "## Scenario results",
         "",
-        "| Scenario | Ready (ms) | First canvas frame (ms) | Long tasks | Frame samples | Sample quality | Engine p95 interval (ms) | Average FPS | Render p95 (ms) |",
-        "|---|---:|---:|---:|---:|---|---:|---:|---:|",
+        "| Scenario | Preview (ms) | Ready (ms) | Preview→ready (ms) | Frame samples | Sample quality | Engine p95 interval (ms) | Average FPS | Render p95 (ms) | Canvas MiB after playback |",
+        "|---|---:|---:|---:|---:|---|---:|---:|---:|---:|",
     ]
     for result in report["scenarios"]:
         startup = result["startup"]
         playback = result["playback"]
         lines.append(
-            "| {name} | {ready} | {first} | {long} | {samples} | {quality} | {p95} | {fps} | {callback} |".format(
+            "| {name} | {preview} | {ready} | {preview_ready} | {samples} | {quality} | {p95} | {fps} | {render} | {canvas_mib} |".format(
                 name=result["scenario"],
+                preview=round(startup["firstCanvasFrameMs"], 1) if startup["firstCanvasFrameMs"] is not None else "n/a",
                 ready=round(startup["readyAtMs"], 1),
-                first=round(startup["firstCanvasFrameMs"], 1) if startup["firstCanvasFrameMs"] is not None else "n/a",
-                long=startup["long_task_summary"]["count"],
+                preview_ready=startup["preview_to_ready_ms"],
                 samples=playback["observed_frame_intervals"]["count"],
                 quality=playback["sample_quality"],
                 p95=playback["observed_frame_intervals"]["p95"],
                 fps=playback["average_observed_fps"],
-                callback=playback["render_work_ms"]["p95"],
+                render=playback["render_work_ms"]["p95"],
+                canvas_mib=result["memory"]["canvas_surfaces_after_playback"]["estimated_rgba_mib"],
             )
         )
     lines += [
