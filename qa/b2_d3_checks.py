@@ -98,6 +98,11 @@ def main() -> int:
     ref07 = cp2.load_rgb(ROOT / "reference" / "07.webp")
     report_path = ROOT / "forensics" / "b2" / "envelope" / "d3" / "D3_HOLD_RIM_ASSET_REPORT.json"
     asset_report = json.loads(report_path.read_text(encoding="utf-8"))
+    measured_notch_y = float(asset_report["paper_edge_detection"]["notch_paper_edge_y_scene"])
+    notch_error = abs(measured_notch_y - 1166.08)
+    record(results, "ref07-notch-edge-registration", notch_error <= 1.5,
+           measured_y=round(measured_notch_y, 3), expected_y=1166.08,
+           absolute_error_px=round(notch_error, 3), tolerance_px=1.5)
 
     record(results, "overlay-size-941x1672", overlay.shape == (H, W, 4),
            dimensions_wh=[overlay.shape[1], overlay.shape[0]])
