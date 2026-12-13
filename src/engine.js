@@ -96,7 +96,75 @@ function drawPerspectiveMesh(ctx,img,m){
 }
 class DZEnvelopeEngine{
 constructor(canvas,options={}){if(!canvas?.getContext)throw new TypeError('A Canvas element is required.');this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});if(!this.ctx)throw new Error('Canvas 2D is unavailable.');this.options={...DEFAULTS,...options};this.assets={};this.state='idle';this.time=0;this.raf=0;this.startTime=0;this.playPromise=null;this.resolvePlay=null;this.completeNotified=false;this.reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false;this._resize=this.resize.bind(this);window.addEventListener('resize',this._resize,{passive:true});this.resize();}
-async preload(){const map=this.options.assetMap||{},files={scene:'scene-static.webp',body:'envelope-body-open.webp',innerMouth:'inner-mouth.webp',pocket:'front-pocket.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',seal:'dz-seal.webp',sealCoin:'dz-seal-coin.webp',lip:'top-lip.webp'};const loaded=await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file)]));this.assets=Object.fromEntries(loaded);this._buildCardArtworkCache();this._buildRef08SceneBlurCache();this._buildRef08FlapCache();this._buildSettleComposite();this.render(0);this.state='ready';this._emitState();return true;}
+async preload(){
+ const map=this.options.assetMap||{};
+ const critical={scene:'scene-static.webp',body:'envelope-body-open.webp',innerMouth:'inner-mouth.webp',pocket:'front-pocket.webp',plants:'foreground-plants.webp',flapFront:'flap-front.webp',seal:'dz-seal.webp',lip:'top-lip.webp'};
+ const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};
+ const loadGroup=async files=>Object.fromEntries(await Promise.all(Object.entries(files).map(async([key,file])=>[key,await loadImage(map[key]||this.options.assetBase+file)])));
+ try{
+  Object.assign(this.assets,await loadGroup(critical));
+  this._buildSettleComposite();
+  this.render(0);
+  this.state='preview';this._emitState();
+  this.state='loading-secondary';this._emitState();
+  Object.assign(this.assets,await loadGroup(deferred));
+  this._buildCardArtworkCache();
+  this.render(0);
+  this.state='ready';this._emitState();
+  this._scheduleLateCaches();
+  return true;
+ }catch(error){
+  this.state='error';this._emitState();
+  throw error;
+ }
+}
+_scheduleLateCaches(){
+ if(this._lateCachePromise)return this._lateCachePromise;
+ this._lateCachesReady=false;this._lateCacheError=null;
+ this._lateCachePromise=new Promise(resolve=>{
+  const build=()=>{
+   try{this._ensureLateCachesSync();this._lateCachesReady=true;resolve(true);}
+   catch(error){this._lateCacheError=error;resolve(false);}
+  };
+  if(typeof window.requestIdleCallback==='function')this._lateCacheHandle=window.requestIdleCallback(build,{timeout:1400});
+  else this._lateCacheTimer=window.setTimeout(build,120);
+ });
+ return this._lateCachePromise;
+}
+_ensureLateCachesSync(){
+ if(!this._ref08BlurredScene)this._buildRef08SceneBlurCache();
+ if(!this._ref08FlapBlend)this._buildRef08FlapCache();
+ this._lateCachesReady=true;
+}
+async _ensureLateCaches(){
+ if(this._lateCachePromise){
+  const ready=await this._lateCachePromise;
+  if(!ready&&this._lateCacheError)throw this._lateCacheError;
+ }
+ if(!this._ref08BlurredScene||!this._ref08FlapBlend)this._ensureLateCachesSync();
+}
+_releaseCanvasSurface(surface){
+ if(surface){surface.width=0;surface.height=0;}
+}
+_releaseSettleComposite(){
+ if(!this.settleComposite)return;
+ this._releaseCanvasSurface(this.settleComposite);
+ this.settleComposite=null;
+}
+_releaseCardArtworkCache(){
+ this._releaseCanvasSurface(this._cardArtworkRgb);
+ this._releaseCanvasSurface(this._cardArtworkCanvas);
+ this._cardArtworkRgb=null;this._cardArtworkCanvas=null;this._cardArtworkContext=null;
+}
+_releaseLateCaches(){
+ this._releaseCanvasSurface(this._ref08BlurredScene);
+ this._releaseCanvasSurface(this._ref08FlapBase);
+ this._releaseCanvasSurface(this._ref08FlapTarget);
+ this._releaseCanvasSurface(this._ref08FlapBlend);
+ this._ref08BlurredScene=null;this._ref08FlapBase=null;this._ref08FlapTarget=null;
+ this._ref08FlapBlend=null;this._ref08FlapBlendContext=null;
+ this._lateCachesReady=false;this._lateCachePromise=null;this._lateCacheError=null;
+}
 _buildRef08SceneBlurCache(){const pad=18,c=document.createElement('canvas');c.width=W+pad*2;c.height=H+pad*2;const g=c.getContext('2d');g.filter='blur(5px)';g.drawImage(this.assets.scene,pad,pad,W,H);g.filter='none';const crop=document.createElement('canvas');crop.width=W;crop.height=H;crop.getContext('2d').drawImage(c,pad,pad,W,H,0,0,W,H);this._ref08BlurredScene=crop;}
 _buildRef08FlapCache(){const width=772,theta=Math.PI*.995,tip=this._flapPoint(CX,theta),height=Math.ceil(HINGE_Y-tip.y),source=document.createElement('canvas');source.width=width;source.height=370;const sg=source.getContext('2d',{willReadFrequently:true});sg.drawImage(this.assets.flapBack,0,0,width,370);const src=sg.getImageData(0,0,width,370).data,base=document.createElement('canvas');base.width=width;base.height=height;const bg=base.getContext('2d');drawTriangle(bg,this.assets.flapBack,[{x:0,y:370},{x:772,y:370},{x:386,y:0}],[{x:0,y:height},{x:width,y:height},{x:width/2,y:0}]);const target=document.createElement('canvas');target.width=width;target.height=height;const tg=target.getContext('2d'),out=tg.createImageData(width,height);for(let y=0;y<height;y++){const wanted=y+.5;let lo=0,hi=1;for(let k=0;k<24;k++){const mid=(lo+hi)/2;if(mid*height+this._ref08FlapBend(mid)<wanted)lo=mid;else hi=mid;}const v=(lo+hi)/2,left=width/2-width/2*v,right=width/2+width/2*v,sy=370*v,y0=Math.min(369,Math.floor(sy)),y1=Math.min(369,y0+1),fy=sy-y0;for(let x=Math.max(0,Math.ceil(left-.5));x<Math.min(width,Math.ceil(right-.5));x++){const u=clamp((x+.5-left)/(right-left),0,1),sx=width/2-width/2*v+width*v*u,x0=Math.min(width-1,Math.floor(sx)),x1=Math.min(width-1,x0+1),fx=sx-x0,di=(y*width+x)*4,i00=(y0*width+x0)*4,i10=(y0*width+x1)*4,i01=(y1*width+x0)*4,i11=(y1*width+x1)*4;for(let c=0;c<4;c++){const a=src[i00+c]*(1-fx)+src[i10+c]*fx,b=src[i01+c]*(1-fx)+src[i11+c]*fx;out.data[di+c]=Math.round(a*(1-fy)+b*fy);}}}tg.putImageData(out,0,0);const blend=document.createElement('canvas');blend.width=width;blend.height=height;this._ref08FlapBase=base;this._ref08FlapTarget=target;this._ref08FlapBlend=blend;this._ref08FlapBlendContext=blend.getContext('2d');this._ref08FlapTop=tip.y;}
 resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}this.render(this.time);}
@@ -135,7 +203,7 @@ _sealPose(t){
 }
 _drawSeal(ctx,t){const p=this._sealPose(t),frame=this.sample(t).sealFraming||{scale:1,dx:0,dy:0};ctx.save();ctx.globalAlpha=.18+.27*p.shadow;ctx.filter='blur(8px)';ctx.fillStyle='rgba(17,7,5,.7)';ctx.beginPath();ctx.ellipse(p.x+3+frame.dx,p.y+8+frame.dy,52*frame.scale,16*frame.scale,0,0,Math.PI*2);ctx.fill();ctx.restore();ctx.save();ctx.translate(p.x+frame.dx,p.y+frame.dy);ctx.rotate(p.rot);ctx.scale(p.sx*frame.scale,p.sy*frame.scale);ctx.drawImage(p.attached?this.assets.seal:this.assets.sealCoin,-73,-73,146,146);ctx.restore();}
 _buildCardArtworkCache(){const card=this.assets.card,w=card.naturalWidth||card.width,h=card.naturalHeight||card.height,rgb=document.createElement('canvas');rgb.width=w;rgb.height=h;const rctx=rgb.getContext('2d',{willReadFrequently:true});rctx.drawImage(card,0,0,w,h);const pixels=rctx.getImageData(0,0,w,h);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=255;rctx.putImageData(pixels,0,0);this._cardArtworkRgb=rgb;this._cardArtworkCanvas=document.createElement('canvas');this._cardArtworkCanvas.width=w;this._cardArtworkCanvas.height=h;this._cardArtworkContext=this._cardArtworkCanvas.getContext('2d');}
-_registeredCardArtwork(registration,rotation,scaleX,scaleY){if(!registration?.weight||!this._cardArtworkContext)return this._d2BypassCardMask?this.assets.card:this.assets.cardShadow;const src=this._cardArtworkRgb,mask=this._d2BypassCardMask?this.assets.card:this.assets.cardShadow,ctx=this._cardArtworkContext,w=src.width,h=src.height,cos=Math.cos(rotation),sin=Math.sin(rotation),dx=(cos*registration.dx+sin*registration.dy)/scaleX,dy=(-sin*registration.dx+cos*registration.dy)/scaleY;ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(src,dx,dy);if(dx>0)ctx.drawImage(src,0,0,1,h,0,dy,dx,h);else if(dx<0)ctx.drawImage(src,w-1,0,1,h,w+dx,dy,-dx,h);if(dy>0)ctx.drawImage(src,0,0,w,1,dx,0,w,dy);else if(dy<0)ctx.drawImage(src,0,h-1,w,1,dx,h+dy,w,-dy);if(dx&&dy){const sx=dx>0?0:w-1,sy=dy>0?0:h-1,tx=dx>0?0:w+dx,ty=dy>0?0:h+dy;ctx.drawImage(src,sx,sy,1,1,tx,ty,Math.abs(dx),Math.abs(dy));}ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);ctx.globalCompositeOperation='source-over';return this._cardArtworkCanvas;}
+_registeredCardArtwork(registration,rotation,scaleX,scaleY){if(registration?.weight&&!this._cardArtworkContext)this._buildCardArtworkCache();if(!registration?.weight||!this._cardArtworkContext)return this._d2BypassCardMask?this.assets.card:this.assets.cardShadow;const src=this._cardArtworkRgb,mask=this._d2BypassCardMask?this.assets.card:this.assets.cardShadow,ctx=this._cardArtworkContext,w=src.width,h=src.height,cos=Math.cos(rotation),sin=Math.sin(rotation),dx=(cos*registration.dx+sin*registration.dy)/scaleX,dy=(-sin*registration.dx+cos*registration.dy)/scaleY;ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(src,dx,dy);if(dx>0)ctx.drawImage(src,0,0,1,h,0,dy,dx,h);else if(dx<0)ctx.drawImage(src,w-1,0,1,h,w+dx,dy,-dx,h);if(dy>0)ctx.drawImage(src,0,0,w,1,dx,0,w,dy);else if(dy<0)ctx.drawImage(src,0,h-1,w,1,dx,h+dy,w,-dy);if(dx&&dy){const sx=dx>0?0:w-1,sy=dy>0?0:h-1,tx=dx>0?0:w+dx,ty=dy>0?0:h+dy;ctx.drawImage(src,sx,sy,1,1,tx,ty,Math.abs(dx),Math.abs(dy));}ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);ctx.globalCompositeOperation='source-over';return this._cardArtworkCanvas;}
 _drawCard(ctx,s,t){if(t<TIMELINE.cardExtract[0])return;const b=BOX.card,x=b.x,y=b.y+s.cardOffset,progress=easeOut(segment(t,TIMELINE.cardExtract[0],TIMELINE.cardExtract[1])),pose=s.cardPose||{scaleX:1,scaleY:1,rotation:0,dx:0,dy:0},frame=s.cardFraming||{scaleX:1,scaleY:1,dx:0,dy:0},rotation=s.cardTilt+pose.rotation,scaleX=s.cardScale*pose.scaleX*frame.scaleX,scaleY=lerp(.975,1,progress)*pose.scaleY*frame.scaleY,artwork=this._registeredCardArtwork(s.cardArtwork,rotation,scaleX,scaleY);ctx.save();ctx.translate(x+CARD_PIVOT_X+pose.dx+frame.dx,y+CARD_PIVOT_Y+pose.dy+frame.dy);ctx.rotate(rotation);ctx.scale(scaleX,scaleY);ctx.translate(-CARD_PIVOT_X,-CARD_PIVOT_Y);ctx.save();ctx.globalAlpha=s.cardShadow;ctx.shadowColor='rgba(18,5,7,.82)';ctx.shadowBlur=18;ctx.shadowOffsetY=12;ctx.drawImage(this.assets.cardShadow,2,3,b.w,b.h);ctx.restore();ctx.drawImage(artwork,0,0,b.w,b.h);ctx.restore();}
 _pocketLip(t){
  let left=850,center=1158,right=850;
@@ -254,6 +322,8 @@ _drawSettlingPose(ctx,settle){
 render(t=this.time){
  if(!this.assets.scene||!this.ctx)return;this.time=clamp(t,0,TIMELINE.duration);
  const s=this.sample(this.time),ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;
+ if(s.settle<1-1e-8&&!this.settleComposite)this._buildSettleComposite();
+ if(s.push>0&&(!this._ref08BlurredScene||!this._ref08FlapBlend))this._ensureLateCachesSync();
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);this._drawBackground(ctx,w,h);
  this._sceneTransform(ctx,w,h,s);ctx.drawImage(this.assets.scene,0,0,W,H);if(s.push>0&&this._ref08BlurredScene){ctx.save();ctx.globalAlpha=s.push;ctx.drawImage(this._ref08BlurredScene,0,0,W,H);ctx.restore();}
  const sealPose=this._sealPose(this.time);
@@ -261,9 +331,29 @@ render(t=this.time){
  else{ctx.save();this._drawEnvelopeLayers(ctx,s,this.time,true);ctx.restore();}
  ctx.drawImage(this.assets.plants,0,0,W,H);
  if(!sealPose.attached)this._drawSeal(ctx,this.time);
+ if(this.time>=TIMELINE.objectSettle[1])this._releaseSettleComposite();
+ if(this.time>=TIMELINE.fullReveal[1])this._releaseCardArtworkCache();
+ if(this.time>=TIMELINE.duration)this._releaseLateCaches();
 }
 seek(t){this.time=clamp(Number(t)||0,0,TIMELINE.duration);this.render(this.time);this._notifyProgress(this.time);return this.time;}
-play(){if(!this.assets.scene)throw new Error('Call preload() before play().');if(this.state==='playing')return this.playPromise||Promise.resolve();if(this.state==='complete')this.reset();this.state='playing';this.completeNotified=false;this.startTime=performance.now()-this.time*1000;this._emitState();this.playPromise=new Promise(resolve=>{this.resolvePlay=resolve;});if(this.reduceMotion){this.finish();return this.playPromise;}this.raf=requestAnimationFrame(this._tick.bind(this));return this.playPromise;}
+play(){
+ if(!this.assets.scene)throw new Error('Call preload() before play().');
+ if(this.state==='playing'||this.state==='preparing')return this.playPromise||Promise.resolve();
+ if(this.state==='complete')this.reset();
+ this.state='preparing';this.completeNotified=false;this._emitState();
+ this.playPromise=new Promise((resolve,reject)=>{this.resolvePlay=resolve;this.rejectPlay=reject;});
+ this._ensureLateCaches().then(()=>{
+  if(this.state!=='preparing')return;
+  if(!this._cardArtworkContext)this._buildCardArtworkCache();
+  this.state='playing';this.startTime=performance.now()-this.time*1000;this._emitState();
+  if(this.reduceMotion){this.finish();return;}
+  this.raf=requestAnimationFrame(this._tick.bind(this));
+ }).catch(error=>{
+  this.state='error';this._emitState();
+  this.rejectPlay?.(error);this.rejectPlay=null;this.resolvePlay=null;
+ });
+ return this.playPromise;
+}
 _tick(now){if(this.state!=='playing')return;this.time=Math.min(TIMELINE.duration,(now-this.startTime)/1000);this.render(this.time);this._notifyProgress(this.time);if(this.time>=TIMELINE.duration){this.finish();return;}this.raf=requestAnimationFrame(this._tick.bind(this));}
 finish(){cancelAnimationFrame(this.raf);this.raf=0;this.time=TIMELINE.duration;this.render(this.time);this.state='complete';this._emitState();if(!this.completeNotified){this.completeNotified=true;this.options.onComplete?.();}this.resolvePlay?.();this.resolvePlay=null;}
 skip(){this.finish();}
