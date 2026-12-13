@@ -33,6 +33,15 @@ def main() -> None:
     if d1.shape != (612, 684, 4):
         raise RuntimeError(f"Expected D1 card asset 684x612 RGBA, got {d1.shape[1]}x{d1.shape[0]}")
 
+    # The D2 card sheet is rectangular, but its shadow must retain the original
+    # D1 visible V silhouette: hidden backing is physically present yet occluded by
+    # the pocket, so it must not cast a new visible shadow through the pocket seam.
+    shadow_path = P.AS / "invitation-card-shadow.webp"
+    Image.fromarray(d1, "RGBA").save(shadow_path, "WEBP", lossless=True, method=6, exact=True)
+    shadow_reloaded = np.asarray(Image.open(shadow_path).convert("RGBA"))
+    if not np.array_equal(shadow_reloaded, d1):
+        raise RuntimeError("D2 shadow mask failed lossless D1 silhouette round-trip")
+
     # Use the same approved Ref07 crop and the same cream-paper component detector as D1.
     crop = k07[560:560 + 612, 120:120 + 684].copy()
     r, g, b = (crop[..., i].astype(np.int16) for i in range(3))
@@ -123,6 +132,9 @@ def main() -> None:
         "pocket_occlusion_tuck_px": D2_TUCK_PX,
         "columns_with_tuck": tuck_columns,
         "d1_visible_rgb_preserved": True,
+        "shadow_mask_file": "assets/invitation-card-shadow.webp",
+        "shadow_mask_matches_d1_rgba_exactly": bool(np.array_equal(shadow_reloaded, d1)),
+        "shadow_mask_rgba_sha256": sha256(shadow_reloaded),
         "d1_visible_rgb_sha256": sha256(original_visible_rgb),
         "d2_rgb_sha256": sha256(reloaded[..., :3]),
         "d2_rgba_sha256": sha256(reloaded),
