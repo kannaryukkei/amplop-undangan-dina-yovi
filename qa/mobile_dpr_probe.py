@@ -51,29 +51,68 @@ def main() -> int:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base_url = f"http://127.0.0.1:{server.server_address[1]}"
     scenarios = []
+    round_comparisons = []
+    # Alternate order to reduce systematic warm-up/order bias. Each scenario uses
+    # a fresh browser context and a unique evidence prefix.
+    schedule = [
+        (("control", 2.0), ("candidate", 1.5)),
+        (("candidate", 1.5), ("control", 2.0)),
+        (("control", 2.0), ("candidate", 1.5)),
+    ]
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-            scenarios.append(run_scenario(browser, base_url, out, "canvas-dpr-2-control", 4, "slow-4g"))
-            scenarios.append(run_scenario(browser, base_url, out, "canvas-dpr-1_5-candidate", 4, "slow-4g", 1.5))
+            for round_index, order in enumerate(schedule, start=1):
+                round_rows = {}
+                for variant, dpr in order:
+                    label = "canvas-dpr-2-control" if variant == "control" else "canvas-dpr-1_5-candidate"
+                    name = f"{label}-round-{round_index}"
+                    row = run_scenario(
+                        browser, base_url, out, name, 4, "slow-4g",
+                        None if dpr == 2.0 else 1.5,
+                    )
+                    row["round"] = round_index
+                    row["variant"] = variant
+                    scenarios.append(row)
+                    round_rows[variant] = name
+                round_comparisons.append({
+                    "round": round_index,
+                    "complete_frame_screenshot_comparison": image_delta(
+                        out / f"{round_rows["control"]}-complete.png",
+                        out / f"{round_rows["candidate"]}-complete.png",
+                    ),
+                })
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
 
-    comparison = image_delta(
-        out / "canvas-dpr-2-control-complete.png",
-        out / "canvas-dpr-1_5-candidate-complete.png",
-    )
+    def median_metric(rows, getter):
+        values = [value for row in rows if (value := getter(row)) is not None]
+        return round(statistics.median(values), 3) if values else None
+
+    grouped = {}
+    for variant in ("control", "candidate"):
+        rows = [row for row in scenarios if row["variant"] == variant]
+        grouped[variant] = {
+            "runs": len(rows),
+            "median_preview_to_ready_ms": median_metric(rows, lambda row: row.get("startup", {}).get("preview_to_ready_ms")),
+            "median_canvas_surfaces_before_playback_mib": median_metric(rows, lambda row: row.get("memory", {}).get("canvas_surfaces_at_ready", {}).get("estimated_rgba_mib")),
+            "median_average_observed_fps": median_metric(rows, lambda row: row.get("playback", {}).get("average_observed_fps")),
+            "median_render_p95_ms": median_metric(rows, lambda row: row.get("playback", {}).get("render_work_ms", {}).get("p95")),
+            "sample_quality": [row.get("playback", {}).get("sample_quality") for row in rows],
+        }
     report = {
         "status": "MEASURED",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "production_engine_changed": False,
         "artwork_changed": False,
         "physical_device_test": False,
+        "repeat_design": {"paired_rounds": 3, "order": ["control_then_candidate", "candidate_then_control", "control_then_candidate"]},
+        "scenario_medians": grouped,
+        "round_comparisons": round_comparisons,
         "scenarios": scenarios,
-        "complete_frame_screenshot_comparison": comparison,
-        "decision": "BENCHMARK_ONLY_REQUIRES_VISUAL_REVIEW",
+        "decision": "REPEATED_BENCHMARK_ONLY_REQUIRES_VISUAL_REVIEW",
     }
     (out / "MOBILE_DPR_PROBE.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2), flush=True)
