@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the staged-scene loader only to the disposable CI workspace.
-
-The committed production engine remains byte-identical to the approved B2 blob.
-This patch runs strictly after the immutable-engine visual regression gate.
-"""
+"""Patch staged scene loading only in the disposable CI workspace."""
 from pathlib import Path
 
 path = Path("src/engine.js")
@@ -16,19 +12,21 @@ replacements = [
     ),
     (
         " const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};",
-        " const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};\n if(staged)deferred.sceneFull='scene-static.webp';",
+        " const deferred={flapBack:'flap-back.webp',card:'invitation-card-rect.webp',cardShadow:'invitation-card-shadow.webp',holdRim:'hold-rim-ref07.webp',sealCoin:'dz-seal-coin.webp'};",
     ),
     (
-        "  Object.assign(this.assets,deferredResult.value);\n  this._buildCardArtworkCache();",
-        "  Object.assign(this.assets,deferredResult.value);\n  if(staged){\n   this.assets.scene=this.assets.sceneFull;\n   delete this.assets.sceneFull;\n   this._buildSettleComposite();\n  }\n  this._buildCardArtworkCache();",
+        "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));",
+        "  const deferredPromise=loadGroup(deferred,'low').then(value=>({value}),error=>({error}));\n  const sceneUpgradePromise=staged?loadImage(map.sceneFull||this.options.assetBase+'scene-static.webp','low').then(scene=>{\n   this.assets.scene=scene;\n   this._buildSettleComposite();\n   this._ref08BlurredScene=null;this._ref08FlapBlend=null;this._lateCachesReady=false;this._lateCachePromise=null;\n   if(this.state!=='playing')this.render(this.time);\n   return {loaded:true,at:performance.now()};\n  },error=>({error})):Promise.resolve({loaded:true,at:performance.now()});",
+    ),
+    (
+        "  this.state='ready';this._emitState();\n  this._scheduleLateCaches();",
+        "  this.state='ready';this._emitState();\n  this.sceneUpgradePromise=sceneUpgradePromise;\n  this._scheduleLateCaches();",
     ),
 ]
-
 for old, new in replacements:
     count = source.count(old)
     if count != 1:
-        raise SystemExit(f"Expected exactly one patch anchor, found {count}: {old[:100]}")
+        raise SystemExit(f"Expected exactly one patch anchor, found {count}: {old[:120]}")
     source = source.replace(old, new, 1)
-
 path.write_text(source, encoding="utf-8")
-print("Applied disposable staged-scene patch; committed engine remains untouched.")
+print("Applied async scene-upgrade patch in disposable CI workspace.")
