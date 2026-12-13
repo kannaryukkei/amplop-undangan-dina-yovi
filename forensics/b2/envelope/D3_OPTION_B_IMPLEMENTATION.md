@@ -112,3 +112,10 @@ D3 Option B has now been reviewed in the combined D2+D3 rendered playback.
 - Dense visual sheets at 30 fps were inspected around the initial reveal and D3 transition. The D3 7.10–8.05 hold/fade shows no obvious boundary seam or frame pop in the reviewed sequence.
 - The capture is deterministic time-sampled rendering; it does not measure real-time mobile/browser performance.
 - Combined D2+D3 review PR #2 is now review-ready against `b2/cp2-rounded-apex`; there is no merge to `main` or production.
+
+
+## 10. Promotion status correction — B2 checkpoint integration complete (2026-12-13)
+
+The combined D2+D3 review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) is merged into `b2/cp2-rounded-apex` at `e7b10c5896cfd14e522c5ac3ba36ddc8b4628d74`.
+
+D3 Option B is therefore integrated into the B2 checkpoint prototype, together with D2. This is not a production release and does not change `main`. Last tested source CI is run #38 / 49057827078 (success); later documentation-only changes do not alter the tested code. Device-level/mobile runtime performance has not been measured.

@@ -128,3 +128,14 @@ Complete a full-speed visual playback review through the entire envelope sequenc
 ### Current recommendation
 
 Proceed with review of PR #2 as the combined B2 prototype. Keep it isolated from `main` and production until the B2 checkpoint review is accepted. No further geometry, seal timing, D2 backing, or D3 overlay changes are justified by this playback inspection.
+
+
+## B2 prototype promotion — PR #2 MERGED (2026-12-13)
+
+- PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) merged into `b2/cp2-rounded-apex` at `e7b10c5896cfd14e522c5ac3ba36ddc8b4628d74`.
+- Integrated scope: D2 rectangular physical-card prototype, D3 Option B Ref07 hold-rim overlay, combined QA, 30 fps deterministic playback capture, and the related documentation.
+- Last tested source commit: `5f1e4594582033da6af6d2b00b5b813b9bfd150d`; CI [run #38 / 49057827078](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49057827078) succeeded. The later PR-head commit `ec85005` and merge commit are documentation-only.
+- Verified results: D2 aggregate 34 PASS / 0 FAIL; B1 retargeted 88 PASS / 0 FAIL; OD-1 is recorded as one `ACCEPTED_DEVIATION`, not PASS. D3 standalone remains 46 PASS / 0 FAIL.
+- Playback evidence is in workflow artifact `b2-d2-qa-49057827078`: 325 frames, 30 fps, t=0–10.8 s, no browser errors. This is deterministic timeline rendering, not a mobile performance benchmark.
+- `main` remains unchanged at `adc7039d3d6f19e739a72e45c438b408f4f5b7fc`; production has not been touched.
+- **Current state:** B2 checkpoint integration complete. This does not authorize a merge to `main` or production. Any further promotion requires a separate release decision and mobile/device performance validation.

@@ -192,3 +192,12 @@ This entry supersedes the earlier "Remaining scope" statement in section 12.
 This is a deterministic rendered playback review, not a device/browser real-time performance test. It does not establish mobile FPS or loading speed.
 
 The D2/D3 implementation is **review-ready as a B2 prototype**. No engine, source asset, geometry, seal timing, or tolerance changes were made as a result of this inspection. PR #2 remains against `b2/cp2-rounded-apex`, not `main`.
+
+
+## 15. Promotion status correction — PR #2 merged (2026-12-13)
+
+The review-only PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) is now **merged** into the B2 checkpoint branch `b2/cp2-rounded-apex`, merge commit `e7b10c5896cfd14e522c5ac3ba36ddc8b4628d74`.
+
+The D2/D3 combined prototype and its QA/playback tooling are integrated into the B2 checkpoint. This is not a merge to `main` or production. `main` remains at `adc7039d3d6f19e739a72e45c438b408f4f5b7fc`.
+
+Last tested source: `5f1e4594582033da6af6d2b00b5b813b9bfd150d`; CI run #38 succeeded. Subsequent PR-head and merge commits were documentation-only. Mobile performance remains unmeasured.

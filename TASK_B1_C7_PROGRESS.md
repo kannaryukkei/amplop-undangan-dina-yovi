@@ -203,3 +203,12 @@ This decision supersedes the earlier CP2 notes that described OD-1 as awaiting o
 - **Scope:** D2 prototype branch only. No changes to `src/engine.js`, assets, reference images, `main`, or production.
 
 Detailed record: `forensics/c7/OD1_DISPOSITION.md`.
+
+
+## OD-1 + B2 checkpoint closure — 2026-12-13
+
+- OD-1 owner disposition: `ACCEPTED_DEVIATION`; preserve D1 Ref07 V geometry, the existing seal-fall timeline, and the unchanged 26 px diagnostic threshold. The exact Ref07 contour gates remain active at 2 px.
+- B2 D2+D3 integration PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) merged into `b2/cp2-rounded-apex` at `e7b10c5896cfd14e522c5ac3ba36ddc8b4628d74`.
+- CI run #38 / 49057827078 succeeded for the last tested source commit. D2 34 PASS / 0 FAIL; B1 88 PASS / 0 FAIL; D3 46 PASS / 0 FAIL; OD-1 separately classified as accepted deviation.
+- The 30 fps deterministic full-timeline playback capture is included in artifact `b2-d2-qa-49057827078`. It does not measure real-device performance.
+- `main` remains unchanged at `adc7039d3d6f19e739a72e45c438b408f4f5b7fc`. Production remains untouched.
