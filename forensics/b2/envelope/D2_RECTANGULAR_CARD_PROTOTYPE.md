@@ -96,3 +96,18 @@ The follow-up implementation adds:
 - OD-1 stays classified as `OPEN_OWNER_DECISION`, not a D2 regression failure.
 
 These adjustments are prototype-only and must pass the strict 17-frame pixel-identity matrix before D2 can be considered accepted.
+
+
+## 9. D2 shadow-source diagnosis and correction (2026-12-13)
+
+**Run 15:** `49047721285`, tested source `ff142f3add842d21fcd69a3c659adc1062c9d8f5`. The D2 asset gates passed: 684/684 bottom columns opaque, all 319,788 original D1-visible pixels retained, 98,820 newly backed pixels, and zero black pixels in the backing. The strict composite matrix still found differences at t=1.92/2.04/2.166 (72–74 px at y=1416, max 15 levels), t=2.40 (20 px at y=1416, max 1), t=7.14/7.15/7.20 (216 px, max 152) and t=8.50 (161 px, max 133). The D2 B1 regression had 87 PASS, one unrelated-region FAIL, and OD-1 OPEN.
+
+**Root-cause diagnosis:** `_drawCard` used the card image itself as the shadow source (`this.assets.card`), with blur 18, offsetY 12 and a shadow opacity ranging from 0.12 to 0.34. Extending the card alpha to a physical rectangle therefore also extended its shadow under/around the pocket. The changes at the early frames have a maximum delta of 15, consistent with the early 0.12 opacity; the larger changes at the Ref07 hold align with the 0.34 opacity. This is a strong source-level diagnosis, now tested by isolating shadow geometry from card geometry.
+
+**Correction under test:**
+- Generate `assets/invitation-card-shadow.webp` from the exact D1 RGBA card asset. Builder verifies a lossless pixel-identical round-trip.
+- Keep `assets/invitation-card-rect.webp` as a continuous physical rectangle: no artificial transparent tuck/gap below the D1 edge.
+- Engine loads the D2 physical card for artwork and the D1 shadow mask only for the shadow pass. The original envelope-bottom clip is restored unchanged from D1.
+- QA verifies the shadow mask is byte/pixel identical to the D1 source, pins the visual baseline to the approved D1 checkpoint, compares all 17 timestamps with zero tolerance, and checks the no-pocket positive control.
+
+This is prototype-only. The D2 card and shadow-mask assets are generated in CI and included in its artifact; neither is committed to the D1 branch or production.
