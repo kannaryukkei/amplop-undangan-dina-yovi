@@ -15,6 +15,7 @@ on:
       - prepare_assets_b1.py
       - src/engine.js
       - assets/invitation-card-rect.webp
+      - assets/invitation-card-shadow.webp
       - reference/07.webp
 
 permissions:
@@ -60,10 +61,11 @@ jobs:
           set -euo pipefail
           mkdir -p "$D2_OUT"
           python qa/build_d2_rectangular_card.py
-          git diff --name-only -- assets > "$D2_OUT-assets-diff.txt"
+          git status --short --untracked-files=all -- assets > "$D2_OUT-assets-diff.txt"
           cat "$D2_OUT-assets-diff.txt"
-          test "$(wc -l < "$D2_OUT-assets-diff.txt")" -eq 1
-          grep -qx "assets/invitation-card-rect.webp" "$D2_OUT-assets-diff.txt"
+          test "$(wc -l < "$D2_OUT-assets-diff.txt")" -eq 2
+          grep -q "assets/invitation-card-rect.webp" "$D2_OUT-assets-diff.txt"
+          grep -q "assets/invitation-card-shadow.webp" "$D2_OUT-assets-diff.txt"
 
       - name: Run D2 occlusion and regression QA
         shell: bash
@@ -108,5 +110,6 @@ jobs:
             ${{ github.workspace }}/cp2-d2-qa-output/
             ${{ github.workspace }}/forensics/b2/envelope/d2/
             ${{ github.workspace }}/assets/invitation-card-rect.webp
+            ${{ github.workspace }}/assets/invitation-card-shadow.webp
           if-no-files-found: error
           retention-days: 30
