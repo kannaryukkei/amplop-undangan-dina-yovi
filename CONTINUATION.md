@@ -56,3 +56,75 @@ repair the body alpha hole and edge notches. Validate with `qa/capture_frames.py
 compared to `reference/02.webp` outside the envelope silhouette with the calibrated tolerance.
 
 Phase 0 (QA reliability) state and next steps: `docs/B1_HANDOVER_LOG.md`.
+
+
+## D3 Option B — active handover (2026-12-13)
+- Active branch: `b2/d3-hold-rim-option-b`. Exact base is D2 final commit `38fae684324229783cef805b4d9d4daf78dd6b46`. The earlier diagnosis-only branch `b2/d3-hold-rim-diagnosis` remains preserved separately.
+- Owner approved Option B: a Ref07-derived rim patch used only for the Ref07 hold. Do not modify the two source textures `front-pocket.webp` / `envelope-body-open.webp`; their older rim remains valid for Ref04–06.
+- Current implementation candidate: generated full-scene `assets/hold-rim-ref07.webp` from Ref07's own cream-paper edge and pocket pixels; runtime draws it after `_drawPocket`. Fade-in 7.10–7.14, full hold through 8.00, fade-out 8.00–8.05. Exact overlay region is central x=300..641; it begins below the detected card paper edge.
+- Files added/changed: `qa/build_d3_hold_rim.py`, `qa/b2_d3_checks.py`, `src/engine.js` (preload + time-weighted draw helper only), `.github/workflows/b2-d3-qa.yml`, `forensics/b2/envelope/D3_OPTION_B_IMPLEMENTATION.md`.
+- D3 base QA must compare against `38fae684324229783cef805b4d9d4daf78dd6b46`, not the older D1 or D2 intermediate checkpoints. It checks exact D2 frames outside the hold, confines active changes to the overlay alpha mask, verifies Ref07 pixels in the opaque core, and includes shifted-rim / abrupt-transition positive controls.
+- Current D3 implementation commit chain:
+  - `afb1dd6` overlay builder
+  - `cb47eb1` initial engine hold overlay
+  - `15fba3b` expose exact timing weight for QA
+  - `107138f` D3 visual/transition QA runner
+  - `89b000d` near-zero final fade frame classification
+  - `21f415d` Ref07 notch registration gate
+  - `63b866c` D3 Actions workflow
+  - `5841b9a` implementation specification
+- Pending: validate script compilation and GitHub Actions run; inspect the uploaded full-frame and enlarged crop artifact manually. Do not call D3 visually accepted until the hold looks natural and no rim pop/texture seam is visible.
+- No D1, B1, D2 source assets, D2 branch, `main`, or production repo were modified. No merge/release authorized.
+
+
+### D3 side-boundary refinement — latest
+- First verified candidate run: `49051482478`, SHA `01a1cb72cadc166b00c9c743af6b2e2f4ea9fdf6`, 45 PASS / 0 FAIL. Main hold rim moved to Ref07; exact D2 outside-window identity and the 7.10–8.05 timing gates passed.
+- Manual D2-vs-D3 visual review found a visible vertical seam at the initial overlay's hard x=300/642 cutoffs. Do not accept that version.
+- Builder now extends the patch to scene x=252..689, keeps the full-strength central core at x=300..641, and adds 48 px smoothstep horizontal feathering at left/right edges.
+- QA adds edge-alpha smoothness assertions plus enlarged left/right boundary crops. Runner update: `3d476651b1566361fb57a112e87aaee97d7a47e1`; builder update: `1b6f4820a66226b43888d2821f1d938f697938af`.
+- Next: run fresh CI; visually inspect the separate boundary crops and confirm the seam is gone before D3 is considered review-ready.
+
+
+### D3 Option B — final verified checkpoint (2026-12-13)
+- Final tested source SHA: `3d43faa75dcf825aec7ab65e15f176bcaa9233cc`.
+- GitHub Actions [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072) is green. Artifact: `b2-d3-qa-49052546072` (30-day retention; uploaded and inspected).
+- Result: **46 PASS / 0 FAIL**.
+- 22 timestamps checked against D2 final `38fae684324229783cef805b4d9d4daf78dd6b46`. All 13 sampled timestamps outside the hold/fade interval are pixel-identical to D2; active-frame changes stay fully within the overlay alpha mask (0 changed pixels outside).
+- Ref07 edge detector: y=1163.0; overlay opaque core covers both target rim y≈1166 and previous baked rim y≈1178. RGB is exact Ref07. Core Ref07 mismatch at t=7.15 is 0px; corresponding D2 mismatch was 10,289px.
+- Hard vertical overlay cutoff was found in manual review and corrected. Final patch spans x=252..689 with 48px horizontal smoothstep feather; full-strength core x=300..642 inclusive. Left/right alpha sample sequences pass the smoothness gate; visual side crops no longer show the former hard seam.
+- Timing: fade in 7.10–7.14, hold to 8.00, fade out by 8.05; Ref04–06 and Ref08 frames remain exactly at D2.
+- The final full-frame, center-rim, left-edge and right-edge crops were downloaded and manually reviewed. No visible hard boundary seam remains in the enlarged boundary crops.
+- D3 is ready for owner review as an isolated prototype. No merge into D2, `main`, or production was made. OD-1 remains separately OPEN.
+
+
+## B2 D2 + D3 combined review checkpoint (2026-12-13)
+
+- Active integration branch: `b2/d2-rectangular-card-prototype`.
+- Tested code commit: `efa5aaceebfb89269c9f91a016a94c2f56d4634e`.
+- Combined workflow [run #37 / 49056928780](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49056928780): success. Artifact `b2-d2-qa-49056928780` downloaded and inspected.
+- Results: D2 aggregate 34 PASS / 0 FAIL; retargeted B1 88 PASS / 0 FAIL; OD-1 is 1 `ACCEPTED_DEVIATION`, not a PASS; no open owner decisions.
+- D3 standalone workflow [run #17 / 49052546072](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49052546072): 46 PASS / 0 FAIL.
+- Combined frames: all 13 sampled timestamps outside the D3 hold/fade interval are pixel-identical to D1; active changes are confined to the Ref07 overlay alpha mask. D2's normal composition preserves the D1 safety/occlusion silhouette. The no-pocket rectangle is only a diagnostic positive control.
+- Manual spot review: normal composites at t=2.40 and t=7.15, D2 card preview, and enlarged t=7.15 rim crop inspected. No obvious seam in the reviewed normal composite. This is a spot review, not a complete playback sign-off.
+- OD-1 disposition: retain D1 Ref07 V geometry and the current seal-fall timeline. The annotation discrepancy remains recorded; the 26 px diagnostic tolerance is unchanged and the Ref07 contour gate remains at 2 px. See `forensics/c7/OD1_DISPOSITION.md`.
+- Draft review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) opened from `b2/d2-rectangular-card-prototype` into `b2/cp2-rounded-apex`. It is review-only; it does not target `main` or production.
+- `main` remains at `adc7039d3d6f19e739a72e45c438b408f4f5b7fc`. No production integration has occurred.
+
+### Next action
+
+Complete a full-speed visual playback review through the entire envelope sequence, with particular attention to seal detachment, paper extraction continuity, hold-rim transition (7.10–8.05), and the final push-in. Only after that review should PR #2 be considered for promotion into the B2 checkpoint. Do not merge this experiment into `main` or production as part of this checkpoint.
+
+
+## B2 D2 + D3 playback review — completed (2026-12-13)
+
+- Playback capture implementation: `qa/capture_b2_d2_playback.py`; workflow now records a deterministic `engine.render(t)` sequence from 0.0 to 10.8 seconds at 30 fps.
+- Latest CI [run #38 / 49057827078](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/actions/runs/49057827078): **success**. D2 regression, playback capture, summary and artifact upload all completed.
+- Playback artifact files: `combined-envelope-playback-30fps.mp4`, `combined-envelope-playback-contact-sheet.jpg`, `PLAYBACK_CAPTURE.json`.
+- Capture report: 325/325 frames, 30 fps, 941×1672 source, one-pixel right padding for the encoded 942×1672 MP4, no browser errors.
+- Visual review covered the full sequence with contact-sheet sampling, plus dense 30 fps frame sheets around t=1.80–2.50 and t=7.00–8.10. The hold/fade side boundary shows no visible hard seam; no unexpected silhouette jump or missing frame was found in the reviewed sequence. Final push-in progresses consistently through t=10.80.
+- **Limitation:** this is deterministic time-sampled rendering, not a real-time mobile/browser performance benchmark. It validates visual continuity of the engine timeline, not device FPS or loading latency.
+- Review PR [#2](https://github.com/kannaryukkei/amplop-undangan-dina-yovi/pull/2) is ready for review against `b2/cp2-rounded-apex`. It is not merged. `main` and production remain untouched.
+
+### Current recommendation
+
+Proceed with review of PR #2 as the combined B2 prototype. Keep it isolated from `main` and production until the B2 checkpoint review is accepted. No further geometry, seal timing, D2 backing, or D3 overlay changes are justified by this playback inspection.
