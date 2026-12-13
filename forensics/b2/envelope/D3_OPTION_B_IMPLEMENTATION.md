@@ -1,0 +1,56 @@
+# B2-D3 Option B — Ref07 hold-only rim overlay
+
+Status: **implementation candidate; pending GitHub Actions visual QA and owner review.**
+Branch: `b2/d3-hold-rim-option-b`
+Exact baseline: D2 final checkpoint `38fae684324229783cef805b4d9d4daf78dd6b46`.
+No source texture mutation, merge, release, or production integration.
+
+## 1. Owner-approved direction
+
+Option B is implemented as a **hold-only Ref07-derived pocket-rim overlay**. The original `front-pocket.webp` and `envelope-body-open.webp` remain byte-identical to D2. This avoids changing the valid Ref04–06 rim position and avoids maintaining two independently regenerated texture variants.
+
+## 2. Overlay construction
+
+`qa/build_d3_hold_rim.py` derives `assets/hold-rim-ref07.webp` directly from `reference/07.webp`:
+
+- Use the same approved cream-paper detector and 684×612 Ref07 crop as the existing D1 card generator.
+- Detect the last paper row per column to find the actual Ref07 card edge.
+- Add a full-scene 941×1672 RGBA overlay only in the central rim zone (scene x=300..641).
+- Begin alpha strictly below the detected paper edge, so the card artwork and rounded apex are not painted over.
+- Keep a 30-row opaque core below the card edge. This covers the stale Ref04-derived rim at approximately 11.5 px below the Ref07 edge.
+- Feather the source-derived velvet patch over the next 24 rows to blend into the original pocket texture.
+- All nontransparent RGB is copied losslessly from Ref07; the builder verifies the round-trip and writes an asset report.
+
+The patch is intentionally a narrow surface correction. It does not alter the card alpha, card transform, D1 safety mask, pocket clip geometry, or underlying pocket/body textures.
+
+## 3. Runtime timing
+
+The engine loads the generated overlay and draws it immediately after `_drawPocket`, before later foreground flap/lip/seal layers.
+
+The overlay weight is the product of two smooth cubic transitions:
+- Fade in from `t=7.10` to `t=7.14`; it is fully active for the Ref07 hold at `7.15` and `7.20`.
+- Hold at full strength through `t=8.00`.
+- Fade out from `t=8.00` to `t=8.05`; it is off at the exact Ref08 push-in start.
+
+No transition changes the earlier Ref04/05/06 states. The source pixels are the exact Ref07 pocket texture and are drawn in scene coordinates, so the overlay follows the scene transform rather than using a screen-space sticker.
+
+## 4. Required QA
+
+`qa/b2_d3_checks.py` compares the candidate to D2 checkpoint above. It must establish:
+
+1. Ref07 detected notch edge is within 1.5 px of the diagnosed y=1166.08.
+2. Overlay is 941×1672; RGB is pixel-exact to Ref07; opaque core does not cover cream-card pixels; patch stays within x=300..641.
+3. Full D2 frames at 2.40, 3.55, 4.40, 5.50, 6.38, 7.00, 7.05, 7.10, 8.05, 8.10, 8.50, 9.50 and 10.80 are pixel-identical to D2.
+4. At active hold frames, all differences are inside the independently rendered overlay alpha mask.
+5. At t=7.15, the opaque overlay core matches Ref07 pixels exactly and improves the old D2 result.
+6. The hold-in/hold-out alpha weights contain no step greater than 0.51 between the sampled transition checkpoints.
+7. Positive controls reject a deliberately shifted 12 px rim and a deliberately abrupt transition step.
+8. No browser errors or failed requests.
+
+The visual artifact includes full frames and enlarged rim crops at 7.14, 7.15, 7.20, 8.00, 8.025, 8.049, 8.05 and 8.10.
+
+## 5. Scope / rollback
+
+Allowed changes on this branch are limited to the D3 overlay builder, one generated overlay asset, the runtime preload/draw helper, the D3 QA runner/workflow, and D3 documentation. D1, B1, D2 source assets, D2 checkpoint branch, `main`, and production invitation files remain untouched.
+
+If any gate fails or visual review rejects the blend, remove the `holdRim` preload and draw call, delete the generated asset/report, and abandon this branch. No D3 change is promoted automatically by a green run.
